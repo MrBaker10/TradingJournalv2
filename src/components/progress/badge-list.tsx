@@ -2,6 +2,7 @@
 
 import { CalendarCheck, Check, Flag, Layers, Lock, Target } from "lucide-react";
 import { motion } from "motion/react";
+import { useTranslations } from "next-intl";
 import { Progress } from "@/components/ui/progress";
 import type { BadgeCategory } from "@/domain/badges";
 import { useProcessMoment } from "@/hooks/use-process-moment";
@@ -27,6 +28,14 @@ const CATEGORY_ICON = {
   Streaks: CalendarCheck,
   Craft: Target,
 } as const;
+
+/** The dictionary key of each category heading (badges.categories). */
+const CATEGORY_KEY = {
+  "Getting started": "gettingStarted",
+  Volume: "volume",
+  Streaks: "streaks",
+  Craft: "craft",
+} as const satisfies Record<BadgeCategory, string>;
 
 /**
  * A badge's progress as a thin process bar with the count beside it. The bar
@@ -142,6 +151,7 @@ export function BadgeList({
   sweepKey: string | null;
 }) {
   const play = useProcessMoment(sweepKey !== null);
+  const t = useTranslations("badges.categories");
   const categories = [...new Set(badges.map((badge) => badge.category))];
   const earnedCount = badges.filter((badge) => badge.earnedOn !== null).length;
 
@@ -162,7 +172,7 @@ export function BadgeList({
         {categories.map((category) => (
           <div key={category} className="flex min-w-0 flex-col">
             <h3 className="mb-1 text-[11px] text-muted-foreground uppercase tracking-wider">
-              {category}
+              {t(CATEGORY_KEY[category])}
             </h3>
             <ul>
               {badges

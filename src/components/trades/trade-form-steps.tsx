@@ -31,6 +31,7 @@ import { isRateCurrency } from "@/domain/fx";
 import { groupByAssetClass } from "@/domain/instruments";
 import { calculatePnl } from "@/domain/pnl";
 import type { PriceBandInput } from "@/domain/price-band";
+import { useFixedListLabels } from "@/lib/i18n/fixed-lists";
 import { formatCents, formatCentsPlain, type MoneyCurrency } from "@/lib/money";
 import { formatFixed } from "@/lib/numbers";
 import { parseNumber, type TradeFormState } from "@/lib/trades/form-steps";
@@ -73,7 +74,7 @@ export interface TradeFormData {
     perSideCents: number;
   }[];
   confluenceGroups: ConfluenceTagGroup[];
-  mistakeTags: { id: number; label: string }[];
+  mistakeTags: { id: number; key: string; label: string }[];
   /** False on the shared demo account, where visitors would see each other's images. */
   screenshotUploads: boolean;
 }
@@ -545,6 +546,7 @@ export function StepWhy({
   editTrade,
   disabled,
 }: StepProps) {
+  const fixedLists = useFixedListLabels();
   // A different strategy means the by-the-book answer was given against other
   // rules, so the server clears it: the form clears it too and says so.
   const savedStrategyId =
@@ -663,12 +665,16 @@ export function StepWhy({
           const picked = group.tags.filter((tag) =>
             state.confluenceTagIds.includes(tag.id),
           ).length;
+          const title = fixedLists.confluenceGroup(group.group);
           return (
-            <ChipGroup key={group.group} title={group.group} count={picked}>
+            <ChipGroup key={group.group} title={title} count={picked}>
               <Chips
-                label={`Confluences · ${group.group}`}
+                label={`Confluences · ${title}`}
                 tone="process"
-                items={group.tags}
+                items={group.tags.map((tag) => ({
+                  id: tag.id,
+                  label: fixedLists.confluence(tag),
+                }))}
                 selected={state.confluenceTagIds}
                 disabled={disabled}
                 onChange={(confluenceTagIds) => update({ confluenceTagIds })}
@@ -688,6 +694,7 @@ export function StepReflect({
   errors,
   disabled,
 }: StepProps) {
+  const fixedLists = useFixedListLabels();
   return (
     <div className="flex flex-col gap-6">
       <Choice
@@ -743,7 +750,10 @@ export function StepReflect({
         <FieldLabel>Mistakes</FieldLabel>
         <Chips
           label="Mistakes"
-          items={data.mistakeTags}
+          items={data.mistakeTags.map((tag) => ({
+            id: tag.id,
+            label: fixedLists.mistake(tag),
+          }))}
           selected={state.mistakeTagIds}
           disabled={disabled}
           onChange={(mistakeTagIds) => update({ mistakeTagIds })}

@@ -242,5 +242,145 @@
     "uploadMissingFile": "Missing file",
     "uploadTooLarge": "File is too large",
     "uploadFailed": "Could not upload that screenshot."
+  },
+  "fixedLists": {
+    "confluenceGroups": {
+      "session": "Session",
+      "volume_profile": "Volume Profile",
+      "ict": "ICT",
+      "derived": "Derived",
+      "continuation": "Continuation",
+      "other": "Other"
+    },
+    "confluences": {
+      "opening_range": "Opening Range",
+      "orb_high": "ORB High",
+      "orb_low": "ORB Low",
+      "china_open": "China Open",
+      "tdo": "TDO",
+      "comex_open": "COMEX Open",
+      "nyo": "NYO",
+      "session_open": "Session Open",
+      "prev_day_high": "Prev Day High",
+      "prev_day_low": "Prev Day Low",
+      "pd_50": "PD 50%",
+      "prev_week_high": "Prev Week High",
+      "prev_week_low": "Prev Week Low",
+      "pw_50": "PW 50%",
+      "overnight_high": "Overnight High",
+      "overnight_low": "Overnight Low",
+      "asia_high": "Asia High",
+      "asia_low": "Asia Low",
+      "london_high": "London High",
+      "london_low": "London Low",
+      "point_of_control": "Point of Control",
+      "value_area_high": "Value Area High",
+      "value_area_low": "Value Area Low",
+      "developing_vah": "Developing VAH",
+      "developing_poc": "Developing POC",
+      "developing_val": "Developing VAL",
+      "current_week_vah": "Current Week VAH",
+      "current_week_poc": "Current Week POC",
+      "current_week_val": "Current Week VAL",
+      "prev_day_vah": "Prev Day VAH",
+      "prev_day_poc": "Prev Day POC",
+      "prev_day_val": "Prev Day VAL",
+      "prev_week_vah": "Prev Week VAH",
+      "prev_week_poc": "Prev Week POC",
+      "prev_week_val": "Prev Week VAL",
+      "overnight_vah": "Overnight VAH",
+      "overnight_poc": "Overnight POC",
+      "overnight_val": "Overnight VAL",
+      "volume_shelf": "Volume Shelf",
+      "fair_value_gap": "Fair Value Gap",
+      "htf_fvg": "HTF FVG",
+      "order_block": "Order Block",
+      "liquidity_sweep": "Liquidity Sweep",
+      "cisd": "CISD",
+      "vwap": "VWAP",
+      "ny_vwap": "NY VWAP",
+      "vwap_band_1": "VWAP Band 1",
+      "vwap_band_2": "VWAP Band 2",
+      "5m_9ema": "5m 9EMA",
+      "5m_20ema": "5m 20EMA",
+      "trendline": "Trendline",
+      "round_number": "Round Number",
+      "5m_fvg": "5m FVG",
+      "15m_fvg": "15m FVG",
+      "30m_fvg": "30m FVG",
+      "1h_fvg": "1H FVG",
+      "4h_fvg": "4H FVG",
+      "other": "Other"
+    },
+    "mistakes": {
+      "chased_entry": "chased entry",
+      "moved_stop": "moved stop",
+      "cut_winner_early": "cut winner early",
+      "oversized": "oversized",
+      "no_confluence": "no confluence",
+      "traded_news": "traded news",
+      "revenge_trade": "revenge trade",
+      "broke_daily_limit": "broke daily limit",
+      "traded_outside_session": "traded outside session",
+      "ignored_higher_timeframe": "ignored higher timeframe"
+    }
+  },
+  "badges": {
+    "categories": {
+      "gettingStarted": "Getting started",
+      "volume": "Volume",
+      "streaks": "Streaks",
+      "craft": "Craft"
+    },
+    "defs": {
+      "first_entry": {
+        "title": "First Entry",
+        "description": "Log your first trade or missed setup."
+      },
+      "first_review": {
+        "title": "First Review",
+        "description": "Write your first end-of-day review."
+      },
+      "full_week": {
+        "title": "Full Week",
+        "description": "Log every trading day of one week."
+      },
+      "logged_10": {
+        "title": "Getting Going",
+        "description": "Log 10 entries."
+      },
+      "logged_50": {
+        "title": "Regular",
+        "description": "Log 50 entries."
+      },
+      "logged_250": {
+        "title": "Dedicated",
+        "description": "Log 250 entries."
+      },
+      "logged_1000": {
+        "title": "Archivist",
+        "description": "Log 1000 entries."
+      },
+      "streak_7": {
+        "title": "Week Streak",
+        "description": "Reach a logging streak of 7 days."
+      },
+      "streak_30": {
+        "title": "Month Streak",
+        "description": "Reach a logging streak of 30 days."
+      },
+      "streak_100": {
+        "title": "Century Streak",
+        "description": "Reach a logging streak of 100 days."
+      },
+      "by_the_book_20": {
+        "title": "By the Book",
+        "description": "Log 20 trades that followed your plan."
+      },
+      "score_90": {
+        "title": "Dialled In",
+        "description": "Finish a month with a consistency score of 90 or more."
+      }
+    }
   }
 }

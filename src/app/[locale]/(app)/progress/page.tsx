@@ -1,4 +1,4 @@
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import {
   BadgeList,
   type ProgressBadge,
@@ -40,7 +40,21 @@ import {
 } from "@/lib/time";
 
 export default async function ProgressPage() {
-  const [user, language] = await Promise.all([getCurrentUser(), getLocale()]);
+  const [user, language, t] = await Promise.all([
+    getCurrentUser(),
+    getLocale(),
+    getTranslations("badges.defs"),
+  ]);
+  // Title and description from the dictionary by the badge's key; a key it
+  // does not know keeps the English text of src/domain/badges.ts.
+  const badgeText = (
+    key: string,
+    field: "title" | "description",
+    fallback: string,
+  ) => {
+    const path = `${key}.${field}` as Parameters<typeof t>[0];
+    return t.has(path) ? t(path) : fallback;
+  };
 
   const today = todayInTimeZone(user.timezone);
   const month = monthKeyOf(today);
@@ -105,8 +119,8 @@ export default async function ProgressPage() {
     return {
       key: badge.key,
       category: badge.category,
-      title: badge.title,
-      description: badge.description,
+      title: badgeText(badge.key, "title", badge.title),
+      description: badgeText(badge.key, "description", badge.description),
       earnedOn: earned
         ? formatDateWithYear(calendarDateOf(earned, user.timezone), language)
         : null,

@@ -100,6 +100,8 @@ export async function listReviewedWeekStarts(
 }
 
 export interface WeekMistake {
+  /** Picks the dictionary text; `label` is the stored English reference. */
+  key: string;
   label: string;
   /** Entries tagged with it — a copy trade is one entry. */
   count: number;
@@ -175,6 +177,7 @@ export async function getWeekSummary(
       .where(and(...inWeek)),
     executor
       .select({
+        key: mistakeTags.key,
         label: mistakeTags.label,
         count: sql<number>`count(distinct ${trades.id})::int`,
       })

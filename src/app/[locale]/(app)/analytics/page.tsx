@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { BucketRanking } from "@/components/analytics/bucket-ranking";
 import { ColumnChart } from "@/components/analytics/column-chart";
@@ -28,6 +29,7 @@ import {
 } from "@/domain/analytics";
 import { dimensionName } from "@/lib/analytics/format";
 import { getCurrentUser } from "@/lib/auth/get-current-user";
+import { fixedListLabels } from "@/lib/i18n/fixed-lists";
 import { firstValue } from "@/lib/search-params";
 import { rangeForPreset, todayInTimeZone } from "@/lib/time";
 
@@ -72,7 +74,23 @@ export default async function AnalyticsPage({
     getExcursionBuckets(scope, range),
   ]);
 
-  const byDimension = groupByDimension(dimensionRows);
+  // The tag dimensions group by key; the bucket becomes the dictionary text
+  // here, before the domain sorts and ranks by it. The bucket carries no
+  // label, so a key the dictionary does not know is shown as the key itself.
+  const fixedLists = fixedListLabels(await getTranslations("fixedLists"));
+  const byDimension = groupByDimension(
+    dimensionRows.map((row) => {
+      if (row.bucket === null) return row;
+      const tag = { key: row.bucket, label: row.bucket };
+      if (row.dimension === "confluence") {
+        return { ...row, bucket: fixedLists.confluence(tag) };
+      }
+      if (row.dimension === "mistake") {
+        return { ...row, bucket: fixedLists.mistake(tag) };
+      }
+      return row;
+    }),
+  );
   const missedByDimension = groupMissedByDimension(missedRows);
   const { recorded } = splitRecordedDimensions(byDimension);
   const ranking = rankBuckets(byDimension);

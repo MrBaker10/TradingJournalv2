@@ -14,6 +14,7 @@ import {
 } from "../../schema/trades.ts";
 import { users } from "../../schema/users.ts";
 import { weeklyReviews } from "../../schema/weekly-reviews.ts";
+import { tagKey } from "../../trade-tag-definitions.ts";
 import { getMoneyMetrics } from "../dashboard.ts";
 import {
   getWeeklyReview,
@@ -288,7 +289,10 @@ async function readWeek<T>(
         if (tagId === undefined) {
           const [tag] = await tx
             .insert(mistakeTags)
-            .values({ label: `TEST-WR ${label}` })
+            .values({
+              key: `test_wr_${tagKey(label)}`,
+              label: `TEST-WR ${label}`,
+            })
             .returning({ id: mistakeTags.id });
           tagId = tag.id;
           tagIds.set(label, tagId);
@@ -428,9 +432,9 @@ describe("getWeekSummary", () => {
     });
 
     expect(summary.topMistakes).toEqual([
-      { label: "TEST-WR Chased", count: 3 },
-      { label: "TEST-WR Early exit", count: 2 },
-      { label: "TEST-WR Moved stop", count: 2 },
+      { key: "test_wr_chased", label: "TEST-WR Chased", count: 3 },
+      { key: "test_wr_early_exit", label: "TEST-WR Early exit", count: 2 },
+      { key: "test_wr_moved_stop", label: "TEST-WR Moved stop", count: 2 },
     ]);
   });
 

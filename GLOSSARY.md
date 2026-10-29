@@ -214,3 +214,5 @@ Setup, Confluence, Mistake, Drawdown, Trailing drawdown, Payout, Ledger, P&L, R,
 Win rate, Streak, Badge, Prop firm, Evaluation, Funded, Practice, By the book.
 Everything else is translated (Account → Konto, Trading strategy → Strategie,
 Weekly review → Wochenrückblick).
+Confluence level names (Prev Day High, VWAP, Order Block …) stay English; only their
+group headings are translated.

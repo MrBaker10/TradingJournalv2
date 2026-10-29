@@ -4,6 +4,7 @@ import { useLocale } from "next-intl";
 import type { JournalTradeRow } from "@/db/queries/trades";
 import { formatR } from "@/lib/analytics/format";
 import { moneyTone, SIGN_TEXT, signOf } from "@/lib/dashboard/sign-tone";
+import { useFixedListLabels } from "@/lib/i18n/fixed-lists";
 import { Link } from "@/lib/i18n/navigation";
 import { type DisplayCurrency, formatCents } from "@/lib/money";
 import { formatNumericDate } from "@/lib/time";
@@ -48,6 +49,7 @@ export function EntryCard({
     .join(" · ");
   const hiddenConfluences = trade.confluences.length - VISIBLE_CONFLUENCES;
   const openEntry = useOpenEntry();
+  const fixedLists = useFixedListLabels();
   const language = useLocale();
 
   return (
@@ -128,7 +130,7 @@ export function EntryCard({
                 key={item.id}
                 className="rounded-sm bg-secondary px-1.5 py-0.5"
               >
-                {item.label}
+                {fixedLists.confluence(item)}
               </li>
             ))}
             {hiddenConfluences > 0 && (
@@ -143,7 +145,7 @@ export function EntryCard({
                 className="rounded-sm border border-dashed border-input px-1.5 py-0.5"
               >
                 <span className="sr-only">Mistake: </span>
-                {item.label}
+                {fixedLists.mistake(item)}
               </li>
             ))}
           </ul>

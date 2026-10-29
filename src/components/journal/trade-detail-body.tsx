@@ -11,6 +11,7 @@ import { formatHoldTime } from "@/domain/execution";
 import { buildPriceBand } from "@/domain/price-band";
 import { formatR } from "@/lib/analytics/format";
 import { moneyTone, SIGN_TEXT, signOf } from "@/lib/dashboard/sign-tone";
+import { useFixedListLabels } from "@/lib/i18n/fixed-lists";
 import type { Language } from "@/lib/i18n/languages";
 import { type DisplayCurrency, formatCents } from "@/lib/money";
 import { formatDecimalString, formatFixed } from "@/lib/numbers";
@@ -114,6 +115,7 @@ export function TradeDetailBody({
 }) {
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const language = useLocale();
+  const fixedLists = useFixedListLabels();
 
   const pnl = trade.taken ? trade.displayPnlCents : null;
   const r = trade.taken ? trade.rMultiple : null;
@@ -125,7 +127,7 @@ export function TradeDetailBody({
   for (const confluence of trade.confluences) {
     confluenceGroups.set(confluence.group, [
       ...(confluenceGroups.get(confluence.group) ?? []),
-      confluence.label,
+      fixedLists.confluence(confluence),
     ]);
   }
 
@@ -387,7 +389,7 @@ export function TradeDetailBody({
                     <div key={group}>
                       {group !== "" && (
                         <div className="mb-1 text-muted-foreground text-xs">
-                          {group}
+                          {fixedLists.confluenceGroup(group)}
                         </div>
                       )}
                       <div className="flex flex-wrap gap-1.5">
@@ -405,7 +407,7 @@ export function TradeDetailBody({
                 <div className="flex flex-wrap gap-1.5">
                   {trade.mistakes.map((mistake) => (
                     <Chip key={mistake.id} tone="mistake">
-                      {mistake.label}
+                      {fixedLists.mistake(mistake)}
                     </Chip>
                   ))}
                 </div>

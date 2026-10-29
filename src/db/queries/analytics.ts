@@ -74,10 +74,10 @@ const DIMENSION_KEYS = {
   instrument: sql`(${instruments.symbol})::text`,
   weekday: sql`(extract(dow from ${trades.tradeDate})::int)::text`,
   hour: sql`(extract(hour from ${trades.entryTime})::int)::text`,
-  confluence: sql`(${confluenceTags.label})::text`,
+  confluence: sql`(${confluenceTags.key})::text`,
   felt: sql`(${trades.felt})::text`,
   grade: sql`(${trades.grade})::text`,
-  mistake: sql`(${mistakeTags.label})::text`,
+  mistake: sql`(${mistakeTags.key})::text`,
 } satisfies Record<DimensionId, SQL>;
 
 /** The dimensions that need nothing but the trade row and its instrument. */

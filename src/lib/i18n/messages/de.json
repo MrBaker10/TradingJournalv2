@@ -242,5 +242,145 @@
     "uploadMissingFile": "Datei fehlt",
     "uploadTooLarge": "Die Datei ist zu groß",
     "uploadFailed": "Der Screenshot konnte nicht hochgeladen werden."
+  },
+  "fixedLists": {
+    "confluenceGroups": {
+      "session": "Session",
+      "volume_profile": "Volume Profile",
+      "ict": "ICT",
+      "derived": "Abgeleitet",
+      "continuation": "Fortsetzung",
+      "other": "Sonstige"
+    },
+    "confluences": {
+      "opening_range": "Opening Range",
+      "orb_high": "ORB High",
+      "orb_low": "ORB Low",
+      "china_open": "China Open",
+      "tdo": "TDO",
+      "comex_open": "COMEX Open",
+      "nyo": "NYO",
+      "session_open": "Session Open",
+      "prev_day_high": "Prev Day High",
+      "prev_day_low": "Prev Day Low",
+      "pd_50": "PD 50%",
+      "prev_week_high": "Prev Week High",
+      "prev_week_low": "Prev Week Low",
+      "pw_50": "PW 50%",
+      "overnight_high": "Overnight High",
+      "overnight_low": "Overnight Low",
+      "asia_high": "Asia High",
+      "asia_low": "Asia Low",
+      "london_high": "London High",
+      "london_low": "London Low",
+      "point_of_control": "Point of Control",
+      "value_area_high": "Value Area High",
+      "value_area_low": "Value Area Low",
+      "developing_vah": "Developing VAH",
+      "developing_poc": "Developing POC",
+      "developing_val": "Developing VAL",
+      "current_week_vah": "Current Week VAH",
+      "current_week_poc": "Current Week POC",
+      "current_week_val": "Current Week VAL",
+      "prev_day_vah": "Prev Day VAH",
+      "prev_day_poc": "Prev Day POC",
+      "prev_day_val": "Prev Day VAL",
+      "prev_week_vah": "Prev Week VAH",
+      "prev_week_poc": "Prev Week POC",
+      "prev_week_val": "Prev Week VAL",
+      "overnight_vah": "Overnight VAH",
+      "overnight_poc": "Overnight POC",
+      "overnight_val": "Overnight VAL",
+      "volume_shelf": "Volume Shelf",
+      "fair_value_gap": "Fair Value Gap",
+      "htf_fvg": "HTF FVG",
+      "order_block": "Order Block",
+      "liquidity_sweep": "Liquidity Sweep",
+      "cisd": "CISD",
+      "vwap": "VWAP",
+      "ny_vwap": "NY VWAP",
+      "vwap_band_1": "VWAP Band 1",
+      "vwap_band_2": "VWAP Band 2",
+      "5m_9ema": "5m 9EMA",
+      "5m_20ema": "5m 20EMA",
+      "trendline": "Trendline",
+      "round_number": "Round Number",
+      "5m_fvg": "5m FVG",
+      "15m_fvg": "15m FVG",
+      "30m_fvg": "30m FVG",
+      "1h_fvg": "1H FVG",
+      "4h_fvg": "4H FVG",
+      "other": "Sonstiges"
+    },
+    "mistakes": {
+      "chased_entry": "Einstieg nachgejagt",
+      "moved_stop": "Stop verschoben",
+      "cut_winner_early": "Gewinner zu früh geschlossen",
+      "oversized": "Position zu groß",
+      "no_confluence": "keine Confluence",
+      "traded_news": "News gehandelt",
+      "revenge_trade": "Revenge-Trade",
+      "broke_daily_limit": "Tageslimit überschritten",
+      "traded_outside_session": "außerhalb der Session gehandelt",
+      "ignored_higher_timeframe": "höheren Timeframe ignoriert"
+    }
+  },
+  "badges": {
+    "categories": {
+      "gettingStarted": "Erste Schritte",
+      "volume": "Umfang",
+      "streaks": "Streaks",
+      "craft": "Handwerk"
+    },
+    "defs": {
+      "first_entry": {
+        "title": "Erster Eintrag",
+        "description": "Erfasse deinen ersten Trade oder Missed setup."
+      },
+      "first_review": {
+        "title": "Erster Rückblick",
+        "description": "Schreibe deinen ersten Tagesrückblick."
+      },
+      "full_week": {
+        "title": "Volle Woche",
+        "description": "Erfasse jeden Handelstag einer Woche."
+      },
+      "logged_10": {
+        "title": "In Fahrt",
+        "description": "Erfasse 10 Einträge."
+      },
+      "logged_50": {
+        "title": "Stammgast",
+        "description": "Erfasse 50 Einträge."
+      },
+      "logged_250": {
+        "title": "Beharrlich",
+        "description": "Erfasse 250 Einträge."
+      },
+      "logged_1000": {
+        "title": "Archivar",
+        "description": "Erfasse 1000 Einträge."
+      },
+      "streak_7": {
+        "title": "Wochen-Streak",
+        "description": "Erreiche einen Streak von 7 Tagen."
+      },
+      "streak_30": {
+        "title": "Monats-Streak",
+        "description": "Erreiche einen Streak von 30 Tagen."
+      },
+      "streak_100": {
+        "title": "Hunderter-Streak",
+        "description": "Erreiche einen Streak von 100 Tagen."
+      },
+      "by_the_book_20": {
+        "title": "By the Book",
+        "description": "Erfasse 20 Trades, die deinem Plan gefolgt sind."
+      },
+      "score_90": {
+        "title": "Eingespielt",
+        "description": "Schließe einen Monat mit einem Konsistenz-Score von 90 oder mehr ab."
+      }
+    }
   }
 }
