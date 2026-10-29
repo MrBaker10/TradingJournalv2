@@ -14,30 +14,30 @@ import {
 describe("missingInStep", () => {
   it("names every required field of the first step on an empty taken trade", () => {
     expect(missingInStep(EMPTY_TRADE_FORM, 0)).toEqual([
-      "Date",
-      "Instrument",
-      "Direction",
-      "Accounts",
+      "tradeDate",
+      "instrumentId",
+      "direction",
+      "accountIds",
     ]);
   });
 
   it("asks a missed setup for no account, since nothing was executed", () => {
     const missed = { ...EMPTY_TRADE_FORM, taken: false };
     expect(missingInStep(missed, 0)).toEqual([
-      "Date",
-      "Instrument",
-      "Direction",
+      "tradeDate",
+      "instrumentId",
+      "direction",
     ]);
   });
 
   it("names the execution fields a taken trade needs", () => {
     const state = { ...EMPTY_TRADE_FORM, entryPrice: " ", stopPrice: "" };
     expect(missingInStep(state, 1)).toEqual([
-      "Entry time",
-      "Exit time",
-      "Entry price",
-      "Exit price",
-      "Contracts",
+      "entryTime",
+      "exitTime",
+      "entryPrice",
+      "exitPrice",
+      "contracts",
     ]);
   });
 
@@ -55,7 +55,7 @@ describe("missingInStep", () => {
 
   it("asks a missed setup only for its entry", () => {
     const missed = { ...EMPTY_TRADE_FORM, taken: false, entryTime: "09:31" };
-    expect(missingInStep(missed, 1)).toEqual(["Entry price"]);
+    expect(missingInStep(missed, 1)).toEqual(["entryPrice"]);
   });
 
   it("finds nothing missing once the required fields are filled", () => {
@@ -135,6 +135,40 @@ describe("stepEcho", () => {
       direction: "short" as const,
     };
     expect(stepEcho(missed, nothing)[0]).toBe("Short · Missed");
+  });
+
+  it("writes the words it is given, so the rail reads in the interface language", () => {
+    const state = {
+      ...EMPTY_TRADE_FORM,
+      taken: false,
+      direction: "long" as const,
+      setupType: "Others",
+      grade: "B",
+      felt: "Frustrated",
+      mistakeTagIds: [1, 2],
+    };
+    const german = {
+      long: "Long",
+      short: "Short",
+      missed: "Missed",
+      grade: (grade: string) => `Note ${grade}`,
+      count: (kind: string, n: number) => `${n} ${kind}`,
+      value: (_field: string, value: string) =>
+        ({ Others: "Sonstige", Frustrated: "Frustriert" })[value] ?? value,
+    };
+    expect(
+      stepEcho(
+        state,
+        { instrumentSymbol: "NQ", screenshots: 0, links: 0 },
+        german,
+      ),
+    ).toEqual([
+      "NQ · Long · Missed",
+      "",
+      "Sonstige",
+      "Note B · Frustriert · 2 mistakes",
+      "",
+    ]);
   });
 });
 

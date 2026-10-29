@@ -1,5 +1,6 @@
 import { ArrowLeft, Pencil } from "lucide-react";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { TradeDetailBody } from "@/components/journal/trade-detail-body";
 import { buttonVariants } from "@/components/ui/button";
 import { isTradeFxProvisional } from "@/db/queries/fx";
@@ -20,7 +21,7 @@ export default async function TradeDetailPage({
   const tradeId = Number.parseInt(id, 10);
   if (!Number.isInteger(tradeId) || tradeId <= 0) notFound();
 
-  const user = await getCurrentUser();
+  const [user, t] = await Promise.all([getCurrentUser(), getTranslations()]);
   // Returns null for a foreign trade just as it does for a missing one, so
   // this page cannot be used to find out which ids exist.
   // The same display currency as the journal and the dashboard, from the
@@ -50,7 +51,7 @@ export default async function TradeDetailPage({
           })}
         >
           <ArrowLeft aria-hidden="true" />
-          Trade Journal
+          {t("journal.title")}
         </Link>
         <Link
           href={`/journal/${trade.id}/edit`}
@@ -60,7 +61,7 @@ export default async function TradeDetailPage({
           })}
         >
           <Pencil aria-hidden="true" />
-          Edit
+          {t("common.edit")}
         </Link>
       </div>
 

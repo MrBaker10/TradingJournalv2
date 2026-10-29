@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { setSelectedAccount } from "@/actions/accounts";
 import { buttonVariants } from "@/components/ui/button";
@@ -18,6 +19,7 @@ export function HiddenPracticeBanner({
   hiddenCounts,
 }: HiddenPracticeBannerProps) {
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations();
 
   if (hiddenCounts.length === 0) return null;
 
@@ -29,13 +31,13 @@ export function HiddenPracticeBanner({
 
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-lg border border-practice/30 border-l-2 border-l-practice bg-practice/5 px-4 py-2.5 text-sm">
-      <span className="font-medium text-practice-foreground">Practice</span>
+      <span className="font-medium text-practice-foreground">
+        {t("common.practice")}
+      </span>
       <span className="text-muted-foreground">
         {hiddenCounts.length === 1
-          ? `${hiddenCounts[0].count} trade${
-              hiddenCounts[0].count === 1 ? "" : "s"
-            } hidden on a practice account —`
-          : "Trades hidden on practice accounts —"}
+          ? t("journal.practiceBanner.one", { count: hiddenCounts[0].count })
+          : t("journal.practiceBanner.many")}
       </span>
       {hiddenCounts.map((entry) => (
         <button

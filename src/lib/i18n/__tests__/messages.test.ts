@@ -4,6 +4,7 @@ import {
   MISTAKES,
 } from "../../../db/trade-tag-definitions.ts";
 import { BADGE_DEFINITIONS } from "../../../domain/badges.ts";
+import { feltEnum, resultEnum } from "../../../schemas/trades.ts";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 
@@ -100,4 +101,30 @@ describe("fixed lists, spec → Fixed lists", () => {
       });
     }
   });
+});
+
+describe("trade values, spec → Dictionaries", () => {
+  // The values tradeValueLabel translates; a missing entry would fall back to
+  // the stored English without anyone noticing.
+  const translated = {
+    felt: feltEnum.options,
+    result: resultEnum.options,
+    setupType: ["Others"],
+    entryModel: ["Other"],
+  } as const;
+
+  it.each(Object.entries({ en, de }))(
+    "%s names every translated value",
+    (_language, messages) => {
+      const text = leaves(messages);
+      for (const [field, values] of Object.entries(translated)) {
+        for (const value of values) {
+          expect(
+            text.has(`tradeValues.${field}.${value}`),
+            `${field}.${value}`,
+          ).toBe(true);
+        }
+      }
+    },
+  );
 });

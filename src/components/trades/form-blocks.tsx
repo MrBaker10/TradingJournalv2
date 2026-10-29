@@ -2,6 +2,7 @@
 
 import { Check, ChevronDown } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import { useTranslations } from "next-intl";
 import { type ReactNode, useId } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -356,6 +357,7 @@ export function Chips({
   invalid?: boolean;
   disabled?: boolean;
 }) {
+  const common = useTranslations("common");
   return (
     <fieldset aria-label={label} className="flex min-w-0 flex-wrap gap-1.5">
       {items.map((item) => {
@@ -395,8 +397,12 @@ export function Chips({
           >
             <PopCheck shown={active} tone={tone} />
             {item.label}
-            {item.practice && <Badge variant="outline">Practice</Badge>}
-            {item.archived && <Badge variant="secondary">Archived</Badge>}
+            {item.practice && (
+              <Badge variant="outline">{common("practice")}</Badge>
+            )}
+            {item.archived && (
+              <Badge variant="secondary">{common("archived")}</Badge>
+            )}
           </Toggle>
         );
       })}
@@ -410,14 +416,15 @@ export function Chips({
  * (Design.md §1.8).
  */
 export function NoAccounts() {
+  const t = useTranslations("tradeForm.noAccounts");
   return (
     <p className="rounded-xl border border-dashed p-4 text-muted-foreground text-sm">
-      Every trade belongs to an account.{" "}
+      {t("text")}{" "}
       <Link
         href="/settings#accounts"
         className="text-foreground underline underline-offset-2"
       >
-        Add one in Settings
+        {t("link")}
       </Link>
       .
     </p>

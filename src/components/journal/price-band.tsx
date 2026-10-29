@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import {
   type BandMarkerKind,
@@ -31,6 +31,8 @@ const PRICE_CHAR_PX = 6.6;
 const NAME_PRICE_GAP_PX = 4;
 
 const LANE_HEIGHT = 16;
+// Trading jargon, the same in both interface languages, and measured for the
+// label widths below.
 const MARKER_NAMES: Record<BandMarkerKind, string> = {
   stop: "Stop",
   entry: "Entry",
@@ -74,6 +76,7 @@ export function PriceBandChart({ input, prices }: PriceBandProps) {
   // and rebuilt when it changes. Before the first measurement the default
   // widths stand in.
   const language = useLocale();
+  const t = useTranslations("priceBand");
   const ref = useRef<HTMLDivElement>(null);
   const [widthPx, setWidthPx] = useState<number | null>(null);
   useEffect(() => {
@@ -103,9 +106,12 @@ export function PriceBandChart({ input, prices }: PriceBandProps) {
     band.realised?.tone === "loss" ? "fill-negative" : "fill-positive";
 
   const summary = band.markers
-    .map(
-      (marker) =>
-        `${MARKER_NAMES[marker.kind]} ${formatPrice(prices[marker.kind], language)} at ${formatAxisR(marker.r, language)}`,
+    .map((marker) =>
+      t("marker", {
+        name: MARKER_NAMES[marker.kind],
+        price: formatPrice(prices[marker.kind], language),
+        r: formatAxisR(marker.r, language),
+      }),
     )
     .join(", ");
 

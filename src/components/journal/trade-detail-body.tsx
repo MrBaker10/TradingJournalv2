@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { type ElementType, type ReactNode, useState } from "react";
 import { LinkCard } from "@/components/journal/link-card";
 import { PriceBandChart } from "@/components/journal/price-band";
@@ -13,6 +13,7 @@ import { formatR } from "@/lib/analytics/format";
 import { moneyTone, SIGN_TEXT, signOf } from "@/lib/dashboard/sign-tone";
 import { useFixedListLabels } from "@/lib/i18n/fixed-lists";
 import type { Language } from "@/lib/i18n/languages";
+import { useTradeValueLabel } from "@/lib/i18n/trade-values";
 import { type DisplayCurrency, formatCents } from "@/lib/money";
 import { formatDecimalString, formatFixed } from "@/lib/numbers";
 import { formatNumericDate } from "@/lib/time";
@@ -116,6 +117,9 @@ export function TradeDetailBody({
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const language = useLocale();
   const fixedLists = useFixedListLabels();
+  const t = useTranslations("tradeDetail");
+  const common = useTranslations("common");
+  const valueLabel = useTradeValueLabel();
 
   const pnl = trade.taken ? trade.displayPnlCents : null;
   const r = trade.taken ? trade.rMultiple : null;
@@ -156,16 +160,21 @@ export function TradeDetailBody({
             <Title className="font-semibold text-2xl tracking-tight">
               {trade.instrumentSymbol}
             </Title>
-            <Chip>{trade.direction === "long" ? "Long" : "Short"}</Chip>
-            {!trade.taken && <Chip>Missed setup</Chip>}
-            {trade.taken && trade.result && <Chip>{trade.result}</Chip>}
-            {trade.grade && <Chip>Grade {trade.grade}</Chip>}
+            <Chip>{trade.direction === "long" ? t("long") : t("short")}</Chip>
+            {!trade.taken && <Chip>{t("missedSetup")}</Chip>}
+            {trade.taken && trade.result && (
+              <Chip>{valueLabel("result", trade.result)}</Chip>
+            )}
+            {trade.grade && <Chip>{t("grade", { grade: trade.grade })}</Chip>}
           </div>
           <p className="text-muted-foreground text-sm">
             <span className={MONO}>
               {formatNumericDate(trade.tradeDate, language)}
             </span>
-            {[trade.session, trade.setupType]
+            {[
+              trade.session,
+              trade.setupType && valueLabel("setupType", trade.setupType),
+            ]
               .filter(Boolean)
               .map((part) => ` · ${part}`)
               .join("")}
@@ -184,16 +193,16 @@ export function TradeDetailBody({
             {/* The parts of the figure above, not money of their own. */}
             {showBreakdown && (
               <span className={`text-muted-foreground text-xs ${MONO}`}>
-                Gross{" "}
-                {formatCents(pnl + trade.displayCommissionCents, {
-                  signed: true,
-                  currency,
-                  language,
-                })}{" "}
-                · Commission{" "}
-                {formatCents(-trade.displayCommissionCents, {
-                  currency,
-                  language,
+                {t("breakdown", {
+                  gross: formatCents(pnl + trade.displayCommissionCents, {
+                    signed: true,
+                    currency,
+                    language,
+                  }),
+                  commission: formatCents(-trade.displayCommissionCents, {
+                    currency,
+                    language,
+                  }),
                 })}
               </span>
             )}
@@ -205,9 +214,9 @@ export function TradeDetailBody({
             {/* A note about the rate, not about the money: no colour. */}
             {fxProvisional && trade.fxRateDate !== null && (
               <span className="text-muted-foreground text-xs">
-                Provisional rate (
-                {formatNumericDate(trade.fxRateDate, language)}), corrected
-                overnight
+                {t("provisional", {
+                  date: formatNumericDate(trade.fxRateDate, language),
+                })}
               </span>
             )}
           </div>
@@ -219,7 +228,7 @@ export function TradeDetailBody({
       >
         <div className="flex min-w-0 flex-col gap-6">
           {hasPriceBand && (
-            <Block title="Prices">
+            <Block title={t("blocks.prices")}>
               <PriceBandChart
                 input={priceBandInput}
                 prices={{
@@ -231,76 +240,93 @@ export function TradeDetailBody({
             </Block>
           )}
           <div className="grid gap-6 sm:grid-cols-2 sm:gap-8">
-            <Block title="Execution">
+            <Block title={t("blocks.execution")}>
               <Facts
                 rows={[
                   [
-                    "Entry",
+                    t("facts.entry"),
                     <span key="entry" className={MONO}>
                       {decimal(trade.entryPrice, language)}{" "}
-                      <span className="text-muted-foreground">at</span>{" "}
+                      <span className="text-muted-foreground">{t("at")}</span>{" "}
                       {trade.entryTime.slice(0, 5)}
                     </span>,
                   ],
                   [
-                    "Exit",
+                    t("facts.exit"),
                     trade.exitPrice === null ? null : (
                       <span key="exit" className={MONO}>
                         {decimal(trade.exitPrice, language)}
                         {trade.exitTime && (
                           <>
                             {" "}
-                            <span className="text-muted-foreground">at</span>{" "}
+                            <span className="text-muted-foreground">
+                              {t("at")}
+                            </span>{" "}
                             {trade.exitTime.slice(0, 5)}
                           </>
                         )}
                       </span>
                     ),
                   ],
-                  ["Stop", monoValue(decimal(trade.stopPrice, language))],
                   [
-                    "Contracts",
+                    t("facts.stop"),
+                    monoValue(decimal(trade.stopPrice, language)),
+                  ],
+                  [
+                    t("facts.contracts"),
                     monoValue(
                       decimal(trade.taken ? trade.contracts : null, language),
                     ),
                   ],
                   [
-                    "Held",
+                    t("facts.held"),
                     monoValue(
                       trade.holdMinutes === null
                         ? null
                         : formatHoldTime(trade.holdMinutes),
                     ),
                   ],
-                  ["MFE", monoValue(excursion(trade.mfeR, language))],
-                  ["MAE", monoValue(excursion(trade.maeR, language))],
+                  [t("facts.mfe"), monoValue(excursion(trade.mfeR, language))],
+                  [t("facts.mae"), monoValue(excursion(trade.maeR, language))],
                   [
-                    "Post-exit MFE",
+                    t("facts.postExitMfe"),
                     monoValue(excursion(trade.postExitMfeR, language)),
                   ],
                 ]}
               />
             </Block>
-            <Block title="Process">
+            <Block title={t("blocks.process")}>
               <Facts
                 rows={[
-                  ["Setup", trade.setupType],
-                  ["Entry model", trade.entryModel],
-                  ["Session", trade.session],
-                  ["Grade", trade.grade],
-                  ["Felt", trade.felt],
                   [
-                    "By the book",
+                    t("facts.setup"),
+                    trade.setupType && valueLabel("setupType", trade.setupType),
+                  ],
+                  [
+                    t("facts.entryModel"),
+                    trade.entryModel &&
+                      valueLabel("entryModel", trade.entryModel),
+                  ],
+                  [t("facts.session"), trade.session],
+                  [t("facts.grade"), trade.grade],
+                  [
+                    t("facts.felt"),
+                    trade.felt && valueLabel("felt", trade.felt),
+                  ],
+                  [
+                    t("facts.byTheBook"),
                     trade.taken && trade.byTheBook !== null
                       ? trade.byTheBook
-                        ? "Yes"
-                        : "No"
+                        ? common("yes")
+                        : common("no")
                       : null,
                   ],
                   [
-                    "Strategy",
+                    t("facts.strategy"),
                     trade.strategy &&
-                      `${trade.strategy.name}${trade.strategy.archived ? " (archived)" : ""}`,
+                      (trade.strategy.archived
+                        ? t("archivedSuffix", { name: trade.strategy.name })
+                        : trade.strategy.name),
                   ],
                 ]}
               />
@@ -308,7 +334,7 @@ export function TradeDetailBody({
           </div>
 
           {trade.notes && (
-            <Block title="Notes">
+            <Block title={t("blocks.notes")}>
               <p className="whitespace-pre-wrap text-sm leading-relaxed">
                 {trade.notes}
               </p>
@@ -316,19 +342,22 @@ export function TradeDetailBody({
           )}
 
           {trade.strategy && (
-            <Block title={`Rules · ${trade.strategy.name}`}>
+            <Block title={t("rules", { name: trade.strategy.name })}>
               <StrategyRules strategy={trade.strategy} />
             </Block>
           )}
 
           {trade.screenshots.length > 0 && (
-            <Block title="Screenshots">
+            <Block title={t("blocks.screenshots")}>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {trade.screenshots.map((screenshot, index) => (
                   <button
                     key={screenshot.id}
                     type="button"
-                    aria-label={`Screenshot ${index + 1} of ${trade.screenshots.length}, full size`}
+                    aria-label={t("screenshot", {
+                      index: index + 1,
+                      total: trade.screenshots.length,
+                    })}
                     onClick={() => setLightboxUrl(screenshot.url)}
                     className="aspect-video overflow-hidden rounded-md border outline-none transition-[translate,border-color] duration-150 hover:-translate-y-px hover:border-ring/40 focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
@@ -345,7 +374,7 @@ export function TradeDetailBody({
           )}
 
           {trade.links.length > 0 && (
-            <Block title="Links">
+            <Block title={t("blocks.links")}>
               <div className="flex flex-col gap-2">
                 {trade.links.map((link) => (
                   <LinkCard key={link.id} link={link} />
@@ -358,7 +387,7 @@ export function TradeDetailBody({
         {hasRail && (
           <aside className="flex flex-col gap-6">
             {trade.accounts.length > 0 && (
-              <Block title="Accounts">
+              <Block title={t("blocks.accounts")}>
                 <div className="flex flex-wrap gap-1.5">
                   {trade.accounts.map((account) => (
                     <Chip
@@ -367,7 +396,7 @@ export function TradeDetailBody({
                     >
                       {account.name}
                       {account.commissionCents !== null && (
-                        <span className={MONO} title="Commission">
+                        <span className={MONO} title={t("commission")}>
                           {formatCents(account.commissionCents, {
                             currency,
                             language,
@@ -376,14 +405,14 @@ export function TradeDetailBody({
                       )}
                       {/* The marker travels with the account wherever its
                           numbers do; named, not only coloured. */}
-                      {account.isPractice && <span>· Practice</span>}
+                      {account.isPractice && <span>{t("practiceMarker")}</span>}
                     </Chip>
                   ))}
                 </div>
               </Block>
             )}
             {confluenceGroups.size > 0 && (
-              <Block title="Confluences">
+              <Block title={t("blocks.confluences")}>
                 <div className="flex flex-col gap-2">
                   {[...confluenceGroups.entries()].map(([group, labels]) => (
                     <div key={group}>
@@ -403,7 +432,7 @@ export function TradeDetailBody({
               </Block>
             )}
             {trade.mistakes.length > 0 && (
-              <Block title="Mistakes">
+              <Block title={t("blocks.mistakes")}>
                 <div className="flex flex-wrap gap-1.5">
                   {trade.mistakes.map((mistake) => (
                     <Chip key={mistake.id} tone="mistake">

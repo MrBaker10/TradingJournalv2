@@ -2,7 +2,7 @@
 
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useMemo, useRef, useState } from "react";
 import { PriceBandChart } from "@/components/journal/price-band";
 import { TermInfo } from "@/components/terms/term-info";
@@ -32,9 +32,15 @@ import { groupByAssetClass } from "@/domain/instruments";
 import { calculatePnl } from "@/domain/pnl";
 import type { PriceBandInput } from "@/domain/price-band";
 import { useFixedListLabels } from "@/lib/i18n/fixed-lists";
+import { useTradeValueLabel } from "@/lib/i18n/trade-values";
 import { formatCents, formatCentsPlain, type MoneyCurrency } from "@/lib/money";
 import { formatFixed } from "@/lib/numbers";
-import { parseNumber, type TradeFormState } from "@/lib/trades/form-steps";
+import {
+  isRequiredField,
+  parseNumber,
+  type RequiredField,
+  type TradeFormState,
+} from "@/lib/trades/form-steps";
 import type { StrategyOption } from "@/lib/trades/strategy-options";
 import { cn } from "@/lib/utils";
 import {
@@ -85,7 +91,7 @@ export interface StepProps {
   update: (patch: Partial<TradeFormState>) => void;
   errors: Record<string, string>;
   /** A required field the trader tried to move past while empty. */
-  isMissing: (name: string) => boolean;
+  isMissing: (field: RequiredField) => boolean;
   editTrade: JournalTradeRow | null;
   disabled: boolean;
 }
@@ -101,24 +107,30 @@ export function StepWhat({
   isMissing,
   disabled,
 }: StepProps) {
+  const t = useTranslations("tradeForm");
+  const common = useTranslations("common");
   const instrumentGroups = useMemo(
     () => groupByAssetClass(data.instruments),
     [data.instruments],
   );
-  const instrumentInvalid = isMissing("Instrument") || !!errors.instrumentId;
+  const instrumentInvalid = isMissing("instrumentId") || !!errors.instrumentId;
   return (
     <div className="flex flex-col gap-7">
       <CardChoice
-        label="Taken or missed"
+        label={t("what.takenOrMissed")}
         value={state.taken ? "taken" : "missed"}
         disabled={disabled}
         onChange={(value) => update({ taken: value === "taken" })}
         options={[
-          { value: "taken", title: "Taken", hint: "You executed it" },
+          {
+            value: "taken",
+            title: t("what.taken"),
+            hint: t("what.takenHint"),
+          },
           {
             value: "missed",
-            title: "Missed setup",
-            hint: "Seen, not taken. It counts too",
+            title: t("what.missed"),
+            hint: t("what.missedHint"),
             info: <TermInfo term="missedSetup" />,
           },
         ]}
@@ -126,7 +138,7 @@ export function StepWhat({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-1">
           <FieldLabel htmlFor="instrumentId" required>
-            Instrument
+            {t("fields.instrumentId")}
           </FieldLabel>
           <select
             id="instrumentId"
@@ -137,9 +149,12 @@ export function StepWhat({
             onChange={(event) => update({ instrumentId: event.target.value })}
             className={selectClass}
           >
-            <option value="">Choose…</option>
+            <option value="">{common("choose")}</option>
             {instrumentGroups.map((group) => (
-              <optgroup key={group.assetClass} label={group.label}>
+              <optgroup
+                key={group.assetClass}
+                label={common(`assetClasses.${group.assetClass}`)}
+              >
                 {group.instruments.map((option) => (
                   <option key={option.id} value={option.id}>
                     {option.symbol} — {option.name}
@@ -152,35 +167,35 @@ export function StepWhat({
         </div>
         <TextField
           id="tradeDate"
-          label="Date"
+          label={t("fields.tradeDate")}
           type="date"
           required
           value={state.tradeDate}
           disabled={disabled}
-          invalid={isMissing("Date")}
+          invalid={isMissing("tradeDate")}
           error={errors.tradeDate}
           onChange={(tradeDate) => update({ tradeDate })}
         />
       </div>
       <div className="flex flex-col gap-1.5">
-        <FieldLabel required>Direction</FieldLabel>
+        <FieldLabel required>{t("fields.direction")}</FieldLabel>
         <CardChoice
-          label="Direction"
+          label={t("fields.direction")}
           value={state.direction}
           disabled={disabled}
-          invalid={isMissing("Direction") || !!errors.direction}
+          invalid={isMissing("direction") || !!errors.direction}
           onChange={(direction) => update({ direction })}
           options={[
             {
               value: "long",
-              title: "Long",
-              hint: "Bought first",
+              title: t("what.long"),
+              hint: t("what.longHint"),
               icon: <ArrowUpRight className="size-4" aria-hidden="true" />,
             },
             {
               value: "short",
-              title: "Short",
-              hint: "Sold first",
+              title: t("what.short"),
+              hint: t("what.shortHint"),
               icon: <ArrowDownRight className="size-4" aria-hidden="true" />,
             },
           ]}
@@ -192,13 +207,13 @@ export function StepWhat({
       {state.taken && (
         <div className="flex flex-col gap-1.5">
           <FieldLabel required info={<TermInfo term="copyTrade" />}>
-            Accounts
+            {t("fields.accountIds")}
           </FieldLabel>
           {data.accounts.length === 0 ? (
             <NoAccounts />
           ) : (
             <Chips
-              label="Accounts"
+              label={t("fields.accountIds")}
               items={data.accounts.map((account) => ({
                 id: account.id,
                 label: account.name,
@@ -207,7 +222,7 @@ export function StepWhat({
               }))}
               selected={state.accountIds}
               disabled={disabled}
-              invalid={isMissing("Accounts") || !!errors.accountIds}
+              invalid={isMissing("accountIds") || !!errors.accountIds}
               onChange={(accountIds) => update({ accountIds })}
             />
           )}
@@ -217,13 +232,6 @@ export function StepWhat({
     </div>
   );
 }
-
-/** Where the amount in an account's commission field comes from. */
-const COMMISSION_HINTS: Record<CommissionSource, string> = {
-  file: "From the import file",
-  rate: "From the account's rate",
-  manual: "Typed",
-};
 
 function useLivePnl(data: TradeFormData, state: TradeFormState) {
   const instrument = data.instruments.find(
@@ -275,10 +283,24 @@ function signTone(value: number): string {
   return value > 0 ? "text-positive" : "text-negative";
 }
 
+/** The text fields of the execution step, named by tradeForm.fields.<key>. */
+type ExecutionField =
+  | "entryTime"
+  | "exitTime"
+  | "entryPrice"
+  | "stopPrice"
+  | "exitPrice"
+  | "contracts"
+  | "mfeR"
+  | "maeR"
+  | "postExitMfeR"
+  | "pnlOverride";
+
 export function StepExecution(props: StepProps) {
   const { state, update, errors, isMissing, disabled } = props;
   const live = useLivePnl(props.data, state);
   const language = useLocale();
+  const t = useTranslations("tradeForm");
   // Live P&L and R show only while the execution fields are being typed in
   // (Design.md §3.5): information while it is useful, never a reward at rest.
   const [typing, setTyping] = useState(false);
@@ -303,8 +325,7 @@ export function StepExecution(props: StepProps) {
   const showLive = typing && (live !== null || band !== null);
 
   const field = (
-    key: keyof TradeFormState & string,
-    label: string,
+    key: ExecutionField,
     options: {
       required?: boolean;
       numeric?: boolean;
@@ -314,7 +335,7 @@ export function StepExecution(props: StepProps) {
   ) => (
     <TextField
       id={key}
-      label={label}
+      label={t(`fields.${key}`)}
       type={key.endsWith("Time") ? "time" : "text"}
       numeric={options.numeric}
       required={options.required}
@@ -322,7 +343,7 @@ export function StepExecution(props: StepProps) {
       info={options.info}
       value={state[key] as string}
       disabled={disabled}
-      invalid={isMissing(label)}
+      invalid={isRequiredField(key) && isMissing(key)}
       error={errors[key]}
       onChange={(value) => update({ [key]: value })}
     />
@@ -332,7 +353,7 @@ export function StepExecution(props: StepProps) {
     <div className="flex flex-col gap-6">
       <fieldset
         ref={fields}
-        aria-label="Execution"
+        aria-label={t("execution.label")}
         className="flex min-w-0 flex-col gap-6"
         onFocus={() => setTyping(true)}
         onBlur={(event) => {
@@ -342,45 +363,43 @@ export function StepExecution(props: StepProps) {
         }}
       >
         <div className="grid gap-4 sm:grid-cols-2">
-          {field("entryTime", "Entry time", {
+          {field("entryTime", {
             required: true,
-            hint: "Chart clock",
+            hint: t("execution.chartClock"),
             info: <TermInfo term="chartClock" />,
           })}
-          {state.taken && field("exitTime", "Exit time", { required: true })}
+          {state.taken && field("exitTime", { required: true })}
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
-          {field("entryPrice", "Entry price", {
+          {field("entryPrice", {
             required: true,
             numeric: true,
           })}
-          {field("stopPrice", "Stop price", {
+          {field("stopPrice", {
             numeric: true,
             info: <TermInfo term="rMultiple" />,
           })}
-          {state.taken &&
-            field("exitPrice", "Exit price", { required: true, numeric: true })}
+          {state.taken && field("exitPrice", { required: true, numeric: true })}
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
-          {state.taken &&
-            field("contracts", "Contracts", { required: true, numeric: true })}
-          {field("mfeR", "MFE (R)", {
+          {state.taken && field("contracts", { required: true, numeric: true })}
+          {field("mfeR", {
             numeric: true,
             info: <TermInfo term="mfeMae" />,
           })}
-          {field("maeR", "MAE (R)", { numeric: true })}
+          {field("maeR", { numeric: true })}
           {/* Post-exit MFE needs a stop: without one it cannot be derived.
               A value already typed keeps the field, so the schema's error
               for it has a place to land. */}
           {state.taken &&
             (stop !== undefined || state.postExitMfeR !== "") &&
-            field("postExitMfeR", "Post-exit MFE (R)", { numeric: true })}
+            field("postExitMfeR", { numeric: true })}
         </div>
       </fieldset>
       {state.taken &&
-        field("pnlOverride", "P&L override (USD)", {
+        field("pnlOverride", {
           numeric: true,
-          hint: "Leave empty to use the derived P&L",
+          hint: t("execution.pnlOverrideHint"),
         })}
       {state.taken && state.accountIds.length > 0 && <Commissions {...props} />}
       {/* Last in the step, so it appearing and leaving with the focus never
@@ -398,7 +417,7 @@ export function StepExecution(props: StepProps) {
             {live && (
               <div className="flex items-baseline gap-3 font-mono tabular-nums">
                 <span className="font-sans text-muted-foreground text-xs">
-                  Live
+                  {t("execution.live")}
                 </span>
                 <span className={cn("text-lg", signTone(live.pnlCents))}>
                   {formatCents(live.pnlCents, {
@@ -442,6 +461,7 @@ function Commissions({
   editTrade,
   disabled,
 }: StepProps) {
+  const t = useTranslations("tradeForm.execution");
   /**
    * What an account's commission field shows while nothing is typed into it:
    * the same `commissionOnSave` the server runs, so the prefilled amount is
@@ -484,7 +504,7 @@ function Commissions({
 
   return (
     <div className="flex flex-col gap-2">
-      <FieldLabel>Commission (USD)</FieldLabel>
+      <FieldLabel>{t("commission")}</FieldLabel>
       <div className="grid gap-3 sm:grid-cols-2">
         {state.accountIds.map((accountId) => {
           const account = data.accounts.find(
@@ -500,7 +520,7 @@ function Commissions({
                 htmlFor={inputId}
                 className="truncate text-muted-foreground text-xs"
               >
-                {account?.name ?? "Account"}
+                {account?.name ?? t("account")}
               </label>
               <Input
                 id={inputId}
@@ -524,10 +544,12 @@ function Commissions({
               />
               <span className="text-muted-foreground text-xs">
                 {isTyped
-                  ? COMMISSION_HINTS.manual
+                  ? t("commissionSources.manual")
                   : prefilled === null
-                    ? "No rate set for this account"
-                    : COMMISSION_HINTS[prefilled.source]}
+                    ? t("noRate")
+                    : t(
+                        `commissionSources.${prefilled.source satisfies CommissionSource}`,
+                      )}
               </span>
             </div>
           );
@@ -547,6 +569,9 @@ export function StepWhy({
   disabled,
 }: StepProps) {
   const fixedLists = useFixedListLabels();
+  const t = useTranslations("tradeForm.why");
+  const common = useTranslations("common");
+  const valueLabel = useTradeValueLabel();
   // A different strategy means the by-the-book answer was given against other
   // rules, so the server clears it: the form clears it too and says so.
   const savedStrategyId =
@@ -576,22 +601,24 @@ export function StepWhy({
   return (
     <div className="flex flex-col gap-6">
       <Choice
-        label="Session"
+        label={t("session")}
         options={sessionEnum.options}
         value={state.session}
         disabled={disabled}
         onChange={(session) => update({ session })}
       />
       <Choice
-        label="Setup type"
+        label={t("setupType")}
         options={setupTypeEnum.options}
+        render={(option) => valueLabel("setupType", option)}
         value={state.setupType}
         disabled={disabled}
         onChange={(setupType) => update({ setupType })}
       />
       <Choice
-        label="Entry model"
+        label={t("entryModel")}
         options={entryModelEnum.options}
+        render={(option) => valueLabel("entryModel", option)}
         value={state.entryModel}
         disabled={disabled}
         onChange={(entryModel) => update({ entryModel })}
@@ -599,7 +626,7 @@ export function StepWhy({
       {data.strategies.length > 0 && (
         <div className="flex flex-col gap-1.5">
           <Choice
-            label="Strategy"
+            label={t("strategy")}
             options={data.strategies.map((strategy) => String(strategy.id))}
             value={state.strategyId}
             disabled={disabled}
@@ -619,7 +646,7 @@ export function StepWhy({
                 <>
                   {strategy?.name}
                   {strategy?.archived && (
-                    <Badge variant="secondary">Archived</Badge>
+                    <Badge variant="secondary">{common("archived")}</Badge>
                   )}
                 </>
               );
@@ -627,7 +654,7 @@ export function StepWhy({
           />
           {strategyChanged && (
             <p className="text-muted-foreground text-xs">
-              A different strategy clears your by-the-book answer.
+              {t("strategyChanged")}
             </p>
           )}
           {adoptable && (
@@ -646,12 +673,9 @@ export function StepWhy({
             >
               <PopCheck shown={state.adoptCurrentStrategyRules} />
               <span className="flex flex-col">
-                <span className="text-sm">
-                  Adopt the current rules of this strategy
-                </span>
+                <span className="text-sm">{t("adopt")}</span>
                 <span className="font-normal text-muted-foreground text-xs">
-                  This trade keeps its older rules until you do. Adopting clears
-                  your by-the-book answer.
+                  {t("adoptNote")}
                 </span>
               </span>
             </Toggle>
@@ -660,7 +684,7 @@ export function StepWhy({
         </div>
       )}
       <div className="flex flex-col gap-4">
-        <FieldLabel>Confluences</FieldLabel>
+        <FieldLabel>{t("confluences")}</FieldLabel>
         {data.confluenceGroups.map((group) => {
           const picked = group.tags.filter((tag) =>
             state.confluenceTagIds.includes(tag.id),
@@ -669,7 +693,7 @@ export function StepWhy({
           return (
             <ChipGroup key={group.group} title={title} count={picked}>
               <Chips
-                label={`Confluences · ${title}`}
+                label={`${t("confluences")} · ${title}`}
                 tone="process"
                 items={group.tags.map((tag) => ({
                   id: tag.id,
@@ -695,10 +719,13 @@ export function StepReflect({
   disabled,
 }: StepProps) {
   const fixedLists = useFixedListLabels();
+  const t = useTranslations("tradeForm.reflect");
+  const common = useTranslations("common");
+  const valueLabel = useTradeValueLabel();
   return (
     <div className="flex flex-col gap-6">
       <Choice
-        label="Grade your execution"
+        label={t("grade")}
         round
         options={gradeEnum.options}
         value={state.grade}
@@ -706,8 +733,9 @@ export function StepReflect({
         onChange={(grade) => update({ grade })}
       />
       <Choice
-        label="Felt"
+        label={t("felt")}
         options={feltEnum.options}
+        render={(option) => valueLabel("felt", option)}
         value={state.felt}
         disabled={disabled}
         onChange={(felt) => update({ felt })}
@@ -715,17 +743,19 @@ export function StepReflect({
       {state.taken && (
         <div className="grid gap-6 sm:grid-cols-2">
           <Choice
-            label="Result"
+            label={t("result")}
             options={resultEnum.options}
+            render={(option) => valueLabel("result", option)}
             value={state.result}
             disabled={disabled}
             onChange={(result) => update({ result })}
           />
           <div className="flex flex-col gap-1.5">
             <Choice
-              label="By the book"
+              label={t("byTheBook")}
               info={<TermInfo term="byTheBook" />}
               options={["Yes", "No"] as const}
+              render={(option) => common(option === "Yes" ? "yes" : "no")}
               value={
                 state.byTheBook === undefined
                   ? ""
@@ -741,15 +771,15 @@ export function StepReflect({
               }
             />
             <p className="text-muted-foreground text-xs">
-              Against the strategy's rules, or your own when none is set.
+              {t("byTheBookNote")}
             </p>
           </div>
         </div>
       )}
       <div className="flex flex-col gap-1.5">
-        <FieldLabel>Mistakes</FieldLabel>
+        <FieldLabel>{t("mistakes")}</FieldLabel>
         <Chips
-          label="Mistakes"
+          label={t("mistakes")}
           items={data.mistakeTags.map((tag) => ({
             id: tag.id,
             label: fixedLists.mistake(tag),
@@ -760,12 +790,12 @@ export function StepReflect({
         />
       </div>
       <div className="flex flex-col gap-1">
-        <FieldLabel htmlFor="notes">Notes</FieldLabel>
+        <FieldLabel htmlFor="notes">{t("notes")}</FieldLabel>
         <Textarea
           id="notes"
           rows={4}
           value={state.notes}
-          placeholder="One sentence is enough."
+          placeholder={t("notesPlaceholder")}
           disabled={disabled}
           aria-invalid={errors.notes ? true : undefined}
           onChange={(event) => update({ notes: event.target.value })}

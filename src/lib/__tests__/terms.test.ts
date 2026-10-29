@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { TERM_EXPLANATIONS } from "../terms.ts";
+import de from "../i18n/messages/de.json";
+import en from "../i18n/messages/en.json";
+import { TERM_EXPLANATIONS, type TermKey } from "../terms.ts";
 
 // GLOSSARY.md stays the source of truth and is never read at runtime; this
 // check is what keeps the in-app explanations tied to it.
@@ -10,9 +12,11 @@ const entries = new Set(
   [...glossary.matchAll(/^\*\*(.+?)\*\*:\s*$/gm)].map((match) => match[1]),
 );
 
+const keys = Object.keys(TERM_EXPLANATIONS) as TermKey[];
+
 describe("TERM_EXPLANATIONS", () => {
   it("explains the eleven terms the spec names", () => {
-    expect(Object.values(TERM_EXPLANATIONS).map((term) => term.name)).toEqual([
+    expect(keys.map((key) => en.terms[key].name)).toEqual([
       "Missed setup",
       "By the book",
       "Practice account",
@@ -27,17 +31,16 @@ describe("TERM_EXPLANATIONS", () => {
     ]);
   });
 
-  it.each(Object.values(TERM_EXPLANATIONS))(
-    "finds every glossary entry behind $name",
-    ({ glossaryEntries }) => {
-      for (const entry of glossaryEntries) expect(entries).toContain(entry);
-    },
-  );
+  it.each(keys)("finds every glossary entry behind %s", (key) => {
+    for (const entry of TERM_EXPLANATIONS[key].glossaryEntries) {
+      expect(entries).toContain(entry);
+    }
+  });
 
-  it.each(Object.values(TERM_EXPLANATIONS))(
-    "gives $name an explanation",
-    ({ text }) => {
-      expect(text.length).toBeGreaterThan(20);
-    },
-  );
+  it.each(keys)("explains %s in English and German", (key) => {
+    for (const messages of [en, de]) {
+      expect(messages.terms[key].name.length).toBeGreaterThan(0);
+      expect(messages.terms[key].text.length).toBeGreaterThan(20);
+    }
+  });
 });

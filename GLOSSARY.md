@@ -211,8 +211,11 @@ _Avoid_: Profit, business P&L
 
 These terms stay English in the German interface: Trade, Taken trade, Missed setup,
 Setup, Confluence, Mistake, Drawdown, Trailing drawdown, Payout, Ledger, P&L, R,
-Win rate, Streak, Badge, Prop firm, Evaluation, Funded, Practice, By the book.
+Win rate, Streak, Badge, Prop firm, Evaluation, Funded, Practice, By the book,
+Entry, Exit, Stop.
 Everything else is translated (Account → Konto, Trading strategy → Strategie,
 Weekly review → Wochenrückblick, Grace day → Joker-Tag).
 Confluence level names (Prev Day High, VWAP, Order Block …) stay English; only their
 group headings are translated.
+In running text "taken" is translated ("93 genommen"); a count of missed setups keeps
+"missed" ("5 missed").

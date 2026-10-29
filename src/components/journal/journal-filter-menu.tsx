@@ -2,6 +2,7 @@
 
 import { SlidersHorizontal } from "lucide-react";
 import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -39,12 +40,13 @@ interface InstrumentOption {
 const CUSTOM_RANGE = "custom";
 const ALL_INSTRUMENTS = "all";
 
+// The label is journal.filter.sorts.<key>.
 const SORTS = [
-  { value: "date:desc", label: "By day, newest first" },
-  { value: "date:asc", label: "By day, oldest first" },
-  { value: "r:desc", label: "By R, best first" },
-  { value: "r:asc", label: "By R, worst first" },
-];
+  { value: "date:desc", key: "dateDesc" },
+  { value: "date:asc", key: "dateAsc" },
+  { value: "r:desc", key: "rDesc" },
+  { value: "r:asc", key: "rAsc" },
+] as const;
 
 // Design.md §3.3: one "Filter" menu for range, instrument and sort, writing the
 // same search parameters as the filter bar it replaced. Any choice goes back
@@ -58,6 +60,8 @@ export function JournalFilterMenu({
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const t = useTranslations("journal");
+  const common = useTranslations("common");
   const current: JournalSearchParams = Object.fromEntries(
     searchParams.entries(),
   );
@@ -92,17 +96,17 @@ export function JournalFilterMenu({
         })}
       >
         <SlidersHorizontal aria-hidden="true" />
-        Filter
+        {t("filter.button")}
         {activeCount > 0 && (
           <span className="rounded-full bg-foreground px-1.5 font-mono text-[11px] text-background tabular-nums">
             {activeCount}
-            <span className="sr-only"> active</span>
+            <span className="sr-only">{t("filter.active")}</span>
           </span>
         )}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto min-w-60">
         <DropdownMenuGroup>
-          <DropdownMenuLabel>Range</DropdownMenuLabel>
+          <DropdownMenuLabel>{common("ranges.label")}</DropdownMenuLabel>
           <DropdownMenuRadioGroup
             value={range}
             onValueChange={(value: string) =>
@@ -119,7 +123,7 @@ export function JournalFilterMenu({
                 value={preset.value}
                 closeOnClick
               >
-                {preset.label}
+                {common(`ranges.${preset.value}`)}
               </DropdownMenuRadioItem>
             ))}
             {hasDates && (
@@ -134,9 +138,9 @@ export function JournalFilterMenu({
         <DropdownMenuSeparator />
         <DropdownMenuSub>
           <DropdownMenuSubTrigger>
-            Instrument
+            {t("filter.instrument")}
             <span className="ml-auto pl-3 text-muted-foreground">
-              {instrument?.symbol ?? "All"}
+              {instrument?.symbol ?? t("filter.all")}
             </span>
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent className="max-h-80 min-w-44">
@@ -149,12 +153,14 @@ export function JournalFilterMenu({
               }
             >
               <DropdownMenuRadioItem value={ALL_INSTRUMENTS} closeOnClick>
-                All instruments
+                {t("filter.allInstruments")}
               </DropdownMenuRadioItem>
               {instrumentGroups.map((group) => (
                 <DropdownMenuGroup key={group.assetClass}>
                   <DropdownMenuSeparator />
-                  <DropdownMenuLabel>{group.label}</DropdownMenuLabel>
+                  <DropdownMenuLabel>
+                    {common(`assetClasses.${group.assetClass}`)}
+                  </DropdownMenuLabel>
                   {group.instruments.map((item) => (
                     <DropdownMenuRadioItem
                       key={item.id}
@@ -171,7 +177,7 @@ export function JournalFilterMenu({
         </DropdownMenuSub>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuLabel>Sort</DropdownMenuLabel>
+          <DropdownMenuLabel>{t("filter.sort")}</DropdownMenuLabel>
           <DropdownMenuRadioGroup
             value={sort}
             onValueChange={(value: string) => {
@@ -185,7 +191,7 @@ export function JournalFilterMenu({
                 value={option.value}
                 closeOnClick
               >
-                {option.label}
+                {t(`filter.sorts.${option.key}`)}
               </DropdownMenuRadioItem>
             ))}
           </DropdownMenuRadioGroup>
@@ -194,7 +200,7 @@ export function JournalFilterMenu({
           <>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => update(CLEARED_JOURNAL_FILTERS)}>
-              Clear filters
+              {t("clearFilters")}
             </DropdownMenuItem>
           </>
         )}

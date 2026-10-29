@@ -2,6 +2,7 @@
 
 import { ArrowLeft, ArrowRight, Check, Loader2, Trash2 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useTranslations } from "next-intl";
 import { type ComponentType, useRef, useState, useTransition } from "react";
 import {
   addTradeLink,
@@ -35,6 +36,7 @@ import { useMessage } from "@/hooks/use-message";
 import { usePasteImages } from "@/hooks/use-paste-images";
 import { useTwoClickConfirm } from "@/hooks/use-two-click-confirm";
 import { Link, useRouter } from "@/lib/i18n/navigation";
+import { useTradeValueLabel } from "@/lib/i18n/trade-values";
 import {
   EMPTY_TRADE_FORM,
   EVIDENCE_STEP,
@@ -60,13 +62,8 @@ interface StagedScreenshot {
   url: string;
 }
 
-const STEPS: { title: string; question: string }[] = [
-  { title: "What", question: "What did you trade?" },
-  { title: "Execution", question: "How did it run?" },
-  { title: "Why", question: "Why did you take it?" },
-  { title: "Reflect", question: "How did you handle it?" },
-  { title: "Evidence", question: "Anything to look back at?" },
-];
+// Title and question are tradeForm.steps.<key>.
+const STEPS = ["what", "execution", "why", "reflect", "evidence"] as const;
 
 const STEP_BODIES: ComponentType<StepProps>[] = [
   StepWhat,
@@ -105,6 +102,9 @@ export function TradeForm(props: TradeFormProps) {
   const [saved, setSaved] = useState<{ taken: boolean; note: string | null }>();
   const [isPending, startTransition] = useTransition();
   const message = useMessage();
+  const t = useTranslations("tradeForm");
+  const common = useTranslations("common");
+  const valueLabel = useTradeValueLabel();
   const [attaching, setAttaching] = useState(false);
   const [stagedLinks, setStagedLinks] = useState<TradeLinkItem[]>([]);
   const [stagedScreenshots, setStagedScreenshots] = useState<
@@ -131,7 +131,14 @@ export function TradeForm(props: TradeFormProps) {
     screenshots: screenshots.length,
     links: links.length,
   };
-  const echo = stepEcho(state, attached);
+  const echo = stepEcho(state, attached, {
+    long: t("what.long"),
+    short: t("what.short"),
+    missed: t("echo.missed"),
+    grade: (grade) => t("echo.grade", { grade }),
+    count: (kind, count) => t(`echo.${kind}`, { count }),
+    value: valueLabel,
+  });
   const last = step === STEPS.length - 1;
 
   usePasteImages(
@@ -252,7 +259,7 @@ export function TradeForm(props: TradeFormProps) {
       let note: string | null = null;
       for (const screenshot of stagedScreenshots) {
         const error = await uploadScreenshot(result.data.id, screenshot.blob);
-        if (error) note = "A screenshot failed to upload; add it on the trade.";
+        if (error) note = t("screenshotUploadNote");
       }
       setErrors({});
       setSaved({ taken: state.taken, note });
@@ -286,7 +293,7 @@ export function TradeForm(props: TradeFormProps) {
         body: formData,
       });
     } catch {
-      return "Could not upload that screenshot. Check the connection.";
+      return t("uploadConnection");
     }
     if (response.ok) return null;
     const body: { error?: string } | null = await response
@@ -305,15 +312,13 @@ export function TradeForm(props: TradeFormProps) {
     const images = files.filter((file) => file.type.startsWith("image/"));
     setAttaching(true);
     let error: string | null =
-      images.length > free
-        ? `Only ${free} more screenshot${free === 1 ? "" : "s"} fit.`
-        : null;
+      images.length > free ? t("onlyMoreFit", { count: free }) : null;
     for (const file of images.slice(0, free)) {
       let blob: Blob;
       try {
         blob = await resizeAndCompressImage(file);
       } catch {
-        error = "Could not process that image.";
+        error = t("imageFailed");
         continue;
       }
       if (edit) {
@@ -407,10 +412,10 @@ export function TradeForm(props: TradeFormProps) {
       <SavedState
         title={
           edit
-            ? "Trade saved"
+            ? t("saved.edited")
             : saved.taken
-              ? "Trade logged"
-              : "Missed setup logged"
+              ? t("saved.trade")
+              : t("saved.missed")
         }
         subtitle={[state.tradeDate, instrument?.symbol]
           .filter(Boolean)
@@ -431,25 +436,27 @@ export function TradeForm(props: TradeFormProps) {
   ).length;
   const blockedMessage =
     stillNeeded.length > 0
-      ? `Still needed: ${stillNeeded.join(", ")}`
+      ? t("stillNeeded", {
+          fields: stillNeeded.map((field) => t(`fields.${field}`)).join(", "),
+        })
       : stepErrors > 0
-        ? `Check the marked field${stepErrors === 1 ? "" : "s"}.`
+        ? t("checkFields", { count: stepErrors })
         : null;
   const stepProps: StepProps = {
     data: props,
     state,
     update,
     errors,
-    isMissing: (name) => stillNeeded.includes(name),
+    isMissing: (field) => stillNeeded.includes(field),
     editTrade: edit?.trade ?? null,
     disabled,
   };
   const showLogNow = step >= LOG_NOW_FROM_STEP && !last;
   const submitLabel = edit
-    ? "Save changes"
+    ? t("saveChanges")
     : state.taken
-      ? "Log trade"
-      : "Log missed setup";
+      ? t("logTrade")
+      : t("logMissed");
 
   return (
     <div className="flex flex-col gap-10">
@@ -474,11 +481,11 @@ export function TradeForm(props: TradeFormProps) {
         >
           <Progress
             value={((step + 1) / STEPS.length) * 100}
-            aria-label={`Step ${step + 1} of ${STEPS.length}`}
+            aria-label={t("stepOf", { step: step + 1, total: STEPS.length })}
             className="flex-col gap-2 [&_[data-slot=progress-indicator]]:bg-process [&_[data-slot=progress-indicator]]:duration-200 [&_[data-slot=progress-indicator]]:ease-out"
           >
             <span className="text-muted-foreground text-xs">
-              Step {step + 1} of {STEPS.length}
+              {t("stepOf", { step: step + 1, total: STEPS.length })}
             </span>
           </Progress>
 
@@ -501,7 +508,7 @@ export function TradeForm(props: TradeFormProps) {
                 }}
                 className="font-semibold text-2xl tracking-tight outline-none"
               >
-                {STEPS[step].question}
+                {t(`steps.${STEPS[step]}.question`)}
               </h2>
               {Body ? (
                 <Body {...stepProps} />
@@ -525,8 +532,7 @@ export function TradeForm(props: TradeFormProps) {
                   />
                   {edit && (
                     <p className="text-muted-foreground text-xs">
-                      Screenshots and links are saved the moment you add or
-                      remove them.
+                      {t("editNote")}
                     </p>
                   )}
                 </div>
@@ -557,7 +563,7 @@ export function TradeForm(props: TradeFormProps) {
                 onClick={() => go(step - 1)}
               >
                 <ArrowLeft aria-hidden="true" />
-                Back
+                {common("back")}
               </Button>
             )}
             {showLogNow && (
@@ -568,7 +574,7 @@ export function TradeForm(props: TradeFormProps) {
                 disabled={disabled}
                 onClick={save}
               >
-                {edit ? "Save now" : "Log now"}
+                {edit ? t("saveNow") : t("logNow")}
                 <Kbd>⌘↵</Kbd>
               </Button>
             )}
@@ -581,13 +587,13 @@ export function TradeForm(props: TradeFormProps) {
               {isPending ? (
                 <>
                   <Loader2 className="animate-spin" aria-hidden="true" />
-                  Saving…
+                  {common("saving")}
                 </>
               ) : last ? (
                 submitLabel
               ) : (
                 <>
-                  Next
+                  {common("next")}
                   <ArrowRight
                     className="transition-[translate] duration-150 group-hover:translate-x-0.5"
                     aria-hidden="true"
@@ -602,10 +608,9 @@ export function TradeForm(props: TradeFormProps) {
       {edit && (
         <section className="flex flex-col gap-3 border-border border-t pt-6 md:ml-[240px]">
           <div className="flex flex-col gap-0.5">
-            <span className="text-sm">Delete this trade</span>
+            <span className="text-sm">{t("delete.title")}</span>
             <span className="text-muted-foreground text-xs">
-              Removes the entry with its accounts, tags, links and screenshots.
-              This cannot be undone.
+              {t("delete.note")}
             </span>
           </div>
           <Button
@@ -616,7 +621,7 @@ export function TradeForm(props: TradeFormProps) {
             onClick={handleDelete}
           >
             <Trash2 aria-hidden="true" />
-            {deleteConfirm.armed ? "Click again to confirm" : "Delete trade"}
+            {deleteConfirm.armed ? t("delete.confirm") : t("delete.button")}
           </Button>
         </section>
       )}
@@ -636,9 +641,10 @@ function StepRail({
   done: (index: number) => boolean;
   onGo: (index: number) => void;
 }) {
+  const t = useTranslations("tradeForm");
   return (
     <nav
-      aria-label="Steps"
+      aria-label={t("stepsNav")}
       className="grid grid-cols-5 gap-1 md:sticky md:top-6 md:flex md:flex-col md:gap-0.5 md:self-start"
     >
       {STEPS.map((item, index) => {
@@ -646,7 +652,7 @@ function StepRail({
         const finished = done(index);
         return (
           <button
-            key={item.title}
+            key={item}
             type="button"
             aria-current={current ? "step" : undefined}
             onClick={() => onGo(index)}
@@ -682,7 +688,7 @@ function StepRail({
                   current ? "text-foreground" : "text-muted-foreground",
                 )}
               >
-                {item.title}
+                {t(`steps.${item}.title`)}
                 {/* Required fields live in steps one and two only. */}
                 {REQUIRED_STEPS.some((required) => required === index) && (
                   <span className="ml-0.5 text-process" aria-hidden="true">
@@ -695,7 +701,7 @@ function StepRail({
                   {echo[index]}
                 </span>
               )}
-              {finished && <span className="sr-only">, done</span>}
+              {finished && <span className="sr-only">{t("stepDone")}</span>}
             </span>
           </button>
         );
@@ -718,6 +724,7 @@ function SavedState({
   tradeId: number | undefined;
   onLogAnother: (() => void) | undefined;
 }) {
+  const t = useTranslations("tradeForm.saved");
   return (
     <div
       role="status"
@@ -734,7 +741,7 @@ function SavedState({
       <div className="mt-2 flex flex-wrap justify-center gap-2">
         {onLogAnother && (
           <Button size="lg" className="h-10 px-4" onClick={onLogAnother}>
-            Log another
+            {t("logAnother")}
           </Button>
         )}
         {tradeId !== undefined && (
@@ -742,7 +749,7 @@ function SavedState({
             href={`/journal/${tradeId}`}
             className={cn(buttonVariants({ size: "lg" }), "h-10 px-4")}
           >
-            Back to trade
+            {t("backToTrade")}
           </Link>
         )}
         <Link
@@ -752,7 +759,7 @@ function SavedState({
             "h-10 px-4",
           )}
         >
-          View in journal
+          {t("viewInJournal")}
         </Link>
       </div>
     </div>

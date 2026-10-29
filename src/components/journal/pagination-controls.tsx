@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/lib/i18n/navigation";
 import { buildJournalHref, type JournalSearchParams } from "@/lib/journal/href";
@@ -75,16 +76,17 @@ export function PaginationControls({
   totalCount,
   searchParams,
 }: PaginationControlsProps) {
+  const t = useTranslations("journal.pages");
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
   if (totalPages <= 1) return null;
 
   return (
     <nav
-      aria-label="Journal pages"
+      aria-label={t("label")}
       className="flex flex-wrap items-center justify-center gap-1 pt-2"
     >
       <PageLink
-        label="Prev"
+        label={t("prev")}
         page={page - 1}
         disabled={page <= 1}
         searchParams={searchParams}
@@ -116,7 +118,7 @@ export function PaginationControls({
         ),
       )}
       <PageLink
-        label="Next"
+        label={t("next")}
         page={page + 1}
         disabled={page >= totalPages}
         searchParams={searchParams}

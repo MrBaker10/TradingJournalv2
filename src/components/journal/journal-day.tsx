@@ -1,4 +1,4 @@
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { JournalTradeRow } from "@/db/queries/trades";
 import { moneyTone } from "@/lib/dashboard/sign-tone";
 import type { JournalDayGroup } from "@/lib/journal/day-groups";
@@ -28,7 +28,7 @@ export function JournalDay({
   currency: DisplayCurrency;
 }) {
   const language = useLocale();
-  const entries = `${day.entryCount} ${day.entryCount === 1 ? "entry" : "entries"}`;
+  const t = useTranslations("journal.day");
 
   return (
     <section
@@ -45,8 +45,8 @@ export function JournalDay({
           </span>
         </div>
         <span className="text-muted-foreground text-xs lg:mt-2">
-          {entries}
-          {day.missedCount > 0 && ` · ${day.missedCount} missed`}
+          {t("entries", { count: day.entryCount })}
+          {day.missedCount > 0 && t("missed", { count: day.missedCount })}
         </span>
         {day.amountCents !== null && (
           <span

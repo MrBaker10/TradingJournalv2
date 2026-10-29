@@ -1,11 +1,12 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { JournalTradeRow } from "@/db/queries/trades";
 import { formatR } from "@/lib/analytics/format";
 import { moneyTone, SIGN_TEXT, signOf } from "@/lib/dashboard/sign-tone";
 import { useFixedListLabels } from "@/lib/i18n/fixed-lists";
 import { Link } from "@/lib/i18n/navigation";
+import { useTradeValueLabel } from "@/lib/i18n/trade-values";
 import { type DisplayCurrency, formatCents } from "@/lib/money";
 import { formatNumericDate } from "@/lib/time";
 import { useOpenEntry } from "./journal-detail-sheet";
@@ -40,10 +41,12 @@ export function EntryCard({
   const shot = trade.screenshots[0];
   const pnl = trade.taken ? trade.displayPnlCents : null;
   const r = trade.taken ? trade.rMultiple : null;
+  const t = useTranslations();
+  const valueLabel = useTradeValueLabel();
   const meta = [
-    trade.setupType,
+    trade.setupType && valueLabel("setupType", trade.setupType),
     trade.session,
-    trade.grade && `Grade ${trade.grade}`,
+    trade.grade && t("journal.entry.grade", { grade: trade.grade }),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -91,11 +94,13 @@ export function EntryCard({
           </span>
           <span className="truncate font-medium">{trade.instrumentSymbol}</span>
           <span className="shrink-0 text-muted-foreground text-sm">
-            {trade.direction === "long" ? "Long" : "Short"}
+            {trade.direction === "long"
+              ? t("tradeDetail.long")
+              : t("tradeDetail.short")}
           </span>
           {!trade.taken && (
             <span className="shrink-0 rounded-sm bg-muted px-1.5 text-[11px]">
-              Missed setup
+              {t("tradeDetail.missedSetup")}
             </span>
           )}
           {pnl !== null && (
@@ -136,7 +141,9 @@ export function EntryCard({
             {hiddenConfluences > 0 && (
               <li className="px-1 py-0.5 text-muted-foreground">
                 +{hiddenConfluences}
-                <span className="sr-only"> more confluences</span>
+                <span className="sr-only">
+                  {t("journal.entry.moreConfluences")}
+                </span>
               </li>
             )}
             {trade.mistakes.map((item) => (
@@ -144,7 +151,7 @@ export function EntryCard({
                 key={item.id}
                 className="rounded-sm border border-dashed border-input px-1.5 py-0.5"
               >
-                <span className="sr-only">Mistake: </span>
+                <span className="sr-only">{t("journal.entry.mistake")}</span>
                 {fixedLists.mistake(item)}
               </li>
             ))}

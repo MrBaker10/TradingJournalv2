@@ -1,4 +1,5 @@
 import { ArrowLeft } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import { TradeForm } from "@/components/trades/trade-form";
 import { buttonVariants } from "@/components/ui/button";
 import { listActiveAccountsForSwitcher } from "@/db/queries/accounts";
@@ -12,7 +13,7 @@ import { Link } from "@/lib/i18n/navigation";
 import { strategyOptions } from "@/lib/trades/strategy-options";
 
 export default async function NewTradePage() {
-  const user = await getCurrentUser();
+  const [user, t] = await Promise.all([getCurrentUser(), getTranslations()]);
   const [accounts, instruments, strategies, confluenceGroups, mistakeTags] =
     await Promise.all([
       listActiveAccountsForSwitcher(user.id),
@@ -36,9 +37,9 @@ export default async function NewTradePage() {
         })}
       >
         <ArrowLeft aria-hidden="true" />
-        Trade Journal
+        {t("journal.title")}
       </Link>
-      <h1 className="sr-only">Log trade</h1>
+      <h1 className="sr-only">{t("tradeForm.logTrade")}</h1>
       <TradeForm
         mode="create"
         instruments={instruments}

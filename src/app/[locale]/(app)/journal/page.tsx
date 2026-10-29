@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { EntryCard } from "@/components/journal/entry-card";
 import { HiddenPracticeBanner } from "@/components/journal/hidden-practice-banner";
 import { JournalDay } from "@/components/journal/journal-day";
@@ -16,7 +15,7 @@ import {
   listJournalTrades,
 } from "@/db/queries/trades";
 import { getCurrentUser } from "@/lib/auth/get-current-user";
-import { redirect } from "@/lib/i18n/navigation";
+import { Link, redirect } from "@/lib/i18n/navigation";
 import { journalLayout } from "@/lib/journal/day-groups";
 import { buildJournalHref, type JournalSearchParams } from "@/lib/journal/href";
 import { firstValue } from "@/lib/search-params";
@@ -51,7 +50,10 @@ export default async function JournalPage({ searchParams }: JournalPageProps) {
     ? Number.parseInt(current.instrument, 10) || undefined
     : undefined;
 
-  const user = await getCurrentUser();
+  const [user, t] = await Promise.all([
+    getCurrentUser(),
+    getTranslations("journal"),
+  ]);
   // Typed dates win over a preset, as on Analytics; a preset is resolved
   // against the user's own "today" — a calendar boundary is the user's zone
   // (coding-standards.md, Time).
@@ -105,10 +107,13 @@ export default async function JournalPage({ searchParams }: JournalPageProps) {
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h1 className="font-semibold text-xl tracking-tight">Trade Journal</h1>
+        <h1 className="font-semibold text-xl tracking-tight">{t("title")}</h1>
         <p className="text-muted-foreground text-sm tabular-nums">
-          {totalCount} {totalCount === 1 ? "entry" : "entries"} · {takenCount}{" "}
-          taken · {missedCount} missed
+          {t("counts", {
+            total: totalCount,
+            taken: takenCount,
+            missed: missedCount,
+          })}
         </p>
         <div className="ml-auto flex items-center gap-2">
           <Link
@@ -118,7 +123,7 @@ export default async function JournalPage({ searchParams }: JournalPageProps) {
               className: "h-10 lg:h-8",
             })}
           >
-            Import
+            {t("import")}
           </Link>
           <JournalFilterMenu
             instruments={instruments.map((instrument) => ({

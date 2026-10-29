@@ -386,7 +386,31 @@
   "common": {
     "saving": "Speichert…",
     "saved": "Gespeichert",
-    "allTime": "gesamt"
+    "allTime": "gesamt",
+    "back": "Zurück",
+    "next": "Weiter",
+    "edit": "Bearbeiten",
+    "close": "Schließen",
+    "yes": "Ja",
+    "no": "Nein",
+    "archived": "Archiviert",
+    "practice": "Practice",
+    "choose": "Auswählen…",
+    "ranges": {
+      "label": "Zeitraum",
+      "30d": "30 Tage",
+      "90d": "90 Tage",
+      "month": "Dieser Monat",
+      "all": "Gesamt"
+    },
+    "assetClasses": {
+      "future": "Futures",
+      "index": "Indizes",
+      "forex": "Forex",
+      "metal": "Metalle",
+      "commodity": "Rohstoffe",
+      "crypto": "Krypto"
+    }
   },
   "checklist": {
     "phases": {
@@ -583,5 +607,316 @@
       "topMistakes": "Häufigste Mistakes",
       "noMistakes": "Keine Mistakes markiert."
     }
+  },
+  "terms": {
+    "about": "Info zu {name}",
+    "missedSetup": {
+      "name": "Missed setup",
+      "text": "Ein Trade, den du erkannt, aber nicht ausgeführt hast. Er zählt für deinen Streak und deine Badges, nie für P&L, Win rate oder R."
+    },
+    "byTheBook": {
+      "name": "By the book",
+      "text": "Deine eigene Einschätzung, ob ein genommener Trade seiner zugewiesenen Strategie gefolgt ist, oder deinen eigenen Regeln, wenn keine Strategie zugewiesen ist."
+    },
+    "practiceAccount": {
+      "name": "Practice-Konto",
+      "text": "Ein als Practice markiertes Konto. Es zählt in keiner kombinierten Kennzahl mit und ist nur sichtbar, wenn es allein ausgewählt ist."
+    },
+    "copyTrade": {
+      "name": "Copy-Trade",
+      "text": "Ein Trade, der mehreren Konten zugewiesen ist, weil dieselbe Ausführung auf jedem lief."
+    },
+    "streak": {
+      "name": "Streak",
+      "text": "Die Folge erfasster Tage am Stück, ohne Samstage und mit einem Joker-Tag pro Monat. Es zählen nur Einträge, die innerhalb von 48 Stunden nach ihrem Handelstag erfasst wurden."
+    },
+    "graceDay": {
+      "name": "Joker-Tag",
+      "text": "Der eine ausgelassene Wochentag pro Kalendermonat, der deinen Streak nicht unterbricht."
+    },
+    "consistencyScore": {
+      "name": "Konsistenz-Score",
+      "text": "Ein monatlicher Wert von 0 bis 100 für Dabeisein, Vollständigkeit des Journals, Planeinhaltung und Rückblick-Gewohnheit, nie für Ergebnisse."
+    },
+    "chartClock": {
+      "name": "Chart-Uhr",
+      "text": "Die Uhrzeit, die du auf deinem Chart abliest. Entry- und Exit-Zeiten werden darin erfasst."
+    },
+    "rMultiple": {
+      "name": "R-Multiple",
+      "text": "Das Ergebnis eines genommenen Trades in Einheiten seines Anfangsrisikos, des Abstands von Entry zu Stop. Ein Trade ohne Stop-Preis hat keins."
+    },
+    "mfeMae": {
+      "name": "MFE / MAE",
+      "text": "Maximum Favourable und Adverse Excursion: wie weit der Preis vor dem Exit maximal für und gegen den Trade lief, von Hand in R erfasst."
+    },
+    "ledgerNet": {
+      "name": "Ledger-Saldo",
+      "text": "Payouts minus Ausgaben. Echtes Geld, nie mit dem Trading-P&L verrechnet."
+    }
+  },
+  "tradeValues": {
+    "felt": {
+      "Confident": "Zuversichtlich",
+      "Anxious": "Ängstlich",
+      "FOMO": "FOMO",
+      "Bored": "Gelangweilt",
+      "Frustrated": "Frustriert",
+      "Neutral": "Neutral",
+      "Disciplined": "Diszipliniert"
+    },
+    "result": {
+      "Win": "Gewinn",
+      "Loss": "Verlust",
+      "Breakeven": "Breakeven",
+      "Scratch": "Scratch"
+    },
+    "setupType": {
+      "Others": "Sonstige"
+    },
+    "entryModel": {
+      "Other": "Sonstiges"
+    }
+  },
+  "journal": {
+    "title": "Trade-Journal",
+    "counts": "{total, plural, one {# Eintrag} other {# Einträge}} · {taken} genommen · {missed} missed",
+    "import": "Import",
+    "emptyFiltered": "Keine Einträge passen zu diesen Filtern. Ein Missed setup zählt genauso wie ein Trade.",
+    "emptyFresh": "Noch keine Einträge. Erfasse einen Trade oder ein Missed setup; beides zählt als Eintrag.",
+    "clearFilters": "Filter zurücksetzen",
+    "logTrade": "Trade erfassen",
+    "filter": {
+      "button": "Filter",
+      "active": " aktiv",
+      "instrument": "Instrument",
+      "all": "Alle",
+      "allInstruments": "Alle Instrumente",
+      "sort": "Sortierung",
+      "sorts": {
+        "dateDesc": "Nach Tag, neueste zuerst",
+        "dateAsc": "Nach Tag, älteste zuerst",
+        "rDesc": "Nach R, beste zuerst",
+        "rAsc": "Nach R, schlechteste zuerst"
+      }
+    },
+    "pages": {
+      "label": "Journal-Seiten",
+      "prev": "Zurück",
+      "next": "Weiter"
+    },
+    "practiceBanner": {
+      "one": "{count, plural, one {# Trade} other {# Trades}} auf einem Practice-Konto ausgeblendet —",
+      "many": "Trades auf Practice-Konten ausgeblendet —"
+    },
+    "day": {
+      "entries": "{count, plural, one {# Eintrag} other {# Einträge}}",
+      "missed": " · {count} missed"
+    },
+    "sheet": {
+      "openPage": "Seite öffnen"
+    },
+    "entry": {
+      "grade": "Note {grade}",
+      "moreConfluences": " weitere Confluences",
+      "mistake": "Mistake: "
+    },
+    "lightbox": "Screenshot"
+  },
+  "tradeDetail": {
+    "long": "Long",
+    "short": "Short",
+    "missedSetup": "Missed setup",
+    "grade": "Note {grade}",
+    "breakdown": "Brutto {gross} · Kommission {commission}",
+    "provisional": "Vorläufiger Kurs ({date}), wird über Nacht korrigiert",
+    "at": "um",
+    "archivedSuffix": "{name} (archiviert)",
+    "rules": "Regeln · {name}",
+    "screenshot": "Screenshot {index} von {total}, volle Größe",
+    "commission": "Kommission",
+    "practiceMarker": "· Practice",
+    "blocks": {
+      "prices": "Preise",
+      "execution": "Ausführung",
+      "process": "Prozess",
+      "notes": "Notizen",
+      "screenshots": "Screenshots",
+      "links": "Links",
+      "accounts": "Konten",
+      "confluences": "Confluences",
+      "mistakes": "Mistakes"
+    },
+    "facts": {
+      "entry": "Entry",
+      "exit": "Exit",
+      "stop": "Stop",
+      "contracts": "Kontrakte",
+      "held": "Haltedauer",
+      "mfe": "MFE",
+      "mae": "MAE",
+      "postExitMfe": "MFE nach Exit",
+      "setup": "Setup",
+      "entryModel": "Entry-Modell",
+      "session": "Session",
+      "grade": "Note",
+      "felt": "Gefühl",
+      "byTheBook": "By the book",
+      "strategy": "Strategie"
+    }
+  },
+  "priceBand": {
+    "marker": "{name} {price} bei {r}"
+  },
+  "tradeForm": {
+    "steps": {
+      "what": {
+        "title": "Was",
+        "question": "Was hast du gehandelt?"
+      },
+      "execution": {
+        "title": "Ausführung",
+        "question": "Wie ist er gelaufen?"
+      },
+      "why": {
+        "title": "Warum",
+        "question": "Warum hast du ihn genommen?"
+      },
+      "reflect": {
+        "title": "Reflexion",
+        "question": "Wie bist du damit umgegangen?"
+      },
+      "evidence": {
+        "title": "Belege",
+        "question": "Etwas zum Nachschauen?"
+      }
+    },
+    "stepsNav": "Schritte",
+    "stepOf": "Schritt {step} von {total}",
+    "stepDone": ", erledigt",
+    "stillNeeded": "Noch nötig: {fields}",
+    "checkFields": "{count, plural, one {Prüfe das markierte Feld.} other {Prüfe die markierten Felder.}}",
+    "saveChanges": "Änderungen speichern",
+    "logTrade": "Trade erfassen",
+    "logMissed": "Missed setup erfassen",
+    "saveNow": "Jetzt speichern",
+    "logNow": "Jetzt erfassen",
+    "editNote": "Screenshots und Links werden gespeichert, sobald du sie hinzufügst oder entfernst.",
+    "delete": {
+      "title": "Diesen Trade löschen",
+      "note": "Entfernt den Eintrag mit seinen Konten, Tags, Links und Screenshots. Das lässt sich nicht rückgängig machen.",
+      "button": "Trade löschen",
+      "confirm": "Zum Bestätigen erneut klicken"
+    },
+    "saved": {
+      "edited": "Trade gespeichert",
+      "trade": "Trade erfasst",
+      "missed": "Missed setup erfasst",
+      "logAnother": "Weiteren erfassen",
+      "backToTrade": "Zurück zum Trade",
+      "viewInJournal": "Im Journal ansehen"
+    },
+    "screenshotUploadNote": "Ein Screenshot konnte nicht hochgeladen werden; füge ihn am Trade hinzu.",
+    "uploadConnection": "Der Screenshot konnte nicht hochgeladen werden. Prüfe die Verbindung.",
+    "onlyMoreFit": "{count, plural, one {Nur noch # Screenshot passt.} other {Nur noch # Screenshots passen.}}",
+    "imageFailed": "Das Bild konnte nicht verarbeitet werden.",
+    "fields": {
+      "tradeDate": "Datum",
+      "instrumentId": "Instrument",
+      "direction": "Richtung",
+      "accountIds": "Konten",
+      "entryTime": "Entry-Zeit",
+      "exitTime": "Exit-Zeit",
+      "entryPrice": "Entry-Preis",
+      "exitPrice": "Exit-Preis",
+      "stopPrice": "Stop-Preis",
+      "contracts": "Kontrakte",
+      "mfeR": "MFE (R)",
+      "maeR": "MAE (R)",
+      "postExitMfeR": "MFE nach Exit (R)",
+      "pnlOverride": "P&L manuell (USD)"
+    },
+    "what": {
+      "takenOrMissed": "Genommen oder Missed setup",
+      "taken": "Genommen",
+      "takenHint": "Du hast ihn ausgeführt",
+      "missed": "Missed setup",
+      "missedHint": "Gesehen, nicht genommen. Zählt auch",
+      "long": "Long",
+      "longHint": "Zuerst gekauft",
+      "short": "Short",
+      "shortHint": "Zuerst verkauft"
+    },
+    "execution": {
+      "label": "Ausführung",
+      "chartClock": "Chart-Uhr",
+      "pnlOverrideHint": "Leer lassen für den berechneten P&L",
+      "live": "Live",
+      "commission": "Kommission (USD)",
+      "account": "Konto",
+      "noRate": "Für dieses Konto ist kein Satz hinterlegt",
+      "commissionSources": {
+        "file": "Aus der Importdatei",
+        "rate": "Aus dem Satz des Kontos",
+        "manual": "Eingegeben"
+      }
+    },
+    "why": {
+      "session": "Session",
+      "setupType": "Setup-Typ",
+      "entryModel": "Entry-Modell",
+      "strategy": "Strategie",
+      "strategyChanged": "Eine andere Strategie löscht deine By-the-book-Antwort.",
+      "adopt": "Aktuelle Regeln dieser Strategie übernehmen",
+      "adoptNote": "Dieser Trade behält seine älteren Regeln, bis du das tust. Das Übernehmen löscht deine By-the-book-Antwort.",
+      "confluences": "Confluences"
+    },
+    "reflect": {
+      "grade": "Bewerte deine Ausführung",
+      "felt": "Gefühl",
+      "result": "Ergebnis",
+      "byTheBook": "By the book",
+      "byTheBookNote": "Gemessen an den Regeln der Strategie oder an deinen eigenen, wenn keine gesetzt ist.",
+      "mistakes": "Mistakes",
+      "notes": "Notizen",
+      "notesPlaceholder": "Ein Satz genügt."
+    },
+    "evidence": {
+      "screenshots": "Screenshots",
+      "remove": "Entfernen",
+      "removeScreenshot": "Screenshot entfernen",
+      "confirmRemoveScreenshot": "Entfernen des Screenshots bestätigen",
+      "demoOff": "Screenshots sind im Demo-Konto abgeschaltet.",
+      "drop": "Ablegen, klicken oder mit <kbd>⌘V</kbd> einfügen · <num>{count}/{max}</num>",
+      "links": "Links",
+      "removeLink": "Link entfernen",
+      "urlPlaceholder": "https://… dann Enter",
+      "labelLabel": "Link-Beschriftung (optional)",
+      "labelPlaceholder": "Beschriftung (optional)",
+      "add": "Hinzufügen"
+    },
+    "echo": {
+      "missed": "Missed",
+      "grade": "Note {grade}",
+      "confluences": "{count, plural, one {# Confluence} other {# Confluences}}",
+      "mistakes": "{count, plural, one {# Mistake} other {# Mistakes}}",
+      "screenshots": "{count, plural, one {# Screenshot} other {# Screenshots}}",
+      "links": "{count, plural, one {# Link} other {# Links}}"
+    },
+    "noAccounts": {
+      "text": "Jeder Trade gehört zu einem Konto.",
+      "link": "Lege eins in den Einstellungen an"
+    },
+    "editHeading": "<sym>{symbol}</sym> bearbeiten · <num>{date}</num>"
+  },
+  "strategies": {
+    "chapters": {
+      "prerequisites": "Voraussetzungen",
+      "entry": "Entry",
+      "stopRisk": "Stop und Risiko",
+      "exit": "Exit",
+      "exclusions": "Ausschlusskriterien"
+    },
+    "noChapters": "Noch keine Kapitel. Ergänze sie, sobald deine Regeln stehen."
   }
 }
