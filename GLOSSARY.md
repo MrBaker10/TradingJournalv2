@@ -213,6 +213,6 @@ These terms stay English in the German interface: Trade, Taken trade, Missed set
 Setup, Confluence, Mistake, Drawdown, Trailing drawdown, Payout, Ledger, P&L, R,
 Win rate, Streak, Badge, Prop firm, Evaluation, Funded, Practice, By the book.
 Everything else is translated (Account → Konto, Trading strategy → Strategie,
-Weekly review → Wochenrückblick).
+Weekly review → Wochenrückblick, Grace day → Joker-Tag).
 Confluence level names (Prev Day High, VWAP, Order Block …) stay English; only their
 group headings are translated.

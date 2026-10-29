@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { TermInfo } from "@/components/terms/term-info";
 import { MetricRow } from "./metric-row";
 
@@ -31,11 +32,13 @@ export function ProcessMetrics({
   tradesLogged,
   missedSetups,
 }: ProcessMetricsProps) {
+  const t = useTranslations("dashboard.process");
+  const allTime = useTranslations("common")("allTime");
   return (
-    <section aria-label="Process metrics" className="text-sm">
+    <section aria-label={t("metrics")} className="text-sm">
       <dl>
         <MetricRow
-          label="Consistency"
+          label={t("consistency")}
           info={<TermInfo term="consistencyScore" />}
           tone="text-process"
         >
@@ -43,27 +46,30 @@ export function ProcessMetrics({
           <span className="text-muted-foreground">/100</span>
         </MetricRow>
         {hasEntriesThisMonth && (
-          <MetricRow label="Logged days" tone="text-process">
+          <MetricRow label={t("loggedDays")} tone="text-process">
             {loggedDays}
             <span className="text-muted-foreground">/{elapsedTradingDays}</span>
           </MetricRow>
         )}
-        <MetricRow label="Badges" tone="text-process">
+        <MetricRow label={t("badges")} tone="text-process">
           {badgesEarned}
           <span className="text-muted-foreground">/{badgesTotal}</span>
         </MetricRow>
-        <MetricRow label="By the book" note="of taken" tone="text-process">
+        <MetricRow
+          label={t("byTheBook")}
+          note={t("ofTaken")}
+          tone="text-process"
+        >
           {byTheBook}
           <span className="text-muted-foreground">/{tradesLogged}</span>
         </MetricRow>
-        <MetricRow label="Missed setups" note="all time" tone="text-process">
+        <MetricRow label={t("missedSetups")} note={allTime} tone="text-process">
           {missedSetups}
         </MetricRow>
       </dl>
       {!hasEntriesThisMonth && (
         <p className="mt-2 text-muted-foreground text-xs">
-          Log a trade — taken or missed — and this month&apos;s score starts
-          building.
+          {t("noEntriesThisMonth")}
         </p>
       )}
     </section>

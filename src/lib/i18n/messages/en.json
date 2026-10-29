@@ -382,5 +382,206 @@
         "description": "Finish a month with a consistency score of 90 or more."
       }
     }
+  },
+  "common": {
+    "saving": "Saving…",
+    "saved": "Saved",
+    "allTime": "all time"
+  },
+  "checklist": {
+    "phases": {
+      "premarket": "Pre-market",
+      "trading": "Trading",
+      "review": "Day review"
+    }
+  },
+  "dashboard": {
+    "setupGuide": {
+      "heading": "Setup guide",
+      "question": "Want a short setup guide?",
+      "accept": "Yes, show me",
+      "decline": "No, I'll find my way",
+      "hide": "Hide guide",
+      "required": "Required",
+      "optional": "Optional",
+      "stepDone": ", done,",
+      "stepOpen": ", open,",
+      "steps": {
+        "account": "Add an account",
+        "propFirm": "Link a prop firm",
+        "strategy": "Create a trading strategy",
+        "checklist": "Set up a checklist template",
+        "entry": "Log a first trade or missed setup"
+      }
+    },
+    "calendar": {
+      "journaledDays": "{count, plural, one {# journaled day} other {# journaled days}}",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "entries": "{count, plural, one {# entry} other {# entries}}",
+      "entriesWord": "{count, plural, one {entry} other {entries}}"
+    },
+    "money": {
+      "label": "Money metrics",
+      "netPnl": "Net P&L",
+      "today": "Today",
+      "winRate": "Win rate",
+      "ofTaken": "of {count} taken",
+      "tradesLogged": "Trades logged",
+      "avgR": "Avg R",
+      "expectancy": "Expectancy",
+      "profitFactor": "Profit factor",
+      "avgWinner": "Avg winner",
+      "avgLoser": "Avg loser",
+      "bestDay": "Best day",
+      "worstDay": "Worst day",
+      "maxDrawdown": "Max drawdown"
+    },
+    "equity": {
+      "heading": "Equity curve",
+      "since": "{date} — today",
+      "empty": "Nothing logged yet. The curve starts with your first entry.",
+      "startingBalance": "Starting balance",
+      "thatDay": "{amount} that day",
+      "start": "Start"
+    },
+    "recent": {
+      "heading": "Recent entries",
+      "empty": "Nothing logged yet. A missed setup counts the same as a trade.",
+      "missed": "missed",
+      "wouldBe": "{r} would-be"
+    },
+    "ruleStatus": {
+      "heading": "Rule status",
+      "since": "Since {date}",
+      "accountRules": "Account rules"
+    },
+    "streak": {
+      "orbLabel": "{count, plural, one {day streak} other {day streak}}",
+      "longest": "Longest {count, plural, one {# day} other {# days}}",
+      "milestone": "{count}-day logging streak",
+      "milestoneNote": "You have shown up {count} trading days in a row. That is the habit, not the profit."
+    },
+    "process": {
+      "label": "Process",
+      "metrics": "Process metrics",
+      "consistency": "Consistency",
+      "loggedDays": "Logged days",
+      "badges": "Badges",
+      "byTheBook": "By the book",
+      "ofTaken": "of taken",
+      "missedSetups": "Missed setups",
+      "noEntriesThisMonth": "Log a trade — taken or missed — and this month's score starts building."
+    },
+    "plan": {
+      "heading": "Plan today's session",
+      "intro": "Write the plan before the session, review it after. Both count towards this month's consistency score — never towards P&L.",
+      "premarketPlan": "Pre-market plan",
+      "planPlaceholder": "Levels, bias, what you'll take and what you'll leave alone.",
+      "hintShort": "A bit more — levels and bias, not just a word.",
+      "hintGood": "Reads like a plan you can be held to",
+      "addReview": "Add end-of-day review",
+      "eodReview": "End-of-day review",
+      "reviewPlaceholder": "What you followed, what you broke, what you'd repeat.",
+      "save": "Save plan",
+      "savedBoth": "Plan and review saved · both count towards consistency",
+      "savedPlan": "Plan saved · counts towards plan adherence"
+    },
+    "checklist": {
+      "heading": "Daily checklist",
+      "empty": "No routine steps yet.",
+      "setUp": "Set up your checklist in Settings",
+      "doneOf": "{done} of {total} done",
+      "emptyPhase": "No steps in this phase."
+    }
+  },
+  "progress": {
+    "title": "Progress",
+    "intro": "Consistency, not P&L. Nothing on this page ranks or rewards money.",
+    "streak": {
+      "heading": "Logging streak",
+      "thisWeek": "This week",
+      "summary": "<num>{current}</num> {current, plural, one {day} other {days}} now · longest <num>{longest}</num>"
+    },
+    "score": {
+      "heading": "Consistency this month",
+      "ofHundred": "of 100",
+      "parts": {
+        "showingUp": "Showing up",
+        "completeness": "Journaling",
+        "planAdherence": "Adherence",
+        "reviewHabit": "Review"
+      },
+      "loggedDays": "<num>{logged}</num> of <num>{elapsed}</num> trading days logged"
+    },
+    "review": {
+      "heading": "This week's review",
+      "written": "Written. It counts towards nothing but the habit.",
+      "pending": "Three questions, five minutes. It counts towards nothing but the habit.",
+      "recent": "<num>{reviewed}</num> of the {weeks} weeks before reviewed",
+      "open": "Open review",
+      "write": "Write review"
+    },
+    "nextUp": "Next up",
+    "heatmap": {
+      "heading": "Logged trading days",
+      "range": "Last {weeks} weeks · a missed setup counts the same",
+      "logged": "Logged",
+      "grace": "Grace day (one per month)",
+      "notLogged": "Not logged",
+      "states": {
+        "logged": "logged",
+        "grace": "grace day",
+        "open": "not logged",
+        "future": "still to come"
+      },
+      "cell": "{date}, {state}{today, select, true {, today} other {}}"
+    },
+    "badges": {
+      "heading": "Badges",
+      "summary": "<num>{earned}</num> of {total} · earned by journaling, never by P&L",
+      "new": "New",
+      "monthEnd": "Evaluated once the month is over.",
+      "notYet": "Not yet",
+      "progressLabel": "{title}: {value} of {target}"
+    }
+  },
+  "weeklyReview": {
+    "back": "Progress",
+    "title": "Weekly Review",
+    "range": "Sunday to Friday. Counts towards nothing but the habit itself.",
+    "nav": {
+      "label": "Review weeks",
+      "thisWeek": "This week",
+      "weekOf": "Week of {date}",
+      "reviewed": "Week of {date}, reviewed",
+      "notReviewed": "Week of {date}, not reviewed",
+      "previous": "Previous week",
+      "next": "Next week"
+    },
+    "form": {
+      "label": "Your review",
+      "whatWorked": "What worked",
+      "whatWorkedPlaceholder": "The setups, habits and calls you want to keep.",
+      "whatDidNotWork": "What did not work",
+      "whatDidNotWorkPlaceholder": "The mistake that kept coming back, the session that went wrong.",
+      "focusNextWeek": "Focus next week",
+      "focusNextWeekPlaceholder": "One intention you can check yourself against on Friday.",
+      "save": "Save review",
+      "savedToast": "Review saved"
+    },
+    "summary": {
+      "heading": "The week in numbers",
+      "empty": "No entries this week. A week off is worth a review too.",
+      "loggedDays": "Logged days",
+      "ofDays": "of {count}",
+      "byTheBook": "By the book",
+      "byTheBookNote": "{byTheBook} of {taken} taken",
+      "missedSetups": "Missed setups",
+      "netPnl": "Net P&L",
+      "allRealAccounts": "all real accounts",
+      "topMistakes": "Top mistakes",
+      "noMistakes": "No mistakes tagged."
+    }
   }
 }

@@ -52,11 +52,12 @@ export function BadgeProgressBar({
   target: number;
   className?: string;
 }) {
+  const t = useTranslations("progress.badges");
   return (
     <Progress
       value={value}
       max={target}
-      aria-label={`${title}: ${value} of ${target}`}
+      aria-label={t("progressLabel", { title, value, target })}
       className={`flex-nowrap items-center gap-2 [&_[data-slot=progress-indicator]]:bg-process/70 ${className}`}
     >
       <span
@@ -70,6 +71,7 @@ export function BadgeProgressBar({
 }
 
 function BadgeRow({ badge, sweep }: { badge: ProgressBadge; sweep: boolean }) {
+  const t = useTranslations("progress.badges");
   const Icon = CATEGORY_ICON[badge.category];
   const earned = badge.earnedOn !== null;
   return (
@@ -104,13 +106,13 @@ function BadgeRow({ badge, sweep }: { badge: ProgressBadge; sweep: boolean }) {
           {badge.title}
           {badge.isNew && (
             <span className="ml-2 rounded-full bg-process/15 px-1.5 py-0.5 text-[10px] text-process">
-              New
+              {t("new")}
             </span>
           )}
         </span>
         <span className="text-muted-foreground text-xs">
           {badge.description}
-          {badge.monthEnd && !earned && " Evaluated once the month is over."}
+          {badge.monthEnd && !earned && ` ${t("monthEnd")}`}
         </span>
       </div>
       <div className="ml-auto flex shrink-0 items-center gap-1.5 text-muted-foreground text-xs">
@@ -129,7 +131,7 @@ function BadgeRow({ badge, sweep }: { badge: ProgressBadge; sweep: boolean }) {
             className="w-28 sm:w-36"
           />
         ) : (
-          "Not yet"
+          t("notYet")
         )}
       </div>
     </li>
@@ -151,7 +153,8 @@ export function BadgeList({
   sweepKey: string | null;
 }) {
   const play = useProcessMoment(sweepKey !== null);
-  const t = useTranslations("badges.categories");
+  const category = useTranslations("badges.categories");
+  const t = useTranslations("progress.badges");
   const categories = [...new Set(badges.map((badge) => badge.category))];
   const earnedCount = badges.filter((badge) => badge.earnedOn !== null).length;
 
@@ -159,24 +162,29 @@ export function BadgeList({
     <section aria-labelledby="badges-heading" className="flex flex-col gap-4">
       <div className="flex items-baseline justify-between gap-4">
         <h2 id="badges-heading" className="font-semibold text-sm">
-          Badges
+          {t("heading")}
         </h2>
         <span className="text-muted-foreground text-xs">
-          <span className="font-mono text-process tabular-nums">
-            {earnedCount}
-          </span>{" "}
-          of {badges.length} · earned by journaling, never by P&amp;L
+          {t.rich("summary", {
+            earned: earnedCount,
+            total: badges.length,
+            num: (chunks) => (
+              <span className="font-mono text-process tabular-nums">
+                {chunks}
+              </span>
+            ),
+          })}
         </span>
       </div>
       <div className="grid gap-x-10 gap-y-6 md:grid-cols-2">
-        {categories.map((category) => (
-          <div key={category} className="flex min-w-0 flex-col">
+        {categories.map((key) => (
+          <div key={key} className="flex min-w-0 flex-col">
             <h3 className="mb-1 text-[11px] text-muted-foreground uppercase tracking-wider">
-              {t(CATEGORY_KEY[category])}
+              {category(CATEGORY_KEY[key])}
             </h3>
             <ul>
               {badges
-                .filter((badge) => badge.category === category)
+                .filter((badge) => badge.category === key)
                 .map((badge) => (
                   <BadgeRow
                     key={badge.key}

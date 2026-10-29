@@ -1,4 +1,4 @@
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { TermInfo } from "@/components/terms/term-info";
 import { type ConsistencyScore, SCORE_WEIGHTS } from "@/domain/consistency";
 import { formatFixed } from "@/lib/numbers";
@@ -6,13 +6,6 @@ import { type ScorePartKey, scoreRingArcs } from "@/lib/progress/ring";
 
 /** 54 px of the 140 px box, leaving room for the 8 px stroke. */
 const RADIUS = "38.57%";
-
-const PART_LABEL: Record<ScorePartKey, string> = {
-  showingUp: "Showing up",
-  completeness: "Journaling",
-  planAdherence: "Adherence",
-  reviewHabit: "Review",
-};
 
 // One process colour, four strengths: the parts read as one figure, never as
 // four competing accents. Classes, not presentation attributes (Design.md §2).
@@ -46,16 +39,15 @@ export function ScoreRing({
   elapsedTradingDays: number;
 }) {
   const language = useLocale();
+  const t = useTranslations("progress.score");
   const arcs = scoreRingArcs(score);
   return (
     <section
-      aria-label="Consistency this month"
+      aria-label={t("heading")}
       className="flex flex-col items-center gap-3"
     >
       <div className="flex items-center gap-1.5 self-start">
-        <h2 className="text-muted-foreground text-xs">
-          Consistency this month
-        </h2>
+        <h2 className="text-muted-foreground text-xs">{t("heading")}</h2>
         <TermInfo term="consistencyScore" />
       </div>
       <div className="relative flex h-[140px] w-[140px] items-center justify-center">
@@ -93,7 +85,7 @@ export function ScoreRing({
             {score.score}
           </span>
           <span className="text-[10px] text-muted-foreground uppercase tracking-wider">
-            of 100
+            {t("ofHundred")}
           </span>
         </div>
       </div>
@@ -104,7 +96,9 @@ export function ScoreRing({
               aria-hidden="true"
               className={`h-2 w-2 shrink-0 rounded-full ${PART_DOT[arc.key]}`}
             />
-            <dt className="text-muted-foreground">{PART_LABEL[arc.key]}</dt>
+            <dt className="text-muted-foreground">
+              {t(`parts.${arc.key satisfies ScorePartKey}`)}
+            </dt>
             <dd className="ml-auto font-mono tabular-nums">
               {formatFixed(score[arc.key], 1, language)}
               <span className="text-muted-foreground">
@@ -115,14 +109,15 @@ export function ScoreRing({
         ))}
       </dl>
       <p className="text-muted-foreground text-xs">
-        <span className="font-mono text-foreground tabular-nums">
-          {loggedDays}
-        </span>{" "}
-        of{" "}
-        <span className="font-mono text-foreground tabular-nums">
-          {elapsedTradingDays}
-        </span>{" "}
-        trading days logged
+        {t.rich("loggedDays", {
+          logged: loggedDays,
+          elapsed: elapsedTradingDays,
+          num: (chunks) => (
+            <span className="font-mono text-foreground tabular-nums">
+              {chunks}
+            </span>
+          ),
+        })}
       </p>
     </section>
   );

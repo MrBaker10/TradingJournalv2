@@ -1,5 +1,5 @@
 import { ChevronRight } from "lucide-react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { RuleStatusLines } from "@/components/rule-status/rule-status-lines";
 import { Link } from "@/lib/i18n/navigation";
 import type { LinkedRuleStatus } from "@/lib/prop-firms/rule-status";
@@ -14,6 +14,7 @@ export function RuleStatusCard({
   ruleStatus: LinkedRuleStatus;
 }) {
   const language = useLocale();
+  const t = useTranslations("dashboard.ruleStatus");
   return (
     <section
       aria-labelledby="rule-status-heading"
@@ -24,18 +25,18 @@ export function RuleStatusCard({
           id="rule-status-heading"
           className="text-[11px] text-muted-foreground uppercase tracking-wider"
         >
-          Rule status
+          {t("heading")}
         </h2>
         <span className="text-muted-foreground text-xs">
-          {link.firmName} · {link.programName} · Since{" "}
-          {formatDateWithYear(attempt.start, language)}
+          {link.firmName} · {link.programName} ·{" "}
+          {t("since", { date: formatDateWithYear(attempt.start, language) })}
         </span>
         {/* Straight into the account's settings sheet (Design.md §3.8). */}
         <Link
           href={`/settings?account=${link.accountId}`}
           className="group ml-auto inline-flex items-center gap-0.5 rounded-sm text-muted-foreground text-xs outline-none transition-colors duration-150 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
         >
-          Account rules
+          {t("accountRules")}
           <ChevronRight
             aria-hidden="true"
             className="size-3.5 transition-[translate] duration-150 group-hover:translate-x-0.5"

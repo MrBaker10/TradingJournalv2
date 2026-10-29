@@ -1,6 +1,7 @@
 "use client";
 
 import { EyeOff } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { hideSetupGuide } from "@/actions/setup-guide";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,7 @@ import { SETUP_GUIDE_SAVE_FAILED } from "@/schemas/setup-guide";
 export function SetupGuideHide() {
   const [pending, startTransition] = useTransition();
   const message = useMessage();
+  const t = useTranslations();
   return (
     <Button
       type="button"
@@ -31,11 +33,11 @@ export function SetupGuideHide() {
       }
     >
       {pending ? (
-        <PendingIndicator label="Saving…" />
+        <PendingIndicator label={t("common.saving")} />
       ) : (
         <>
           <EyeOff aria-hidden="true" />
-          Hide guide
+          {t("dashboard.setupGuide.hide")}
         </>
       )}
     </Button>

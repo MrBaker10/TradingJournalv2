@@ -40,10 +40,11 @@ import {
 } from "@/lib/time";
 
 export default async function ProgressPage() {
-  const [user, language, t] = await Promise.all([
+  const [user, language, t, page] = await Promise.all([
     getCurrentUser(),
     getLocale(),
     getTranslations("badges.defs"),
+    getTranslations("progress"),
   ]);
   // Title and description from the dictionary by the badge's key; a key it
   // does not know keeps the English text of src/domain/badges.ts.
@@ -145,10 +146,8 @@ export default async function ProgressPage() {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-10">
       <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h1 className="page-title">Progress</h1>
-        <p className="text-muted-foreground text-sm">
-          Consistency, not P&amp;L. Nothing on this page ranks or rewards money.
-        </p>
+        <h1 className="page-title">{page("title")}</h1>
+        <p className="text-muted-foreground text-sm">{page("intro")}</p>
       </header>
 
       <div className="grid gap-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1fr)] md:gap-6">

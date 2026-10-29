@@ -1,5 +1,5 @@
 import { ArrowLeft } from "lucide-react";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { ReviewWeekNav } from "@/components/progress/review-week-nav";
 import { WeekSummaryCard } from "@/components/progress/week-summary-card";
 import { WeeklyReviewForm } from "@/components/progress/weekly-review-form";
@@ -25,10 +25,11 @@ export default async function WeeklyReviewPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [user, rawParams, language] = await Promise.all([
+  const [user, rawParams, language, t] = await Promise.all([
     getCurrentUser(),
     searchParams,
     getLocale(),
+    getTranslations("weeklyReview"),
   ]);
 
   // The review belongs to the user, not to an account, so the account
@@ -70,15 +71,15 @@ export default async function WeeklyReviewPage({
             className="size-4 transition-[translate] duration-150 group-hover:-translate-x-0.5"
             aria-hidden="true"
           />
-          Progress
+          {t("back")}
         </Link>
-        <h1 className="page-title">Weekly Review</h1>
+        <h1 className="page-title">{t("title")}</h1>
         <p className="text-muted-foreground text-xs">
           <span className="font-mono tabular-nums">
             {formatDateWithYear(range.from, language)} –{" "}
             {formatDateWithYear(range.to, language)}
           </span>{" "}
-          · Sunday to Friday. Counts towards nothing but the habit itself.
+          · {t("range")}
         </p>
       </header>
 

@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { DailyChecklistCard } from "@/components/dashboard/daily-checklist-card";
 import { EquityCurve } from "@/components/dashboard/equity-curve";
 import { MoneyMetrics } from "@/components/dashboard/money-metrics";
@@ -70,7 +71,10 @@ export default async function DashboardPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const user = await getCurrentUser();
+  const [user, t] = await Promise.all([
+    getCurrentUser(),
+    getTranslations("dashboard.process"),
+  ]);
 
   // Every calendar boundary on this page is the user's own, never the
   // server's (coding-standards.md, Time).
@@ -215,7 +219,7 @@ export default async function DashboardPage({
         </div>
 
         <aside
-          aria-label="Process"
+          aria-label={t("label")}
           className="mt-8 flex flex-col gap-6 border-t pt-6 xl:mt-0 xl:border-t-0 xl:pt-0 xl:pl-6 [&>*:not(:last-child)]:border-b [&>*:not(:last-child)]:pb-6"
         >
           <StreakPanel

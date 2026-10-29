@@ -1,4 +1,4 @@
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { JournalTradeRow } from "@/db/queries/trades";
 import { formatR } from "@/lib/analytics/format";
 import { moneyTone, SIGN_TEXT, signOf } from "@/lib/dashboard/sign-tone";
@@ -20,18 +20,17 @@ export function RecentEntries({
   currency: DisplayCurrency;
 }) {
   const language = useLocale();
+  const t = useTranslations("dashboard.recent");
   return (
     <section aria-labelledby="recent-entries-heading">
       <h2
         id="recent-entries-heading"
         className="mb-2 text-[11px] text-muted-foreground uppercase tracking-wider"
       >
-        Recent entries
+        {t("heading")}
       </h2>
       {trades.length === 0 ? (
-        <p className="py-4 text-muted-foreground text-sm">
-          Nothing logged yet. A missed setup counts the same as a trade.
-        </p>
+        <p className="py-4 text-muted-foreground text-sm">{t("empty")}</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full whitespace-nowrap font-mono text-[13px]">
@@ -50,7 +49,7 @@ export function RecentEntries({
                     </Link>
                   </td>
                   <td className="py-2.5 lg:py-1.5 pr-3 text-muted-foreground">
-                    {trade.taken ? trade.direction : "missed"}
+                    {trade.taken ? trade.direction : t("missed")}
                   </td>
                   <td className="py-2.5 lg:py-1.5 pr-3 text-muted-foreground">
                     {trade.grade ?? ""}
@@ -60,7 +59,11 @@ export function RecentEntries({
                   >
                     {trade.rMultiple === null
                       ? ""
-                      : `${formatR(trade.rMultiple, language)}${trade.taken ? "" : " would-be"}`}
+                      : trade.taken
+                        ? formatR(trade.rMultiple, language)
+                        : t("wouldBe", {
+                            r: formatR(trade.rMultiple, language),
+                          })}
                   </td>
                   <td
                     className={`py-2.5 lg:py-1.5 text-right ${moneyTone(trade.taken ? trade.displayPnlCents : null)}`}

@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import type { DayTotal } from "@/db/queries/dashboard";
 import type { IsoDate } from "@/domain/streak";
@@ -60,9 +60,8 @@ function ariaLabel(
   total: DayTotal,
   currency: DisplayCurrency,
   language: Language,
+  entries: string,
 ): string {
-  const entries =
-    total.entryCount === 1 ? "1 entry" : `${total.entryCount} entries`;
   return `${formatDateWithYear(total.date, language)}, ${formatCents(total.amountCents, { signed: true, currency, language })}, ${entries}`;
 }
 
@@ -83,6 +82,7 @@ export function MonthCalendar({
   const router = useRouter();
   const searchParams = useSearchParams();
   const language = useLocale();
+  const t = useTranslations("dashboard.calendar");
   const weeks = monthGrid(month, today, days);
 
   // Paging stops where the data does: forward at the running month, back at
@@ -113,7 +113,7 @@ export function MonthCalendar({
             {formatMonthLabel(month, language)}
           </h1>
           <span className="text-muted-foreground text-sm">
-            {days.length} journaled {days.length === 1 ? "day" : "days"}
+            {t("journaledDays", { count: days.length })}
           </span>
         </div>
         <div className="flex items-center gap-1">
@@ -123,7 +123,7 @@ export function MonthCalendar({
             className="max-lg:size-10"
             disabled={!canGoBack}
             onClick={() => goTo(shiftMonth(month, -1))}
-            aria-label="Previous month"
+            aria-label={t("previousMonth")}
           >
             <ChevronLeft aria-hidden="true" />
           </Button>
@@ -133,7 +133,7 @@ export function MonthCalendar({
             className="max-lg:size-10"
             disabled={!canGoForward}
             onClick={() => goTo(shiftMonth(month, 1))}
-            aria-label="Next month"
+            aria-label={t("nextMonth")}
           >
             <ChevronRight aria-hidden="true" />
           </Button>
@@ -179,7 +179,8 @@ export function MonthCalendar({
                       <span className="hidden text-[11px] text-muted-foreground sm:inline">
                         {total.entryCount}
                         <span className="hidden md:inline">
-                          {total.entryCount === 1 ? " entry" : " entries"}
+                          {" "}
+                          {t("entriesWord", { count: total.entryCount })}
                         </span>
                       </span>
                       {/* Colour is never the only carrier of the sign
@@ -231,7 +232,12 @@ export function MonthCalendar({
                       {},
                       { from: cell.date, to: cell.date },
                     )}
-                    aria-label={ariaLabel(total, currency, language)}
+                    aria-label={ariaLabel(
+                      total,
+                      currency,
+                      language,
+                      t("entries", { count: total.entryCount }),
+                    )}
                     aria-current={cell.isToday ? "date" : undefined}
                     className={`${cellClass} ${LIFT} outline-none focus-visible:z-10 focus-visible:ring-3 focus-visible:ring-ring/50`}
                   >

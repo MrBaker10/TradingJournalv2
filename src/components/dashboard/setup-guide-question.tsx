@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { answerSetupGuide } from "@/actions/setup-guide";
 import { Button } from "@/components/ui/button";
@@ -11,12 +12,12 @@ import {
   type SetupGuideAnswer,
 } from "@/schemas/setup-guide";
 
+// The label is dashboard.setupGuide.<choice>.
 const ANSWERS = [
-  { choice: "accept", label: "Yes, show me", variant: "outline" },
-  { choice: "decline", label: "No, I'll find my way", variant: "ghost" },
+  { choice: "accept", variant: "outline" },
+  { choice: "decline", variant: "ghost" },
 ] as const satisfies readonly {
   choice: SetupGuideAnswer;
-  label: string;
   variant: "outline" | "ghost";
 }[];
 
@@ -26,6 +27,7 @@ export function SetupGuideQuestion() {
   const [pending, setPending] = useState<SetupGuideAnswer | null>(null);
   const [, startTransition] = useTransition();
   const message = useMessage();
+  const t = useTranslations();
 
   function answer(choice: SetupGuideAnswer) {
     setPending(choice);
@@ -41,7 +43,7 @@ export function SetupGuideQuestion() {
 
   return (
     <div className="flex flex-wrap gap-2">
-      {ANSWERS.map(({ choice, label, variant }) => (
+      {ANSWERS.map(({ choice, variant }) => (
         <Button
           key={choice}
           type="button"
@@ -51,7 +53,11 @@ export function SetupGuideQuestion() {
           disabled={pending !== null}
           onClick={() => answer(choice)}
         >
-          {pending === choice ? <PendingIndicator label="Saving…" /> : label}
+          {pending === choice ? (
+            <PendingIndicator label={t("common.saving")} />
+          ) : (
+            t(`dashboard.setupGuide.${choice}`)
+          )}
         </Button>
       ))}
     </div>

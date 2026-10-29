@@ -1,4 +1,4 @@
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { MetricRow } from "@/components/dashboard/metric-row";
 import type { WeekSummary } from "@/db/queries/weekly-reviews";
 import { TRADING_DAYS_PER_REVIEW_WEEK } from "@/domain/review-week";
@@ -27,37 +27,39 @@ export function WeekSummaryCard({
 }) {
   const language = useLocale();
   const fixedLists = useFixedListLabels();
+  const t = useTranslations("weeklyReview.summary");
   return (
     <section className="flex flex-col gap-3">
       <h2 className="font-medium text-[11px] text-muted-foreground uppercase tracking-wider">
-        The week in numbers
+        {t("heading")}
       </h2>
 
       {summary.loggedDays === 0 ? (
-        <p className="text-muted-foreground text-sm">
-          No entries this week. A week off is worth a review too.
-        </p>
+        <p className="text-muted-foreground text-sm">{t("empty")}</p>
       ) : (
         <>
           <dl className="text-[13px]">
             <MetricRow
-              label="Logged days"
-              note={`of ${TRADING_DAYS_PER_REVIEW_WEEK}`}
+              label={t("loggedDays")}
+              note={t("ofDays", { count: TRADING_DAYS_PER_REVIEW_WEEK })}
               tone="text-process"
             >
               {summary.loggedDays}
             </MetricRow>
             <MetricRow
-              label="By the book"
-              note={`${summary.byTheBookTrades} of ${summary.takenTrades} taken`}
+              label={t("byTheBook")}
+              note={t("byTheBookNote", {
+                byTheBook: summary.byTheBookTrades,
+                taken: summary.takenTrades,
+              })}
               tone="text-process"
             >
               {byTheBookShare(summary, language)}
             </MetricRow>
-            <MetricRow label="Missed setups" tone="text-process">
+            <MetricRow label={t("missedSetups")} tone="text-process">
               {summary.missedSetups}
             </MetricRow>
-            <MetricRow label="Net P&L" note="all real accounts">
+            <MetricRow label={t("netPnl")} note={t("allRealAccounts")}>
               {formatCents(summary.netPnlCents, {
                 signed: true,
                 currency,
@@ -68,12 +70,10 @@ export function WeekSummaryCard({
 
           <div className="flex flex-col gap-1">
             <h3 className="font-medium text-muted-foreground text-xs">
-              Top mistakes
+              {t("topMistakes")}
             </h3>
             {summary.topMistakes.length === 0 ? (
-              <p className="text-muted-foreground text-sm">
-                No mistakes tagged.
-              </p>
+              <p className="text-muted-foreground text-sm">{t("noMistakes")}</p>
             ) : (
               <dl className="text-[13px]">
                 {summary.topMistakes.map((mistake) => (

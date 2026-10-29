@@ -382,5 +382,206 @@
         "description": "Schließe einen Monat mit einem Konsistenz-Score von 90 oder mehr ab."
       }
     }
+  },
+  "common": {
+    "saving": "Speichert…",
+    "saved": "Gespeichert",
+    "allTime": "gesamt"
+  },
+  "checklist": {
+    "phases": {
+      "premarket": "Vor Handelsbeginn",
+      "trading": "Trading",
+      "review": "Tagesrückblick"
+    }
+  },
+  "dashboard": {
+    "setupGuide": {
+      "heading": "Einrichtung",
+      "question": "Möchtest du eine kurze Einrichtungshilfe?",
+      "accept": "Ja, zeig sie mir",
+      "decline": "Nein, ich finde mich zurecht",
+      "hide": "Ausblenden",
+      "required": "Pflicht",
+      "optional": "Optional",
+      "stepDone": ", erledigt,",
+      "stepOpen": ", offen,",
+      "steps": {
+        "account": "Konto anlegen",
+        "propFirm": "Prop firm verknüpfen",
+        "strategy": "Strategie anlegen",
+        "checklist": "Checklisten-Vorlage einrichten",
+        "entry": "Ersten Trade oder Missed setup erfassen"
+      }
+    },
+    "calendar": {
+      "journaledDays": "{count, plural, one {# erfasster Tag} other {# erfasste Tage}}",
+      "previousMonth": "Vorheriger Monat",
+      "nextMonth": "Nächster Monat",
+      "entries": "{count, plural, one {# Eintrag} other {# Einträge}}",
+      "entriesWord": "{count, plural, one {Eintrag} other {Einträge}}"
+    },
+    "money": {
+      "label": "Geldkennzahlen",
+      "netPnl": "Net P&L",
+      "today": "Heute",
+      "winRate": "Win rate",
+      "ofTaken": "von {count} genommen",
+      "tradesLogged": "Erfasste Trades",
+      "avgR": "Ø R",
+      "expectancy": "Erwartungswert",
+      "profitFactor": "Profitfaktor",
+      "avgWinner": "Ø Gewinner",
+      "avgLoser": "Ø Verlierer",
+      "bestDay": "Bester Tag",
+      "worstDay": "Schlechtester Tag",
+      "maxDrawdown": "Max. Drawdown"
+    },
+    "equity": {
+      "heading": "Equity-Kurve",
+      "since": "{date} — heute",
+      "empty": "Noch nichts erfasst. Die Kurve beginnt mit deinem ersten Eintrag.",
+      "startingBalance": "Startguthaben",
+      "thatDay": "{amount} an diesem Tag",
+      "start": "Start"
+    },
+    "recent": {
+      "heading": "Letzte Einträge",
+      "empty": "Noch nichts erfasst. Ein Missed setup zählt genauso wie ein Trade.",
+      "missed": "missed",
+      "wouldBe": "{r} hypothetisch"
+    },
+    "ruleStatus": {
+      "heading": "Regelstatus",
+      "since": "Seit {date}",
+      "accountRules": "Kontoregeln"
+    },
+    "streak": {
+      "orbLabel": "{count, plural, one {Tag Streak} other {Tage Streak}}",
+      "longest": "Längste: {count, plural, one {# Tag} other {# Tage}}",
+      "milestone": "{count}-Tage-Streak",
+      "milestoneNote": "Du warst {count} Handelstage in Folge da. Das ist die Gewohnheit, nicht der Gewinn."
+    },
+    "process": {
+      "label": "Prozess",
+      "metrics": "Prozesskennzahlen",
+      "consistency": "Konsistenz",
+      "loggedDays": "Erfasste Tage",
+      "badges": "Badges",
+      "byTheBook": "By the book",
+      "ofTaken": "der genommenen",
+      "missedSetups": "Missed setups",
+      "noEntriesThisMonth": "Erfasse einen Trade oder ein Missed setup, und der Score dieses Monats baut sich auf."
+    },
+    "plan": {
+      "heading": "Plane die heutige Session",
+      "intro": "Schreib den Plan vor der Session und den Rückblick danach. Beides zählt zum Konsistenz-Score dieses Monats, nie zum P&L.",
+      "premarketPlan": "Plan vor Handelsbeginn",
+      "planPlaceholder": "Levels, Bias, was du handelst und was du liegen lässt.",
+      "hintShort": "Etwas mehr: Levels und Bias, nicht nur ein Wort.",
+      "hintGood": "Liest sich wie ein Plan, an dem du dich messen kannst",
+      "addReview": "Tagesrückblick hinzufügen",
+      "eodReview": "Tagesrückblick",
+      "reviewPlaceholder": "Was du eingehalten hast, was du gebrochen hast, was du wiederholen würdest.",
+      "save": "Plan speichern",
+      "savedBoth": "Plan und Rückblick gespeichert · beides zählt zur Konsistenz",
+      "savedPlan": "Plan gespeichert · zählt zur Planeinhaltung"
+    },
+    "checklist": {
+      "heading": "Tägliche Checkliste",
+      "empty": "Noch keine Routineschritte.",
+      "setUp": "Richte deine Checkliste in den Einstellungen ein",
+      "doneOf": "{done} von {total} erledigt",
+      "emptyPhase": "Keine Schritte in dieser Phase."
+    }
+  },
+  "progress": {
+    "title": "Fortschritt",
+    "intro": "Konsistenz, nicht P&L. Nichts auf dieser Seite bewertet oder belohnt Geld.",
+    "streak": {
+      "heading": "Streak",
+      "thisWeek": "Diese Woche",
+      "summary": "<num>{current}</num> {current, plural, one {Tag} other {Tage}} aktuell · längster <num>{longest}</num>"
+    },
+    "score": {
+      "heading": "Konsistenz in diesem Monat",
+      "ofHundred": "von 100",
+      "parts": {
+        "showingUp": "Dabeisein",
+        "completeness": "Vollständigkeit",
+        "planAdherence": "Planeinhaltung",
+        "reviewHabit": "Rückblick"
+      },
+      "loggedDays": "<num>{logged}</num> von <num>{elapsed}</num> Handelstagen erfasst"
+    },
+    "review": {
+      "heading": "Rückblick dieser Woche",
+      "written": "Geschrieben. Er zählt zu nichts außer der Gewohnheit.",
+      "pending": "Drei Fragen, fünf Minuten. Er zählt zu nichts außer der Gewohnheit.",
+      "recent": "<num>{reviewed}</num> der {weeks} Wochen davor mit Rückblick",
+      "open": "Rückblick öffnen",
+      "write": "Rückblick schreiben"
+    },
+    "nextUp": "Als Nächstes",
+    "heatmap": {
+      "heading": "Erfasste Handelstage",
+      "range": "Letzte {weeks} Wochen · ein Missed setup zählt genauso",
+      "logged": "Erfasst",
+      "grace": "Joker-Tag (einer pro Monat)",
+      "notLogged": "Nicht erfasst",
+      "states": {
+        "logged": "erfasst",
+        "grace": "Joker-Tag",
+        "open": "nicht erfasst",
+        "future": "steht noch aus"
+      },
+      "cell": "{date}, {state}{today, select, true {, heute} other {}}"
+    },
+    "badges": {
+      "heading": "Badges",
+      "summary": "<num>{earned}</num> von {total} · verdient durch Journalführung, nie durch P&L",
+      "new": "Neu",
+      "monthEnd": "Wird nach Monatsende ausgewertet.",
+      "notYet": "Noch nicht",
+      "progressLabel": "{title}: {value} von {target}"
+    }
+  },
+  "weeklyReview": {
+    "back": "Fortschritt",
+    "title": "Wochenrückblick",
+    "range": "Sonntag bis Freitag. Zählt zu nichts außer der Gewohnheit selbst.",
+    "nav": {
+      "label": "Rückblick-Wochen",
+      "thisWeek": "Diese Woche",
+      "weekOf": "Woche vom {date}",
+      "reviewed": "Woche vom {date}, mit Rückblick",
+      "notReviewed": "Woche vom {date}, ohne Rückblick",
+      "previous": "Vorherige Woche",
+      "next": "Nächste Woche"
+    },
+    "form": {
+      "label": "Dein Rückblick",
+      "whatWorked": "Was funktioniert hat",
+      "whatWorkedPlaceholder": "Die Setups, Gewohnheiten und Entscheidungen, die du beibehalten willst.",
+      "whatDidNotWork": "Was nicht funktioniert hat",
+      "whatDidNotWorkPlaceholder": "Der Mistake, der immer wiederkam, die Session, die schiefging.",
+      "focusNextWeek": "Fokus nächste Woche",
+      "focusNextWeekPlaceholder": "Ein Vorsatz, an dem du dich am Freitag messen kannst.",
+      "save": "Rückblick speichern",
+      "savedToast": "Rückblick gespeichert"
+    },
+    "summary": {
+      "heading": "Die Woche in Zahlen",
+      "empty": "Keine Einträge in dieser Woche. Auch eine freie Woche ist einen Rückblick wert.",
+      "loggedDays": "Erfasste Tage",
+      "ofDays": "von {count}",
+      "byTheBook": "By the book",
+      "byTheBookNote": "{byTheBook} von {taken} genommen",
+      "missedSetups": "Missed setups",
+      "netPnl": "Net P&L",
+      "allRealAccounts": "alle echten Konten",
+      "topMistakes": "Häufigste Mistakes",
+      "noMistakes": "Keine Mistakes markiert."
+    }
   }
 }

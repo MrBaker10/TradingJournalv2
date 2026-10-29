@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { shiftReviewWeek } from "@/domain/review-week";
 import type { IsoDate } from "@/domain/streak";
 import { Link } from "@/lib/i18n/navigation";
@@ -32,11 +32,12 @@ export function ReviewWeekNav({
   reviewedWeeks,
 }: ReviewWeekNavProps) {
   const language = useLocale();
+  const t = useTranslations("weeklyReview.nav");
   const reviewed = new Set(reviewedWeeks);
   const isCurrent = weekStart === currentWeek;
 
   return (
-    <nav aria-label="Review weeks" className="flex flex-col gap-3">
+    <nav aria-label={t("label")} className="flex flex-col gap-3">
       <div className="flex items-center gap-1.5">
         <WeekStep
           direction="back"
@@ -44,8 +45,8 @@ export function ReviewWeekNav({
         />
         <span className="min-w-28 text-center font-mono text-muted-foreground text-xs tabular-nums">
           {isCurrent
-            ? "This week"
-            : `Week of ${formatDayLabel(weekStart, language)}`}
+            ? t("thisWeek")
+            : t("weekOf", { date: formatDayLabel(weekStart, language) })}
         </span>
         <WeekStep
           direction="forward"
@@ -66,9 +67,9 @@ export function ReviewWeekNav({
               <Link
                 href={weekHref(week, currentWeek)}
                 aria-current={isSelected ? "page" : undefined}
-                aria-label={`Week of ${formatDayLabel(week, language)}, ${
-                  isReviewed ? "reviewed" : "not reviewed"
-                }`}
+                aria-label={t(isReviewed ? "reviewed" : "notReviewed", {
+                  date: formatDayLabel(week, language),
+                })}
                 className={`flex h-10 items-center gap-1.5 rounded-lg border px-2.5 font-mono text-xs tabular-nums outline-none transition-colors duration-150 focus-visible:ring-3 focus-visible:ring-ring/50 lg:h-8 ${
                   isSelected
                     ? "border-foreground/30 bg-muted text-foreground"
@@ -109,6 +110,7 @@ function WeekStep({
   direction: "back" | "forward";
   href: string | null;
 }) {
+  const t = useTranslations("weeklyReview.nav");
   const Icon = direction === "back" ? ChevronLeft : ChevronRight;
   if (href === null) {
     return (
@@ -120,7 +122,7 @@ function WeekStep({
   return (
     <Link
       href={href}
-      aria-label={direction === "back" ? "Previous week" : "Next week"}
+      aria-label={direction === "back" ? t("previous") : t("next")}
       className={`${STEP_CLASS} outline-none transition-colors duration-150 hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50`}
     >
       <Icon className="h-4 w-4" aria-hidden="true" />
