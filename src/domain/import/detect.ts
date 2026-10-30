@@ -108,7 +108,7 @@ const FTMO_COLUMNS: Record<
 
 const FTMO_PRICE = "preis";
 
-/** The FTMO header as the error message prints it. */
+/** The FTMO header as the error names it. */
 const FTMO_EXPECTED = [
   "Ticket",
   "Öffnen",
@@ -124,7 +124,7 @@ const FTMO_EXPECTED = [
   "Gewinn",
 ];
 
-/** How many headers the error message prints before it gives up. */
+/** How many headers the error names before it gives up. */
 const MAX_LISTED_HEADERS = 25;
 
 function normalizeName(name: string): string {
@@ -142,11 +142,9 @@ function indexHeader(header: string[]): Map<string, number> {
   return byName;
 }
 
-function describe(header: string[]): string {
+function describe(header: string[]): FoundHeaders {
   const listed = header.slice(0, MAX_LISTED_HEADERS).map((name) => name.trim());
-  const rest = header.length - listed.length;
-  const suffix = rest > 0 ? `, and ${rest} more` : "";
-  return listed.length === 0 ? "no columns at all" : listed.join(", ") + suffix;
+  return { listed, more: header.length - listed.length };
 }
 
 function detectFills(byName: Map<string, number>): DetectedFills | null {
@@ -190,12 +188,41 @@ function detectFtmo(
   return { shape: "ftmo", columns: { ...named, entryPrice, exitPrice } };
 }
 
+/** The headers a file has, as far as the error names them. */
+export interface FoundHeaders {
+  listed: string[];
+  /** How many headers follow the listed ones. */
+  more: number;
+}
+
 /**
- * The shape of a file, or a thrown error naming the headers it did find.
- *
- * Exactly one format has to match. The error text goes straight into the
- * preview, so it says what was looked for as well as what was there —
- * "unrecognised file" alone leaves the user with nothing to compare.
+ * Why a header matched no known export, or more than one. Data, not a
+ * sentence: the file step words it in the interface language, and it says
+ * what was looked for as well as what was there — "unrecognised file" alone
+ * leaves the user with nothing to compare.
+ */
+export type UnrecognisedFile =
+  | { kind: "ambiguous"; shapes: ImportShape[]; found: FoundHeaders }
+  | {
+      kind: "unknown";
+      fillColumns: string[];
+      /** Empty when every name is there but the columns are not in place. */
+      fillMissing: string[];
+      ftmoColumns: string[];
+      ftmoMissing: string[];
+      found: FoundHeaders;
+    };
+
+export class UnrecognisedFileError extends Error {
+  constructor(readonly detail: UnrecognisedFile) {
+    super(`unrecognised file: ${detail.kind}`);
+    this.name = "UnrecognisedFileError";
+  }
+}
+
+/**
+ * The shape of a file, or a thrown `UnrecognisedFileError` naming the headers
+ * it did find. Exactly one format has to match.
  */
 export function detectShape(header: string[]): DetectedShape {
   const byName = indexHeader(header);
@@ -206,26 +233,24 @@ export function detectShape(header: string[]): DetectedShape {
   if (matches.length === 1) return matches[0];
 
   if (matches.length > 1) {
-    throw new Error(
-      `This file matches more than one known export (` +
-        `${matches.map((match) => match.shape).join(", ")}), so it is not ` +
-        `clear how to read it. The file has: ${describe(header)}.`,
-    );
+    throw new UnrecognisedFileError({
+      kind: "ambiguous",
+      shapes: matches.map((match) => match.shape),
+      found: describe(header),
+    });
   }
 
   const missing = (names: string[]) =>
-    [...new Set(names)]
-      .filter((name) => !byName.has(normalizeName(name)))
-      .join(", ") || "none, but the Preis columns are not in place";
+    [...new Set(names)].filter((name) => !byName.has(normalizeName(name)));
 
-  throw new Error(
-    `This file was not recognised. A Tradovate fills export needs the ` +
-      `columns ${Object.values(FILL_COLUMNS).join(", ")} — missing: ` +
-      `${missing(Object.values(FILL_COLUMNS))}. An FTMO export needs ` +
-      `${FTMO_EXPECTED.join(", ")} — missing: ${missing(FTMO_EXPECTED)}. ` +
-      `The file has: ${describe(header)}. ` +
-      `Round-trip and TradingView exports are not supported yet.`,
-  );
+  throw new UnrecognisedFileError({
+    kind: "unknown",
+    fillColumns: Object.values(FILL_COLUMNS),
+    fillMissing: missing(Object.values(FILL_COLUMNS)),
+    ftmoColumns: FTMO_EXPECTED,
+    ftmoMissing: missing(FTMO_EXPECTED),
+    found: describe(header),
+  });
 }
 
 /** Where each field of a Tradovate Orders export sits. One row is one order. */

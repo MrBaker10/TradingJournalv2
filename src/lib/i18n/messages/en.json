@@ -918,5 +918,294 @@
       "exclusions": "Exclusion criteria"
     },
     "noChapters": "No chapters yet — add them when your rules are ready."
+  },
+  "import": {
+    "title": "Import Trades",
+    "steps": {
+      "file": "File",
+      "account": "Account",
+      "preview": "Preview",
+      "result": "Result"
+    },
+    "shapes": {
+      "round-trip": "round-trip",
+      "fills": "fills",
+      "tradingview": "tradingview",
+      "ftmo": "ftmo"
+    },
+    "file": {
+      "heading": "Choose a file",
+      "intro": "A CSV or TSV export of your Tradovate fills or your FTMO account history, up to {maxRows, number} rows and {maxMb} MB. Select the Tradovate Orders export together with the fills to bring in stops. Everything is read in your browser and never uploaded.",
+      "select": "Select a file or two",
+      "pasteLabel": "Or paste the rows",
+      "pastePlaceholder": "Paste the header row and the rows below it",
+      "readPasted": "Read pasted rows",
+      "pastedName": "Pasted rows",
+      "errors": {
+        "notDelimited": "That file could not be read as CSV or TSV.",
+        "noRows": "That file has a header but no rows.",
+        "tooManyRows": "That file has {rows, number} rows. The limit is {maxRows, number}.",
+        "unrecognised": "Unrecognised file.",
+        "ordersWrongPartner": "An Orders export can only go with a Tradovate fills export, not with this file.",
+        "ordersNotDelimited": "The Orders export could not be read as CSV or TSV.",
+        "ordersUnrecognised": "The Orders export was not recognised.",
+        "ordersTooManyRows": "The Orders export has {rows, number} rows. The limit is {maxRows, number}.",
+        "noTrades": "No row in that file could be read as a trade.",
+        "ordersAlone": "An Orders export only adds stops to a Tradovate fills export. Choose both files together.",
+        "oneOrTwo": "Choose one file, or a Tradovate fills export together with its Orders export.",
+        "notOrders": "{name} was not recognised as a Tradovate Orders export.",
+        "tooLarge": "{name} is {size} MB. The limit is {maxMb} MB.",
+        "unopenable": "That file could not be opened."
+      },
+      "detect": {
+        "ambiguous": "This file matches more than one known export ({shapes}), so it is not clear how to read it. The file has: {found}.",
+        "unknown": "This file was not recognised. A Tradovate fills export needs the columns {fillColumns} — missing: {fillMissing}. An FTMO export needs {ftmoColumns} — missing: {ftmoMissing}. The file has: {found}. Round-trip and TradingView exports are not supported yet.",
+        "noneMissing": "none, but the Preis columns are not in place",
+        "more": "{listed}, and {more, number} more",
+        "noColumns": "no columns at all"
+      }
+    },
+    "account": {
+      "heading": "Import into",
+      "summary": "{trips, plural, one {# round trip} other {# round trips}} from {rows, number} rows in {filename}",
+      "label": "Account",
+      "practiceNote": "Trades on a practice account are left out of every combined figure.",
+      "checking": "Checking…"
+    },
+    "preview": {
+      "heading": "Preview",
+      "intro": "{filename} into {account}. Nothing has been written yet.",
+      "introPractice": "{filename} into {account} — a practice account. Nothing has been written yet.",
+      "counters": {
+        "new": "New",
+        "update": "Update",
+        "skip": "Skip",
+        "invalid": "Invalid"
+      },
+      "columns": {
+        "trade": "Trade",
+        "date": "Date",
+        "entry": "Entry",
+        "filePnl": "File P&L",
+        "fromPrices": "From prices",
+        "verdict": "Verdict"
+      },
+      "verdicts": {
+        "new": "new",
+        "update": "update",
+        "skip": "skip"
+      },
+      "line": "line {line}",
+      "reasons": {
+        "skip": "already in your journal",
+        "new": "new",
+        "newOpen": "new, still open",
+        "closesOpen": "closes an open trade",
+        "updates": "updates {fields}",
+        "addsStop": "adds the stop",
+        "setsCommission": "sets the commission"
+      },
+      "fields": {
+        "tradeDate": "tradeDate",
+        "instrumentId": "instrumentId",
+        "direction": "direction",
+        "contracts": "contracts",
+        "entryTime": "entryTime",
+        "exitTime": "exitTime",
+        "entryPrice": "entryPrice",
+        "exitPrice": "exitPrice",
+        "points": "points",
+        "result": "result"
+      },
+      "storedAs": "stored as {amount} at the ECB rate of {date}",
+      "provisional": "provisional rate, corrected overnight",
+      "stop": "stop {price}",
+      "stopNotices": {
+        "noSl": "no SL in the file — not imported",
+        "slPastEntry": "SL at or past entry — not imported",
+        "stopMoved": "stop moved after entry — not imported",
+        "stopBeforeEntry": "stop placed before entry — not imported",
+        "stopPastEntry": "stop at or past entry — not imported",
+        "stopsDisagree": "several stops at entry — not imported"
+      },
+      "invalidHeading": "Rows that could not be read",
+      "invalidHint": "These are skipped. They do not stop the rest of the file.",
+      "invalid": {
+        "noTicket": "no ticket",
+        "noSymbol": "no symbol",
+        "noFillId": "no fill id",
+        "noContract": "no contract",
+        "unreadableDirection": "cannot read buy or sell: \"{value}\"",
+        "unreadableLots": "cannot read lots: \"{value}\"",
+        "unreadableOpenPrice": "cannot read open price: \"{value}\"",
+        "unreadableOpenTime": "cannot read open time: \"{value}\"",
+        "unreadableClosePrice": "cannot read close price: \"{value}\"",
+        "unreadableCloseTime": "cannot read close time: \"{value}\"",
+        "unreadableSl": "cannot read SL: \"{value}\"",
+        "unreadableAmount": "cannot read amount: \"{value}\"",
+        "unreadableQuantity": "cannot read quantity: \"{value}\"",
+        "unreadablePrice": "cannot read price: \"{value}\"",
+        "unreadableTime": "cannot read time: \"{value}\"",
+        "unreadableCommission": "cannot read commission: \"{value}\"",
+        "unknownSymbol": "unknown symbol: {value}"
+      },
+      "importing": "Importing…",
+      "confirm": "{count, plural, one {Import # trade} other {Import # trades}}"
+    },
+    "result": {
+      "heading": "{count, plural, one {Imported # trade} other {Imported # trades}}",
+      "summary": "{new, number} new · {update, number} updated · {skip, number} skipped",
+      "skippedNote": "Skipped rows were already in your journal.",
+      "another": "Import another file",
+      "viewJournal": "View in journal"
+    },
+    "batches": {
+      "heading": "Past imports",
+      "hint": "Undo removes only the trades you have not worked on since.",
+      "empty": "Nothing imported yet.",
+      "removing": "Removing…",
+      "confirm": "Click again to remove",
+      "remove": "Remove {removable, number} of {total, number}",
+      "removed": "{count, plural, one {Removed # trade} other {Removed # trades}}"
+    }
+  },
+  "analytics": {
+    "title": "Analytics",
+    "intro": "Net P&L with avg R <info></info> beside it. Open any card for the detail.",
+    "avgRMissing": "Avg R shows — until a trade in this range has a stop price.",
+    "notRecorded": "Not recorded in this range: {dimensions}. A trade fills them when it carries the field.",
+    "from": "From",
+    "to": "To",
+    "questionsLabel": "Questions",
+    "questions": {
+      "results": {
+        "title": "What holds my results up, what drags them down?",
+        "hint": "Every dimension except account, by avg R, where at least {minTrades, number} trades had a stop to measure R against."
+      },
+      "when": {
+        "title": "When do I trade well?",
+        "hint": "Net P&L per weekday and per hour of the chart clock; trades under each column."
+      },
+      "what": {
+        "title": "What am I trading, and how?",
+        "hint": "Net P&L with avg R beside it."
+      },
+      "execution": {
+        "title": "How do I execute?",
+        "hint": "Winners against losers. Post-exit moves are hypothetical."
+      },
+      "way": {
+        "title": "What gets in my way?",
+        "hint": "Mistakes, how you felt, how you graded yourself."
+      },
+      "hesitate": {
+        "title": "Where do I hesitate?",
+        "hint": "Missed setups: counts and share of all entries, never P&L."
+      }
+    },
+    "dimensions": {
+      "account": {
+        "title": "By account",
+        "name": "Account"
+      },
+      "setupType": {
+        "title": "By setup type",
+        "name": "Setup type"
+      },
+      "entryModel": {
+        "title": "By entry model",
+        "name": "Entry model"
+      },
+      "session": {
+        "title": "By session",
+        "name": "Session"
+      },
+      "instrument": {
+        "title": "By instrument",
+        "name": "Instrument"
+      },
+      "weekday": {
+        "title": "By weekday",
+        "name": "Weekday"
+      },
+      "hour": {
+        "title": "By hour",
+        "name": "Hour"
+      },
+      "confluence": {
+        "title": "By confluence",
+        "name": "Confluence"
+      },
+      "felt": {
+        "title": "By emotional state",
+        "name": "Emotional state"
+      },
+      "grade": {
+        "title": "By execution grade",
+        "name": "Execution grade"
+      },
+      "mistake": {
+        "title": "By mistake",
+        "name": "Mistake"
+      }
+    },
+    "notes": {
+      "account": "A copy-traded execution counts once per account it ran on.",
+      "confluence": "A trade with several confluences appears in several rows.",
+      "mistake": "A trade with several mistakes appears in several rows."
+    },
+    "notSet": "Not set",
+    "metricLabel": "Metric",
+    "metrics": {
+      "pnl": "Net P&L",
+      "winRate": "Win rate",
+      "avgR": "Avg R",
+      "trades": "Trades"
+    },
+    "table": {
+      "bucket": "Bucket",
+      "trades": "Trades",
+      "winRate": "Win rate",
+      "netPnl": "Net P&L",
+      "avgR": "Avg R",
+      "withR": "With R"
+    },
+    "more": "+{count, number} more",
+    "columns": {
+      "notRecorded": "{title}: not recorded in this range.",
+      "open": "{title}, open the detail",
+      "tooltip": "{label}: {pnl} · {trades, plural, one {# trade} other {# trades}} · {winRate} win rate"
+    },
+    "ranking": {
+      "holdingUp": "Holding up",
+      "dragging": "Dragging",
+      "emptyUp": "No bucket with {minTrades, number} or more trades with an R is above zero yet.",
+      "emptyDown": "No bucket with {minTrades, number} or more trades with an R is below zero."
+    },
+    "missed": {
+      "nothing": "Nothing missed here.",
+      "ofEntries": "of {entries, number} · {share}",
+      "empty": "No missed setups in this range. Log a setup you saw and did not take as a missed setup, and the pattern shows here."
+    },
+    "execution": {
+      "outcomes": {
+        "winner": "Winners",
+        "loser": "Losers"
+      },
+      "holdTime": "Hold time",
+      "avgMae": "Avg MAE",
+      "avgMfe": "Avg MFE",
+      "kinds": {
+        "mae": "Adverse excursion (MAE)",
+        "mfe": "Favourable excursion (MFE)"
+      },
+      "noneRecorded": "No {kind} recorded in this range. It is a manual field on trades with a stop price.",
+      "over": "over {r}R",
+      "shareNote": "Share of each outcome's trades with a value.",
+      "exitEfficiency": "Exit efficiency",
+      "keptByWinners": "of the move kept by winners · n={count, number}",
+      "leftAfterExit": "Left after the exit (hypothetical)",
+      "postExitNote": "Post-exit moves are hypothetical: never realised, never a gain. Winners only, where a post-exit MFE was recorded."
+    }
   }
 }

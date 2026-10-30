@@ -3,7 +3,17 @@ import {
   CONFLUENCE_GROUPS,
   MISTAKES,
 } from "../../../db/trade-tag-definitions.ts";
+import {
+  ANALYTICS_METRICS,
+  ANALYTICS_QUESTIONS,
+  DIMENSION_IDS,
+  NOTED_DIMENSIONS,
+} from "../../../domain/analytics.ts";
 import { BADGE_DEFINITIONS } from "../../../domain/badges.ts";
+import { EXCURSION_KINDS, OUTCOMES } from "../../../domain/execution.ts";
+import { BROKER_OWNED_FIELDS } from "../../../domain/import/outcome.ts";
+import { INVALID_REASONS, STOP_NOTICES } from "../../../domain/import/types.ts";
+import { importShapeEnum } from "../../../schemas/import.ts";
 import { feltEnum, resultEnum } from "../../../schemas/trades.ts";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
@@ -123,6 +133,42 @@ describe("trade values, spec → Dictionaries", () => {
             text.has(`tradeValues.${field}.${value}`),
             `${field}.${value}`,
           ).toBe(true);
+        }
+      }
+    },
+  );
+});
+
+describe("import and analytics codes, spec → Dictionaries", () => {
+  // The import and Analytics name rows, reasons and dimensions by code; each
+  // code is worded by the dictionary, so a code without text would show the
+  // key itself.
+  const coded = {
+    "import.preview.invalid": INVALID_REASONS,
+    "import.preview.stopNotices": STOP_NOTICES,
+    "import.preview.fields": BROKER_OWNED_FIELDS,
+    "import.shapes": importShapeEnum.options,
+    "analytics.dimensions": DIMENSION_IDS.flatMap((id) => [
+      `${id}.title`,
+      `${id}.name`,
+    ]),
+    "analytics.questions": ANALYTICS_QUESTIONS.flatMap(({ id }) => [
+      `${id}.title`,
+      `${id}.hint`,
+    ]),
+    "analytics.notes": NOTED_DIMENSIONS,
+    "analytics.metrics": ANALYTICS_METRICS,
+    "analytics.execution.outcomes": OUTCOMES,
+    "analytics.execution.kinds": EXCURSION_KINDS,
+  } as const;
+
+  it.each(Object.entries({ en, de }))(
+    "%s words every code",
+    (_language, messages) => {
+      const text = leaves(messages);
+      for (const [prefix, codes] of Object.entries(coded)) {
+        for (const code of codes) {
+          expect(text.has(`${prefix}.${code}`), `${prefix}.${code}`).toBe(true);
         }
       }
     },

@@ -180,33 +180,33 @@ function readFill(
   sourceRow: number,
 ): ImportFill | InvalidRow {
   const fillId = fieldAt(row, columns.fillId);
-  if (fillId === "") return { sourceRow, reason: "no fill id" };
+  if (fillId === "") return { sourceRow, reason: "noFillId" };
 
   const symbol = fieldAt(row, columns.contract).toUpperCase();
-  if (symbol === "") return { sourceRow, reason: "no contract" };
+  if (symbol === "") return { sourceRow, reason: "noContract" };
 
   const rawAction = fieldAt(row, columns.action);
   const direction = readDirection(rawAction);
   if (direction === null) {
-    return { sourceRow, reason: `cannot read buy or sell: "${rawAction}"` };
+    return { sourceRow, reason: "unreadableDirection", value: rawAction };
   }
 
   const rawQuantity = fieldAt(row, columns.quantity);
   const contracts = readContracts(rawQuantity);
   if (contracts === null) {
-    return { sourceRow, reason: `cannot read quantity: "${rawQuantity}"` };
+    return { sourceRow, reason: "unreadableQuantity", value: rawQuantity };
   }
 
   const rawPrice = fieldAt(row, columns.price);
   const price = readPrice(rawPrice);
   if (price === null) {
-    return { sourceRow, reason: `cannot read price: "${rawPrice}"` };
+    return { sourceRow, reason: "unreadablePrice", value: rawPrice };
   }
 
   const rawTime = fieldAt(row, columns.timestamp);
   const clock = onChartClock(rawTime, timeZone);
   if (clock === null) {
-    return { sourceRow, reason: `cannot read time: "${rawTime}"` };
+    return { sourceRow, reason: "unreadableTime", value: rawTime };
   }
 
   const orderId = columns.orderId === null ? "" : fieldAt(row, columns.orderId);
@@ -218,7 +218,7 @@ function readFill(
   const commissionCents =
     rawCommission === "" ? null : parseCommissionCents(rawCommission);
   if (rawCommission !== "" && commissionCents === null) {
-    return { sourceRow, reason: `cannot read commission: "${rawCommission}"` };
+    return { sourceRow, reason: "unreadableCommission", value: rawCommission };
   }
 
   return {
@@ -333,7 +333,8 @@ export function normalizeTrades(
     if (instrument === null) {
       invalid.push({
         sourceRow: trade.sourceRow,
-        reason: `unknown symbol: ${trade.symbol}`,
+        reason: "unknownSymbol",
+        value: trade.symbol,
       });
       continue;
     }

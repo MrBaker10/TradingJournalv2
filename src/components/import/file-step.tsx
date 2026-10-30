@@ -1,11 +1,17 @@
 "use client";
 
 import { Upload } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { FieldLabel } from "@/components/trades/form-blocks";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { detectOrders, detectShape } from "@/domain/import/detect";
+import {
+  detectOrders,
+  detectShape,
+  type UnrecognisedFile,
+  UnrecognisedFileError,
+} from "@/domain/import/detect";
 import { pairFills } from "@/domain/import/fills";
 import { readFtmoRows } from "@/domain/import/ftmo";
 import {
@@ -16,7 +22,12 @@ import {
 import { applyOrderStops, readOrders } from "@/domain/import/tradovate-orders";
 import { decodeByHeader, headerOf } from "@/lib/csv/decode";
 import { parseDelimited } from "@/lib/csv/parse";
-import { MAX_IMPORT_BYTES, MAX_IMPORT_ROWS } from "@/schemas/import";
+import { formatFixed } from "@/lib/numbers";
+import {
+  MAX_IMPORT_BYTES,
+  MAX_IMPORT_ROWS,
+  PASTED_ROWS_FILENAME,
+} from "@/schemas/import";
 import type { ParsedFile } from "./import-wizard";
 import { StepError } from "./step-error";
 
@@ -69,9 +80,6 @@ function kindOf(text: string): FileKind {
   }
 }
 
-const ONE_OR_TWO =
-  "Choose one file, or a Tradovate fills export together with its Orders export.";
-
 /**
  * Step one: get the rows out of a file, in the browser.
  *
@@ -84,6 +92,38 @@ export function FileStep({ instruments, timeZone, onParsed }: FileStepProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [pasted, setPasted] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const t = useTranslations("import");
+  const language = useLocale();
+  const limits = { maxRows: MAX_IMPORT_ROWS, maxMb: String(MAX_MB) };
+
+  /** What was looked for and what was there, in the interface language. */
+  function unrecognised(detail: UnrecognisedFile): string {
+    const { listed, more } = detail.found;
+    const found =
+      listed.length === 0
+        ? t("file.detect.noColumns")
+        : more > 0
+          ? t("file.detect.more", {
+              listed: listed.join(", "),
+              more: more,
+            })
+          : listed.join(", ");
+    if (detail.kind === "ambiguous") {
+      return t("file.detect.ambiguous", {
+        shapes: detail.shapes.map((shape) => t(`shapes.${shape}`)).join(", "),
+        found,
+      });
+    }
+    const missing = (names: string[]) =>
+      names.join(", ") || t("file.detect.noneMissing");
+    return t("file.detect.unknown", {
+      fillColumns: detail.fillColumns.join(", "),
+      fillMissing: missing(detail.fillMissing),
+      ftmoColumns: detail.ftmoColumns.join(", "),
+      ftmoMissing: missing(detail.ftmoMissing),
+      found,
+    });
+  }
 
   function read(text: string, filename: string, ordersText: string | null) {
     setError(null);
@@ -92,21 +132,19 @@ export function FileStep({ instruments, timeZone, onParsed }: FileStepProps) {
     try {
       rows = parseDelimited(text);
     } catch {
-      setError("That file could not be read as CSV or TSV.");
+      setError(t("file.errors.notDelimited"));
       return;
     }
 
     const [header, ...data] = rows;
     if (header === undefined || data.length === 0) {
-      setError("That file has a header but no rows.");
+      setError(t("file.errors.noRows"));
       return;
     }
 
     // Counted before anything is built, and never silently truncated.
     if (data.length > MAX_IMPORT_ROWS) {
-      setError(
-        `That file has ${data.length} rows. The limit is ${MAX_IMPORT_ROWS}.`,
-      );
+      setError(t("file.errors.tooManyRows", { rows: data.length, ...limits }));
       return;
     }
 
@@ -114,14 +152,16 @@ export function FileStep({ instruments, timeZone, onParsed }: FileStepProps) {
     try {
       detected = detectShape(header);
     } catch (thrown) {
-      setError(thrown instanceof Error ? thrown.message : "Unrecognised file.");
+      setError(
+        thrown instanceof UnrecognisedFileError
+          ? unrecognised(thrown.detail)
+          : t("file.errors.unrecognised"),
+      );
       return;
     }
 
     if (ordersText !== null && detected.shape !== "fills") {
-      setError(
-        "An Orders export can only go with a Tradovate fills export, not with this file.",
-      );
+      setError(t("file.errors.ordersWrongPartner"));
       return;
     }
 
@@ -143,19 +183,22 @@ export function FileStep({ instruments, timeZone, onParsed }: FileStepProps) {
       try {
         orderRows = parseDelimited(ordersText);
       } catch {
-        setError("The Orders export could not be read as CSV or TSV.");
+        setError(t("file.errors.ordersNotDelimited"));
         return;
       }
       const [orderHeader, ...orderData] = orderRows;
       const columns =
         orderHeader === undefined ? null : detectOrders(orderHeader);
       if (columns === null) {
-        setError("The Orders export was not recognised.");
+        setError(t("file.errors.ordersUnrecognised"));
         return;
       }
       if (orderData.length > MAX_IMPORT_ROWS) {
         setError(
-          `The Orders export has ${orderData.length} rows. The limit is ${MAX_IMPORT_ROWS}.`,
+          t("file.errors.ordersTooManyRows", {
+            rows: orderData.length,
+            ...limits,
+          }),
         );
         return;
       }
@@ -168,7 +211,7 @@ export function FileStep({ instruments, timeZone, onParsed }: FileStepProps) {
     );
 
     if (normalized.length === 0) {
-      setError("No row in that file could be read as a trade.");
+      setError(t("file.errors.noTrades"));
       return;
     }
 
@@ -194,8 +237,8 @@ export function FileStep({ instruments, timeZone, onParsed }: FileStepProps) {
     if (others.length === 0) {
       setError(
         files.length === 1
-          ? "An Orders export only adds stops to a Tradovate fills export. Choose both files together."
-          : ONE_OR_TWO,
+          ? t("file.errors.ordersAlone")
+          : t("file.errors.oneOrTwo"),
       );
       return;
     }
@@ -207,8 +250,8 @@ export function FileStep({ instruments, timeZone, onParsed }: FileStepProps) {
       const unknown = others.filter((file) => file.kind === "unknown");
       setError(
         unknown.length === 1
-          ? `${unknown[0].name} was not recognised as a Tradovate Orders export.`
-          : ONE_OR_TWO,
+          ? t("file.errors.notOrders", { name: unknown[0].name })
+          : t("file.errors.oneOrTwo"),
       );
       return;
     }
@@ -223,7 +266,7 @@ export function FileStep({ instruments, timeZone, onParsed }: FileStepProps) {
     if (files.length === 0) return;
 
     if (files.length > 2) {
-      setError(ONE_OR_TWO);
+      setError(t("file.errors.oneOrTwo"));
       return;
     }
 
@@ -231,7 +274,11 @@ export function FileStep({ instruments, timeZone, onParsed }: FileStepProps) {
     const tooLarge = files.find((file) => file.size > MAX_IMPORT_BYTES);
     if (tooLarge !== undefined) {
       setError(
-        `${tooLarge.name} is ${(tooLarge.size / (1024 * 1024)).toFixed(1)} MB. The limit is ${MAX_MB} MB.`,
+        t("file.errors.tooLarge", {
+          name: tooLarge.name,
+          size: formatFixed(tooLarge.size / (1024 * 1024), 1, language),
+          ...limits,
+        }),
       );
       return;
     }
@@ -243,23 +290,20 @@ export function FileStep({ instruments, timeZone, onParsed }: FileStepProps) {
           return { name: file.name, text, kind: kindOf(text) };
         }),
       ),
-    ).then(readChosen, () => setError("That file could not be opened."));
+    ).then(readChosen, () => setError(t("file.errors.unopenable")));
   }
 
   function handlePaste() {
     if (pasted.trim() === "") return;
-    read(pasted, "Pasted rows", null);
+    read(pasted, PASTED_ROWS_FILENAME, null);
   }
 
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 className="font-semibold text-lg">Choose a file</h2>
+        <h2 className="font-semibold text-lg">{t("file.heading")}</h2>
         <p className="text-muted-foreground text-xs">
-          A CSV or TSV export of your Tradovate fills or your FTMO account
-          history, up to {MAX_IMPORT_ROWS} rows and {MAX_MB} MB. Select the
-          Tradovate Orders export together with the fills to bring in stops.
-          Everything is read in your browser and never uploaded.
+          {t("file.intro", limits)}
         </p>
       </div>
 
@@ -277,17 +321,17 @@ export function FileStep({ instruments, timeZone, onParsed }: FileStepProps) {
         className="group flex h-28 flex-col items-center justify-center gap-2 rounded-xl border border-input border-dashed text-muted-foreground outline-none transition-[color,background-color,border-color,translate] duration-150 hover:-translate-y-px hover:border-foreground/30 hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         <Upload className="size-5" aria-hidden="true" />
-        <span className="text-sm">Select a file or two</span>
+        <span className="text-sm">{t("file.select")}</span>
       </button>
 
       <div className="flex flex-col gap-1">
-        <FieldLabel htmlFor="import-paste">Or paste the rows</FieldLabel>
+        <FieldLabel htmlFor="import-paste">{t("file.pasteLabel")}</FieldLabel>
         <Textarea
           id="import-paste"
           rows={4}
           value={pasted}
           onChange={(event) => setPasted(event.target.value)}
-          placeholder="Paste the header row and the rows below it"
+          placeholder={t("file.pastePlaceholder")}
           className="min-h-24 font-mono text-[13px]"
         />
       </div>
@@ -299,7 +343,7 @@ export function FileStep({ instruments, timeZone, onParsed }: FileStepProps) {
         disabled={pasted.trim() === ""}
         onClick={handlePaste}
       >
-        Read pasted rows
+        {t("file.readPasted")}
       </Button>
 
       <StepError message={error} />

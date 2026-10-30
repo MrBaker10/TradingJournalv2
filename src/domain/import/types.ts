@@ -79,7 +79,7 @@ export interface RawTrade {
   /** The initial stop, when the file carries one that can be a stop. */
   stopPrice: number | null;
   /** Why a stop in the file was not taken, shown next to the row. */
-  stopNotice: string | null;
+  stopNotice: StopNotice | null;
   /**
    * The order that opened the position and the orders that closed it, when a
    * fill-level file names them. They join an Orders export onto the trip and
@@ -109,12 +109,55 @@ export interface NormalizedTrade {
   filePnlCents: number | null;
   fileCommissionCents: number | null;
   stopPrice: number | null;
-  stopNotice: string | null;
+  stopNotice: StopNotice | null;
   sourceRow: number;
 }
+
+/**
+ * Why a stop in the file was not taken. A code, not a sentence: the preview
+ * words it in the interface language (`import.stopNotices`).
+ */
+export const STOP_NOTICES = [
+  "noSl",
+  "slPastEntry",
+  "stopMoved",
+  "stopBeforeEntry",
+  "stopPastEntry",
+  "stopsDisagree",
+] as const;
+
+export type StopNotice = (typeof STOP_NOTICES)[number];
+
+/**
+ * Why a row could not be read. A code, not a sentence: the preview words it
+ * in the interface language (`import.invalid`).
+ */
+export const INVALID_REASONS = [
+  "noTicket",
+  "noSymbol",
+  "noFillId",
+  "noContract",
+  "unreadableDirection",
+  "unreadableLots",
+  "unreadableOpenPrice",
+  "unreadableOpenTime",
+  "unreadableClosePrice",
+  "unreadableCloseTime",
+  "unreadableSl",
+  "unreadableAmount",
+  "unreadableQuantity",
+  "unreadablePrice",
+  "unreadableTime",
+  "unreadableCommission",
+  "unknownSymbol",
+] as const;
+
+export type InvalidReason = (typeof INVALID_REASONS)[number];
 
 /** A row that could not be read, with the reason the preview shows. */
 export interface InvalidRow {
   sourceRow: number;
-  reason: string;
+  reason: InvalidReason;
+  /** The value it choked on, as the file had it; absent for a missing field. */
+  value?: string;
 }

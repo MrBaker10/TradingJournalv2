@@ -110,10 +110,8 @@ describe("buildExcursionRows", () => {
     // The shape of the distribution is the finding — a dropped row would hide
     // the gap it is meant to show.
     expect(rows).toHaveLength(MAE_BUCKETS.length);
+    // In bucket order: the one count sits in the first bucket.
     expect(rows.map((row) => row.trades)).toEqual([3, 0, 0, 0, 0]);
-    expect(rows.map((row) => row.label)).toEqual(
-      MAE_BUCKETS.map((bucket) => bucket.label),
-    );
   });
 
   it("derives the share from this outcome's own total", () => {

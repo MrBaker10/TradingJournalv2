@@ -27,6 +27,7 @@ import {
 } from "@/domain/fx";
 import { matchRows } from "@/domain/import/match";
 import {
+  type BrokerOwnedField,
   decideOutcome,
   derivePoints,
   deriveResult,
@@ -52,11 +53,26 @@ type ActionResult<T> =
 
 export type RowVerdict = "new" | "update" | "skip";
 
+/**
+ * Why a row gets its verdict. Data, not a sentence: the preview words it in
+ * the interface language next to the row.
+ */
+export type RowReason =
+  | { kind: "skip" }
+  | {
+      kind: "update";
+      /** Set when the update writes the exit of a trade still open. */
+      closesOpen: boolean;
+      changed: BrokerOwnedField[];
+      addsStop: boolean;
+      setsCommission: boolean;
+    }
+  | { kind: "new"; open: boolean };
+
 export interface PreviewRow {
   sourceRow: number;
   verdict: RowVerdict;
-  /** Plain English, shown next to the row in the preview table. */
-  reason: string;
+  reason: RowReason;
   /** The file's own P&L in the account's currency, as the file reports it. */
   filePnlCents: number | null;
   /** What the journal will store for it, in USD; null without a file P&L. */
@@ -306,28 +322,23 @@ function buildPreview(
       return {
         sourceRow: row.sourceRow,
         verdict: "skip" as const,
-        reason: "already in your journal",
+        reason: { kind: "skip" },
         ...money,
       };
     }
 
     if (outcome.kind === "update") {
       counters.update += 1;
-      const closesOpen = outcome.changed.includes("exitPrice");
-      const changes = closesOpen
-        ? "closes an open trade"
-        : outcome.changed.length > 0
-          ? `updates ${outcome.changed.join(", ")}`
-          : null;
-      const stop = outcome.fillStop === null ? null : "adds the stop";
-      const commission =
-        outcome.setCommission === null ? null : "sets the commission";
       return {
         sourceRow: row.sourceRow,
         verdict: "update" as const,
-        reason: [changes, stop, commission]
-          .filter((part) => part !== null)
-          .join(", "),
+        reason: {
+          kind: "update",
+          closesOpen: outcome.changed.includes("exitPrice"),
+          changed: outcome.changed,
+          addsStop: outcome.fillStop !== null,
+          setsCommission: outcome.setCommission !== null,
+        },
         ...money,
       };
     }
@@ -336,7 +347,7 @@ function buildPreview(
     return {
       sourceRow: row.sourceRow,
       verdict: "new" as const,
-      reason: row.exitPrice === null ? "new, still open" : "new",
+      reason: { kind: "new", open: row.exitPrice === null },
       ...money,
     };
   });

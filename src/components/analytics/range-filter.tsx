@@ -1,6 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { RangePresetChips } from "@/components/ui/range-preset-chips";
 import {
@@ -28,6 +29,7 @@ import { narrowingPreset, type RangePreset } from "@/lib/time";
 export function RangeFilter() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const t = useTranslations("analytics");
   const current = Object.fromEntries(
     searchParams.entries(),
   ) as AnalyticsSearchParams;
@@ -63,7 +65,7 @@ export function RangeFilter() {
           htmlFor="analytics-from"
           className="text-muted-foreground text-xs"
         >
-          From
+          {t("from")}
         </label>
         <Input
           id="analytics-from"
@@ -77,7 +79,7 @@ export function RangeFilter() {
 
       <div className="flex flex-col gap-1">
         <label htmlFor="analytics-to" className="text-muted-foreground text-xs">
-          To
+          {t("to")}
         </label>
         <Input
           id="analytics-to"

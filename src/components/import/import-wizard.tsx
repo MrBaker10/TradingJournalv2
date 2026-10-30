@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import {
   commitImport,
@@ -51,7 +51,7 @@ interface ImportWizardProps {
   batches: ImportBatchSummary[];
 }
 
-const STEPS = ["File", "Account", "Preview", "Result"] as const;
+const STEPS = ["file", "account", "preview", "result"] as const;
 
 /**
  * The four steps of an import, on one route.
@@ -204,11 +204,12 @@ export function ImportWizard({
  * form's step rail: the import keeps its own flow.
  */
 function Stepper({ current }: { current: number }) {
+  const t = useTranslations("import.steps");
   return (
     <ol className="flex flex-wrap items-center gap-2 text-xs">
-      {STEPS.map((label, index) => (
+      {STEPS.map((step, index) => (
         <li
-          key={label}
+          key={step}
           aria-current={index === current ? "step" : undefined}
           className="flex items-center gap-2"
         >
@@ -219,7 +220,8 @@ function Stepper({ current }: { current: number }) {
                 : "text-muted-foreground"
             }
           >
-            <span className="font-mono tabular-nums">{index + 1}</span> {label}
+            <span className="font-mono tabular-nums">{index + 1}</span>{" "}
+            {t(step)}
           </span>
           {index < STEPS.length - 1 && (
             <span aria-hidden="true" className="h-px w-6 bg-border" />

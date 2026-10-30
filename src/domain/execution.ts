@@ -19,11 +19,6 @@ export type Outcome = "winner" | "loser";
 
 export const OUTCOMES: Outcome[] = ["winner", "loser"];
 
-export const OUTCOME_LABELS: Record<Outcome, string> = {
-  winner: "Winners",
-  loser: "Losers",
-};
-
 // --- Hold time -----------------------------------------------------------
 
 /**
@@ -71,7 +66,6 @@ export function capturedShare(
 
 /** One bucket of the MAE/MFE distribution: `[lower, upper)` in R. */
 export interface ExcursionBucket {
-  label: string;
   /** Inclusive lower bound in R. */
   from: number;
   /** Exclusive upper bound in R; `null` is the open top bucket. */
@@ -88,23 +82,25 @@ export interface ExcursionBucket {
  * winners ever came close to the stop, and quarter-R steps up to 1R answer it.
  */
 export const MAE_BUCKETS: ExcursionBucket[] = [
-  { label: "0 – 0.25R", from: 0, to: 0.25 },
-  { label: "0.25 – 0.5R", from: 0.25, to: 0.5 },
-  { label: "0.5 – 0.75R", from: 0.5, to: 0.75 },
-  { label: "0.75 – 1R", from: 0.75, to: 1 },
-  { label: "over 1R", from: 1, to: null },
+  { from: 0, to: 0.25 },
+  { from: 0.25, to: 0.5 },
+  { from: 0.5, to: 0.75 },
+  { from: 0.75, to: 1 },
+  { from: 1, to: null },
 ];
 
 /** MFE runs the other way and has no natural ceiling, so the steps widen. */
 export const MFE_BUCKETS: ExcursionBucket[] = [
-  { label: "0 – 0.5R", from: 0, to: 0.5 },
-  { label: "0.5 – 1R", from: 0.5, to: 1 },
-  { label: "1 – 2R", from: 1, to: 2 },
-  { label: "2 – 3R", from: 2, to: 3 },
-  { label: "over 3R", from: 3, to: null },
+  { from: 0, to: 0.5 },
+  { from: 0.5, to: 1 },
+  { from: 1, to: 2 },
+  { from: 2, to: 3 },
+  { from: 3, to: null },
 ];
 
 export type ExcursionKind = "mae" | "mfe";
+
+export const EXCURSION_KINDS: readonly ExcursionKind[] = ["mae", "mfe"];
 
 export function bucketsFor(kind: ExcursionKind): ExcursionBucket[] {
   return kind === "mae" ? MAE_BUCKETS : MFE_BUCKETS;
@@ -114,7 +110,7 @@ export function bucketsFor(kind: ExcursionKind): ExcursionBucket[] {
  * Which bucket a value falls into, by index.
  *
  * Exported so the query's `CASE` can be tested against the same boundaries the
- * labels come from, rather than the two drifting apart.
+ * axis labels are drawn from, rather than the two drifting apart.
  */
 export function bucketIndexOf(kind: ExcursionKind, value: number): number {
   const buckets = bucketsFor(kind);
@@ -138,7 +134,6 @@ export interface ExcursionCount {
 }
 
 export interface ExcursionRow {
-  label: string;
   trades: number;
   /** Share of this outcome's trades that carry a value, 0–1. */
   share: number;
@@ -172,11 +167,10 @@ export function buildExcursionRows(
     if (count.trades > largest) largest = count.trades;
   }
 
-  return bucketsFor(kind).map((bucket, index) => {
+  return bucketsFor(kind).map((_, index) => {
     const trades =
       mine.find((count) => count.bucketIndex === index)?.trades ?? 0;
     return {
-      label: bucket.label,
       trades,
       share: trades / total,
       barRatio: largest > 0 ? trades / largest : 0,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   createContext,
   type ReactNode,
@@ -14,14 +14,14 @@ import { Toggle } from "@/components/ui/toggle";
 import {
   ANALYTICS_METRICS,
   type AnalyticsMetric,
-  DIMENSION_NOTES,
-  DIMENSION_TITLES,
   type DimensionId,
   type DimensionRow,
   detailOrder,
+  isNotedDimension,
   metricValue,
   zeroLineLayout,
 } from "@/domain/analytics";
+import { useBucketLabel } from "@/hooks/use-bucket-label";
 import { useRetainedTarget } from "@/hooks/use-retained-target";
 import { formatMetric, formatR, formatShare } from "@/lib/analytics/format";
 import { moneyTone } from "@/lib/dashboard/sign-tone";
@@ -53,16 +53,20 @@ function MetricSwitch({
   metric: AnalyticsMetric;
   onChange: (metric: AnalyticsMetric) => void;
 }) {
+  const t = useTranslations("analytics");
   return (
-    <fieldset aria-label="Metric" className="flex rounded-lg border p-0.5">
+    <fieldset
+      aria-label={t("metricLabel")}
+      className="flex rounded-lg border p-0.5"
+    >
       {ANALYTICS_METRICS.map((item) => (
         <Toggle
-          key={item.id}
-          pressed={metric === item.id}
-          onPressedChange={() => onChange(item.id)}
+          key={item}
+          pressed={metric === item}
+          onPressedChange={() => onChange(item)}
           className="h-10 text-muted-foreground aria-pressed:text-foreground lg:h-8"
         >
-          {item.label}
+          {t(`metrics.${item}`)}
         </Toggle>
       ))}
     </fieldset>
@@ -81,12 +85,13 @@ function DetailBody({
   currency: DisplayCurrency;
 }) {
   const language = useLocale();
+  const t = useTranslations("analytics");
+  const bucketLabel = useBucketLabel();
   const rows = detailOrder(dimension, unsorted, metric);
   // Not set shows its figures but stays out of the scale (Design.md §3.7).
   const layout = zeroLineLayout(
     rows.map((row) => (row.isNotSet ? null : metricValue(row, metric))),
   );
-  const note = DIMENSION_NOTES[dimension];
 
   return (
     <div className="flex flex-col gap-8">
@@ -99,7 +104,7 @@ function DetailBody({
             <span
               className={`truncate ${row.isNotSet ? "text-muted-foreground italic" : ""}`}
             >
-              {row.label}
+              {bucketLabel(dimension, row)}
             </span>
             <ThinBar
               bar={layout.bars[index]}
@@ -122,21 +127,21 @@ function DetailBody({
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b text-left text-muted-foreground text-xs">
-              <th className="py-2 pr-3 font-normal">Bucket</th>
+              <th className="py-2 pr-3 font-normal">{t("table.bucket")}</th>
               <th className="whitespace-nowrap py-2 pl-3 text-right font-normal">
-                Trades
+                {t("table.trades")}
               </th>
               <th className="whitespace-nowrap py-2 pl-3 text-right font-normal">
-                Win rate
+                {t("table.winRate")}
               </th>
               <th className="whitespace-nowrap py-2 pl-3 text-right font-normal">
-                Net P&amp;L
+                {t("table.netPnl")}
               </th>
               <th className="whitespace-nowrap py-2 pl-3 text-right font-normal">
-                Avg R
+                {t("table.avgR")}
               </th>
               <th className="whitespace-nowrap py-2 pl-3 text-right font-normal">
-                With R
+                {t("table.withR")}
               </th>
             </tr>
           </thead>
@@ -146,7 +151,7 @@ function DetailBody({
                 <td
                   className={`py-2 pr-3 ${row.isNotSet ? "text-muted-foreground italic" : ""}`}
                 >
-                  {row.label}
+                  {bucketLabel(dimension, row)}
                 </td>
                 <td className="whitespace-nowrap py-2 pl-3 text-right font-mono tabular-nums">
                   {row.trades}
@@ -174,7 +179,11 @@ function DetailBody({
           </tbody>
         </table>
       </div>
-      {note && <p className="text-muted-foreground text-xs">{note}</p>}
+      {isNotedDimension(dimension) && (
+        <p className="text-muted-foreground text-xs">
+          {t(`notes.${dimension}`)}
+        </p>
+      )}
     </div>
   );
 }
@@ -200,6 +209,7 @@ export function DimensionSheet({
   const dimension = useRetainedTarget(target, (id) => id);
   const [metric, setMetric] = useState<AnalyticsMetric>("pnl");
   const opener = useRef<HTMLElement | null>(null);
+  const t = useTranslations("analytics");
 
   const openDimension = useCallback<OpenDimension>((next, from) => {
     opener.current = from;
@@ -218,7 +228,7 @@ export function DimensionSheet({
             <div className="flex flex-col gap-6 p-4 lg:p-6">
               <div className="flex flex-wrap items-center gap-3 pr-12">
                 <SheetTitle className="font-semibold text-lg">
-                  {DIMENSION_TITLES[dimension]}
+                  {t(`dimensions.${dimension}.title`)}
                 </SheetTitle>
                 <MetricSwitch metric={metric} onChange={setMetric} />
               </div>

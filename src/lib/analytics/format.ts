@@ -1,7 +1,14 @@
-import type { AnalyticsMetric, DimensionRow } from "../../domain/analytics.ts";
+import {
+  type AnalyticsMetric,
+  type DimensionRow,
+  WEEKDAY_COLUMN_ORDER,
+} from "../../domain/analytics.ts";
+import type { ExcursionBucket } from "../../domain/execution.ts";
+import type { IsoDate } from "../../domain/streak.ts";
 import { DEFAULT_LANGUAGE, type Language } from "../i18n/languages.ts";
 import { type DisplayCurrency, formatCents } from "../money.ts";
-import { formatFixed, formatPercent } from "../numbers.ts";
+import { formatDecimalString, formatFixed, formatPercent } from "../numbers.ts";
+import { formatWeekdayLabel, weekdayLabels } from "../time.ts";
 
 /** An R multiple with its sign, "+1.25R"; a dash where there is none. */
 export function formatR(
@@ -20,10 +27,36 @@ export function formatShare(
   return value === null ? "—" : formatPercent(value, language);
 }
 
-/** "By setup type" → "Setup type", where the context already says "by". */
-export function dimensionName(title: string): string {
-  const bare = title.replace(/^By /, "");
-  return bare.charAt(0).toUpperCase() + bare.slice(1);
+/**
+ * A weekday bucket — "Monday", as the domain names it — in the interface
+ * language: "Montag", or "Mo" for a column axis. A label that is no weekday
+ * is printed as it arrived, like `formatBucketLabel` does.
+ */
+export function formatWeekdayBucket(
+  label: string,
+  language: Language,
+  short = false,
+): string {
+  const index = WEEKDAY_COLUMN_ORDER.indexOf(label);
+  if (index === -1) return label;
+  if (short) return weekdayLabels(language)[index];
+  // 2026-01-05 is a Monday; the column order starts there.
+  const date = `2026-01-${String(5 + index).padStart(2, "0")}` as IsoDate;
+  return formatWeekdayLabel(date, language);
+}
+
+/**
+ * An MAE or MFE bucket as its axis label, bounds in the language's number
+ * format: "0.25 – 0.5R" or "0,25 – 0,5R". The open top bucket is worded by
+ * the caller's dictionary (`over`), which receives the formatted bound.
+ */
+export function formatExcursionBucket(
+  { from, to }: ExcursionBucket,
+  language: Language,
+  over: (bound: string) => string,
+): string {
+  const bound = (value: number) => formatDecimalString(value, language);
+  return to === null ? over(bound(from)) : `${bound(from)} – ${bound(to)}R`;
 }
 
 /** A row's figure for the switched metric, as the detail sheet prints it. */

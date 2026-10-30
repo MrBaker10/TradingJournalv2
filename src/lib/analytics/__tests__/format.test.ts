@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { DimensionRow } from "../../../domain/analytics.ts";
+import { MAE_BUCKETS, MFE_BUCKETS } from "../../../domain/execution.ts";
 import {
-  dimensionName,
+  formatExcursionBucket,
   formatMetric,
   formatR,
   formatShare,
+  formatWeekdayBucket,
 } from "../format.ts";
 
 const row: DimensionRow = {
@@ -37,10 +39,43 @@ describe("formatShare", () => {
   });
 });
 
-describe("dimensionName", () => {
-  it("drops the leading By where the context already says it", () => {
-    expect(dimensionName("By execution grade")).toBe("Execution grade");
-    expect(dimensionName("By hour")).toBe("Hour");
+describe("formatWeekdayBucket", () => {
+  it("names a weekday bucket in the interface language", () => {
+    expect(formatWeekdayBucket("Monday", "en")).toBe("Monday");
+    expect(formatWeekdayBucket("Sunday", "en")).toBe("Sunday");
+    expect(formatWeekdayBucket("Monday", "de")).toBe("Montag");
+    expect(formatWeekdayBucket("Sunday", "de")).toBe("Sonntag");
+  });
+
+  it("abbreviates it for a column axis", () => {
+    expect(formatWeekdayBucket("Wednesday", "en", true)).toBe("Wed");
+    expect(formatWeekdayBucket("Wednesday", "de", true)).toBe("Mi");
+  });
+
+  it("prints a label that is no weekday as it arrived", () => {
+    expect(formatWeekdayBucket("7", "de")).toBe("7");
+  });
+});
+
+describe("formatExcursionBucket", () => {
+  const over = (bound: string) => `over ${bound}R`;
+
+  it("prints a bucket's bounds in the language's number format", () => {
+    expect(formatExcursionBucket(MAE_BUCKETS[1], "en", over)).toBe(
+      "0.25 – 0.5R",
+    );
+    expect(formatExcursionBucket(MAE_BUCKETS[1], "de", over)).toBe(
+      "0,25 – 0,5R",
+    );
+    expect(formatExcursionBucket(MFE_BUCKETS[2], "de", over)).toBe("1 – 2R");
+  });
+
+  it("hands the open top bucket's bound to the dictionary wording", () => {
+    const top = MAE_BUCKETS[MAE_BUCKETS.length - 1];
+    expect(formatExcursionBucket(top, "en", over)).toBe("over 1R");
+    expect(
+      formatExcursionBucket({ from: 1.5, to: null }, "de", (r) => `über ${r}R`),
+    ).toBe("über 1,5R");
   });
 });
 

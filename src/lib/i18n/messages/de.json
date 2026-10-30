@@ -918,5 +918,294 @@
       "exclusions": "Ausschlusskriterien"
     },
     "noChapters": "Noch keine Kapitel. Ergänze sie, sobald deine Regeln stehen."
+  },
+  "import": {
+    "title": "Trades importieren",
+    "steps": {
+      "file": "Datei",
+      "account": "Konto",
+      "preview": "Vorschau",
+      "result": "Ergebnis"
+    },
+    "shapes": {
+      "round-trip": "Round-Trip",
+      "fills": "Fills",
+      "tradingview": "TradingView",
+      "ftmo": "FTMO"
+    },
+    "file": {
+      "heading": "Datei wählen",
+      "intro": "Ein CSV- oder TSV-Export deiner Tradovate-Fills oder deiner FTMO-Kontohistorie, bis {maxRows, number} Zeilen und {maxMb} MB. Wähle den Orders-Export von Tradovate zusammen mit den Fills, um die Stops zu übernehmen. Alles wird in deinem Browser gelesen und nie hochgeladen.",
+      "select": "Eine oder zwei Dateien wählen",
+      "pasteLabel": "Oder die Zeilen einfügen",
+      "pastePlaceholder": "Füge die Kopfzeile und die Zeilen darunter ein",
+      "readPasted": "Eingefügte Zeilen lesen",
+      "pastedName": "Eingefügte Zeilen",
+      "errors": {
+        "notDelimited": "Diese Datei ließ sich nicht als CSV oder TSV lesen.",
+        "noRows": "Diese Datei hat eine Kopfzeile, aber keine Zeilen.",
+        "tooManyRows": "Diese Datei hat {rows, number} Zeilen. Das Limit ist {maxRows, number}.",
+        "unrecognised": "Datei nicht erkannt.",
+        "ordersWrongPartner": "Ein Orders-Export passt nur zu einem Fills-Export von Tradovate, nicht zu dieser Datei.",
+        "ordersNotDelimited": "Der Orders-Export ließ sich nicht als CSV oder TSV lesen.",
+        "ordersUnrecognised": "Der Orders-Export wurde nicht erkannt.",
+        "ordersTooManyRows": "Der Orders-Export hat {rows, number} Zeilen. Das Limit ist {maxRows, number}.",
+        "noTrades": "Keine Zeile dieser Datei ließ sich als Trade lesen.",
+        "ordersAlone": "Ein Orders-Export ergänzt nur die Stops eines Fills-Exports von Tradovate. Wähle beide Dateien zusammen.",
+        "oneOrTwo": "Wähle eine Datei oder einen Fills-Export von Tradovate zusammen mit seinem Orders-Export.",
+        "notOrders": "{name} wurde nicht als Orders-Export von Tradovate erkannt.",
+        "tooLarge": "{name} hat {size} MB. Das Limit ist {maxMb} MB.",
+        "unopenable": "Diese Datei ließ sich nicht öffnen."
+      },
+      "detect": {
+        "ambiguous": "Diese Datei passt zu mehr als einem bekannten Export ({shapes}), daher ist unklar, wie sie zu lesen ist. Die Datei hat: {found}.",
+        "unknown": "Diese Datei wurde nicht erkannt. Ein Fills-Export von Tradovate braucht die Spalten {fillColumns} — es fehlen: {fillMissing}. Ein FTMO-Export braucht {ftmoColumns} — es fehlen: {ftmoMissing}. Die Datei hat: {found}. Round-Trip- und TradingView-Exporte werden noch nicht unterstützt.",
+        "noneMissing": "keine, aber die Preis-Spalten stehen nicht an ihrem Platz",
+        "more": "{listed} und {more, number} weitere",
+        "noColumns": "gar keine Spalten"
+      }
+    },
+    "account": {
+      "heading": "Importieren in",
+      "summary": "{trips, plural, one {# Trade} other {# Trades}} aus {rows, number} Zeilen in {filename}",
+      "label": "Konto",
+      "practiceNote": "Trades auf einem Practice-Konto bleiben aus allen zusammengefassten Zahlen heraus.",
+      "checking": "Wird geprüft…"
+    },
+    "preview": {
+      "heading": "Vorschau",
+      "intro": "{filename} in {account}. Noch wurde nichts gespeichert.",
+      "introPractice": "{filename} in {account} — ein Practice-Konto. Noch wurde nichts gespeichert.",
+      "counters": {
+        "new": "Neu",
+        "update": "Aktualisieren",
+        "skip": "Überspringen",
+        "invalid": "Ungültig"
+      },
+      "columns": {
+        "trade": "Trade",
+        "date": "Datum",
+        "entry": "Entry",
+        "filePnl": "P&L laut Datei",
+        "fromPrices": "Aus Preisen",
+        "verdict": "Aktion"
+      },
+      "verdicts": {
+        "new": "neu",
+        "update": "aktualisieren",
+        "skip": "überspringen"
+      },
+      "line": "Zeile {line}",
+      "reasons": {
+        "skip": "schon in deinem Journal",
+        "new": "neu",
+        "newOpen": "neu, noch offen",
+        "closesOpen": "schließt einen offenen Trade",
+        "updates": "aktualisiert {fields}",
+        "addsStop": "ergänzt den Stop",
+        "setsCommission": "setzt die Kommission"
+      },
+      "fields": {
+        "tradeDate": "Datum",
+        "instrumentId": "Instrument",
+        "direction": "Richtung",
+        "contracts": "Kontrakte",
+        "entryTime": "Entry-Zeit",
+        "exitTime": "Exit-Zeit",
+        "entryPrice": "Entry-Preis",
+        "exitPrice": "Exit-Preis",
+        "points": "Punkte",
+        "result": "Ergebnis"
+      },
+      "storedAs": "gespeichert als {amount} zum EZB-Kurs vom {date}",
+      "provisional": "vorläufiger Kurs, wird über Nacht korrigiert",
+      "stop": "Stop {price}",
+      "stopNotices": {
+        "noSl": "kein SL in der Datei — nicht übernommen",
+        "slPastEntry": "SL auf oder hinter dem Entry — nicht übernommen",
+        "stopMoved": "Stop nach dem Entry verschoben — nicht übernommen",
+        "stopBeforeEntry": "Stop vor dem Entry gesetzt — nicht übernommen",
+        "stopPastEntry": "Stop auf oder hinter dem Entry — nicht übernommen",
+        "stopsDisagree": "mehrere Stops beim Entry — nicht übernommen"
+      },
+      "invalidHeading": "Zeilen, die sich nicht lesen ließen",
+      "invalidHint": "Sie werden übersprungen. Den Rest der Datei halten sie nicht auf.",
+      "invalid": {
+        "noTicket": "kein Ticket",
+        "noSymbol": "kein Symbol",
+        "noFillId": "keine Fill-ID",
+        "noContract": "kein Kontrakt",
+        "unreadableDirection": "Kauf oder Verkauf nicht lesbar: „{value}“",
+        "unreadableLots": "Lots nicht lesbar: „{value}“",
+        "unreadableOpenPrice": "Eröffnungspreis nicht lesbar: „{value}“",
+        "unreadableOpenTime": "Eröffnungszeit nicht lesbar: „{value}“",
+        "unreadableClosePrice": "Schließungspreis nicht lesbar: „{value}“",
+        "unreadableCloseTime": "Schließungszeit nicht lesbar: „{value}“",
+        "unreadableSl": "SL nicht lesbar: „{value}“",
+        "unreadableAmount": "Betrag nicht lesbar: „{value}“",
+        "unreadableQuantity": "Menge nicht lesbar: „{value}“",
+        "unreadablePrice": "Preis nicht lesbar: „{value}“",
+        "unreadableTime": "Zeit nicht lesbar: „{value}“",
+        "unreadableCommission": "Kommission nicht lesbar: „{value}“",
+        "unknownSymbol": "unbekanntes Symbol: {value}"
+      },
+      "importing": "Wird importiert…",
+      "confirm": "{count, plural, one {# Trade importieren} other {# Trades importieren}}"
+    },
+    "result": {
+      "heading": "{count, plural, one {# Trade importiert} other {# Trades importiert}}",
+      "summary": "{new, number} neu · {update, number} aktualisiert · {skip, number} übersprungen",
+      "skippedNote": "Übersprungene Zeilen waren schon in deinem Journal.",
+      "another": "Weitere Datei importieren",
+      "viewJournal": "Im Journal ansehen"
+    },
+    "batches": {
+      "heading": "Frühere Importe",
+      "hint": "Rückgängig entfernt nur die Trades, die du seitdem nicht bearbeitet hast.",
+      "empty": "Noch nichts importiert.",
+      "removing": "Wird entfernt…",
+      "confirm": "Zum Entfernen erneut klicken",
+      "remove": "{removable, number} von {total, number} entfernen",
+      "removed": "{count, plural, one {# Trade entfernt} other {# Trades entfernt}}"
+    }
+  },
+  "analytics": {
+    "title": "Analysen",
+    "intro": "Net P&L mit Ø R <info></info> daneben. Öffne eine Karte für die Details.",
+    "avgRMissing": "Ø R bleibt bei —, bis ein Trade in diesem Zeitraum einen Stop-Preis hat.",
+    "notRecorded": "In diesem Zeitraum nicht erfasst: {dimensions}. Sie füllen sich, sobald ein Trade das Feld enthält.",
+    "from": "Von",
+    "to": "Bis",
+    "questionsLabel": "Fragen",
+    "questions": {
+      "results": {
+        "title": "Was trägt meine Ergebnisse, was zieht sie runter?",
+        "hint": "Jede Dimension außer Konto, nach Ø R, wo mindestens {minTrades, number} Trades einen Stop hatten, an dem sich R messen lässt."
+      },
+      "when": {
+        "title": "Wann trade ich gut?",
+        "hint": "Net P&L pro Wochentag und pro Stunde der Chart-Uhr; die Trades unter jeder Säule."
+      },
+      "what": {
+        "title": "Was trade ich, und wie?",
+        "hint": "Net P&L mit Ø R daneben."
+      },
+      "execution": {
+        "title": "Wie setze ich meine Trades um?",
+        "hint": "Gewinner gegen Verlierer. Bewegungen nach dem Exit sind hypothetisch."
+      },
+      "way": {
+        "title": "Was steht mir im Weg?",
+        "hint": "Mistakes, wie du dich gefühlt hast, wie du dich benotet hast."
+      },
+      "hesitate": {
+        "title": "Wo zögere ich?",
+        "hint": "Missed setups: Anzahl und Anteil an allen Einträgen, nie P&L."
+      }
+    },
+    "dimensions": {
+      "account": {
+        "title": "Nach Konto",
+        "name": "Konto"
+      },
+      "setupType": {
+        "title": "Nach Setup-Typ",
+        "name": "Setup-Typ"
+      },
+      "entryModel": {
+        "title": "Nach Entry-Modell",
+        "name": "Entry-Modell"
+      },
+      "session": {
+        "title": "Nach Session",
+        "name": "Session"
+      },
+      "instrument": {
+        "title": "Nach Instrument",
+        "name": "Instrument"
+      },
+      "weekday": {
+        "title": "Nach Wochentag",
+        "name": "Wochentag"
+      },
+      "hour": {
+        "title": "Nach Uhrzeit",
+        "name": "Uhrzeit"
+      },
+      "confluence": {
+        "title": "Nach Confluence",
+        "name": "Confluence"
+      },
+      "felt": {
+        "title": "Nach Gefühl",
+        "name": "Gefühl"
+      },
+      "grade": {
+        "title": "Nach Note",
+        "name": "Note"
+      },
+      "mistake": {
+        "title": "Nach Mistake",
+        "name": "Mistake"
+      }
+    },
+    "notes": {
+      "account": "Eine kopierte Ausführung zählt einmal pro Konto, auf dem sie lief.",
+      "confluence": "Ein Trade mit mehreren Confluences erscheint in mehreren Zeilen.",
+      "mistake": "Ein Trade mit mehreren Mistakes erscheint in mehreren Zeilen."
+    },
+    "notSet": "Nicht gesetzt",
+    "metricLabel": "Kennzahl",
+    "metrics": {
+      "pnl": "Net P&L",
+      "winRate": "Win rate",
+      "avgR": "Ø R",
+      "trades": "Trades"
+    },
+    "table": {
+      "bucket": "Gruppe",
+      "trades": "Trades",
+      "winRate": "Win rate",
+      "netPnl": "Net P&L",
+      "avgR": "Ø R",
+      "withR": "Mit R"
+    },
+    "more": "+{count, number} weitere",
+    "columns": {
+      "notRecorded": "{title}: in diesem Zeitraum nicht erfasst.",
+      "open": "{title}, Details öffnen",
+      "tooltip": "{label}: {pnl} · {trades, plural, one {# Trade} other {# Trades}} · {winRate} Win rate"
+    },
+    "ranking": {
+      "holdingUp": "Trägt",
+      "dragging": "Zieht runter",
+      "emptyUp": "Noch keine Gruppe mit {minTrades, number} oder mehr Trades mit R liegt über null.",
+      "emptyDown": "Keine Gruppe mit {minTrades, number} oder mehr Trades mit R liegt unter null."
+    },
+    "missed": {
+      "nothing": "Hier nichts verpasst.",
+      "ofEntries": "von {entries, number} · {share}",
+      "empty": "Keine Missed setups in diesem Zeitraum. Erfasse ein Setup, das du gesehen und nicht genommen hast, als Missed setup, dann zeigt sich hier das Muster."
+    },
+    "execution": {
+      "outcomes": {
+        "winner": "Gewinner",
+        "loser": "Verlierer"
+      },
+      "holdTime": "Haltedauer",
+      "avgMae": "Ø MAE",
+      "avgMfe": "Ø MFE",
+      "kinds": {
+        "mae": "Adverse Excursion (MAE)",
+        "mfe": "Favourable Excursion (MFE)"
+      },
+      "noneRecorded": "Keine {kind} in diesem Zeitraum erfasst. Das ist ein manuelles Feld bei Trades mit Stop-Preis.",
+      "over": "über {r}R",
+      "shareNote": "Anteil an den Trades jedes Ausgangs, die einen Wert haben.",
+      "exitEfficiency": "Exit-Effizienz",
+      "keptByWinners": "der Bewegung von Gewinnern mitgenommen · n={count, number}",
+      "leftAfterExit": "Nach dem Exit liegen gelassen (hypothetisch)",
+      "postExitNote": "Bewegungen nach dem Exit sind hypothetisch: nie realisiert, nie ein Gewinn. Nur Gewinner, bei denen ein MFE nach Exit erfasst wurde."
+    }
   }
 }

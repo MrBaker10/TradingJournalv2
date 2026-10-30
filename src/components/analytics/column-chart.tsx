@@ -1,13 +1,13 @@
 "use client";
 
 import { Maximize2 } from "lucide-react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   columnOrder,
-  DIMENSION_TITLES,
   type DimensionRow,
   zeroLineLayout,
 } from "@/domain/analytics";
+import { useBucketLabel } from "@/hooks/use-bucket-label";
 import { axisY, columnRect } from "@/lib/analytics/columns";
 import { formatShare } from "@/lib/analytics/format";
 import { type DisplayCurrency, formatCents } from "@/lib/money";
@@ -35,12 +35,14 @@ export function ColumnChart({
   const openDimension = useOpenDimension();
   const language = useLocale();
   const rows = columnOrder(dimension, allRows);
-  const title = DIMENSION_TITLES[dimension];
+  const t = useTranslations("analytics");
+  const bucketLabel = useBucketLabel();
+  const title = t(`dimensions.${dimension}.title`);
 
   if (rows.length === 0) {
     return (
       <p className="text-muted-foreground text-xs">
-        {title}: not recorded in this range.
+        {t("columns.notRecorded", { title })}
       </p>
     );
   }
@@ -53,7 +55,7 @@ export function ColumnChart({
   return (
     <button
       type="button"
-      aria-label={`${title}, open the detail`}
+      aria-label={t("columns.open", { title })}
       onClick={(event) => openDimension(dimension, event.currentTarget)}
       className={`flex w-full flex-col gap-1 ${CARD_SURFACE} ${OPENS_SHEET}`}
     >
@@ -82,7 +84,16 @@ export function ColumnChart({
               className={barFill(row.netPnlCents, true)}
             >
               <title>
-                {`${row.label}: ${formatCents(row.netPnlCents, { signed: true, currency, language })} · ${row.trades} trades · ${formatShare(row.winRate, language)} win rate`}
+                {t("columns.tooltip", {
+                  label: bucketLabel(dimension, row),
+                  pnl: formatCents(row.netPnlCents, {
+                    signed: true,
+                    currency,
+                    language,
+                  }),
+                  trades: row.trades,
+                  winRate: formatShare(row.winRate, language),
+                })}
               </title>
             </rect>
           );
@@ -97,7 +108,7 @@ export function ColumnChart({
           >
             <span className="truncate">
               {dimension === "weekday"
-                ? row.label.slice(0, 3)
+                ? bucketLabel(dimension, row, true)
                 : row.label.slice(0, 2)}
             </span>
             <span className="font-mono tabular-nums">{row.trades}</span>

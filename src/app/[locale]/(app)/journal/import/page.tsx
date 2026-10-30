@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { ImportWizard } from "@/components/import/import-wizard";
 import { listActiveAccountsForSwitcher } from "@/db/queries/accounts";
 import { listImportBatches } from "@/db/queries/import";
@@ -9,6 +10,7 @@ import { getCurrentUser } from "@/lib/auth/get-current-user";
 
 export default async function ImportPage() {
   const user = await getCurrentUser();
+  const t = await getTranslations("import");
   const [accounts, instruments, batches] = await Promise.all([
     listActiveAccountsForSwitcher(user.id),
     listInstruments(),
@@ -17,7 +19,7 @@ export default async function ImportPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-      <h1 className="page-title">Import Trades</h1>
+      <h1 className="page-title">{t("title")}</h1>
       <ImportWizard
         accounts={accounts.map((account) => ({
           id: account.id,

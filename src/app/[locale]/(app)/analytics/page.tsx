@@ -18,16 +18,15 @@ import {
 import { withDisplayCurrency } from "@/db/queries/scope";
 import {
   ANALYTICS_QUESTIONS,
-  DIMENSION_TITLES,
   type DimensionId,
   groupByDimension,
   groupMissedByDimension,
+  MIN_RANKED_R_TRADES,
   type QuestionId,
   rankBuckets,
   shouldExplainMissingAvgR,
   splitRecordedDimensions,
 } from "@/domain/analytics";
-import { dimensionName } from "@/lib/analytics/format";
 import { getCurrentUser } from "@/lib/auth/get-current-user";
 import { fixedListLabels } from "@/lib/i18n/fixed-lists";
 import { firstValue } from "@/lib/search-params";
@@ -78,6 +77,7 @@ export default async function AnalyticsPage({
   // here, before the domain sorts and ranks by it. The bucket carries no
   // label, so a key the dictionary does not know is shown as the key itself.
   const fixedLists = fixedListLabels(await getTranslations("fixedLists"));
+  const t = await getTranslations("analytics");
   const byDimension = groupByDimension(
     dimensionRows.map((row) => {
       if (row.bucket === null) return row;
@@ -116,11 +116,11 @@ export default async function AnalyticsPage({
         )}
         {missing.length > 0 && (
           <p className="text-muted-foreground text-xs">
-            Not recorded in this range:{" "}
-            {missing
-              .map((id) => dimensionName(DIMENSION_TITLES[id]))
-              .join(", ")}
-            . A trade fills them when it carries the field.
+            {t("notRecorded", {
+              dimensions: missing
+                .map((id) => t(`dimensions.${id}.name`))
+                .join(", "),
+            })}
           </p>
         )}
       </>
@@ -163,19 +163,21 @@ export default async function AnalyticsPage({
         <div className="flex min-w-0 flex-col gap-10">
           <header className="flex flex-col gap-4">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <h1 className="page-title">Analytics</h1>
+              <h1 className="page-title">{t("title")}</h1>
               <p className="text-muted-foreground text-sm">
-                Net P&amp;L with avg R{" "}
-                <span className="inline-flex align-middle">
-                  <TermInfo term="rMultiple" />
-                </span>{" "}
-                beside it. Open any card for the detail.
+                {t.rich("intro", {
+                  info: () => (
+                    <span className="inline-flex align-middle">
+                      <TermInfo term="rMultiple" />
+                    </span>
+                  ),
+                })}
               </p>
             </div>
             <RangeFilter />
             {shouldExplainMissingAvgR(byDimension) && (
               <p className="text-muted-foreground text-xs">
-                Avg R shows — until a trade in this range has a stop price.
+                {t("avgRMissing")}
               </p>
             )}
           </header>
@@ -195,9 +197,13 @@ export default async function AnalyticsPage({
                   id={`${question.id}-heading`}
                   className="font-semibold text-lg tracking-tight"
                 >
-                  {question.title}
+                  {t(`questions.${question.id}.title`)}
                 </h2>
-                <p className="text-muted-foreground text-sm">{question.hint}</p>
+                <p className="text-muted-foreground text-sm">
+                  {t(`questions.${question.id}.hint`, {
+                    minTrades: MIN_RANKED_R_TRADES,
+                  })}
+                </p>
               </div>
               {answers[question.id]}
               {cards(question.dimensions.filter((id) => !charted.includes(id)))}

@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { STOP_NOTICES } from "../domain/import/types.ts";
 import { messageKey } from "../lib/i18n/message-keys.ts";
 import { directionEnum, quantityField } from "./trades.ts";
 
@@ -16,6 +17,12 @@ import { directionEnum, quantityField } from "./trades.ts";
 
 /** Max rows per file (current-feature.md, §Grenzen und Validierung). */
 export const MAX_IMPORT_ROWS = 2000;
+
+/**
+ * The filename a batch of pasted rows is stored under. Fixed, not in the
+ * interface language: `useFilenameLabel` words it (`import.file.pastedName`).
+ */
+export const PASTED_ROWS_FILENAME = "Pasted rows";
 
 /** Max file size in bytes. Enforced in the browser, before anything is read. */
 export const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
@@ -54,7 +61,7 @@ export const normalizedTradeSchema = z.object({
   // commission (commissions).
   fileCommissionCents: z.number().int().nonnegative().nullable(),
   stopPrice: priceField.nullable(),
-  stopNotice: z.string().max(200).nullable(),
+  stopNotice: z.enum(STOP_NOTICES).nullable(),
   sourceRow: z.number().int().nonnegative(),
 });
 

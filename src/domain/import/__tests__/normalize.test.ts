@@ -155,12 +155,12 @@ describe("normalizeFills", () => {
       );
 
       expect(fills).toEqual([]);
-      expect(invalid.map((entry) => entry.reason)).toEqual([
-        "no fill id",
-        'cannot read buy or sell: "maybe"',
-        'cannot read quantity: "1.5"',
-        'cannot read price: "0"',
-        'cannot read time: "not a time"',
+      expect(invalid.map(({ reason, value }) => ({ reason, value }))).toEqual([
+        { reason: "noFillId", value: undefined },
+        { reason: "unreadableDirection", value: "maybe" },
+        { reason: "unreadableQuantity", value: "1.5" },
+        { reason: "unreadablePrice", value: "0" },
+        { reason: "unreadableTime", value: "not a time" },
       ]);
     });
 
@@ -173,7 +173,7 @@ describe("normalizeFills", () => {
 
       expect(fills.map((fill) => fill.sourceRow)).toEqual([2, 4]);
       expect(invalid).toEqual([
-        { sourceRow: 3, reason: 'cannot read price: ""' },
+        { sourceRow: 3, reason: "unreadablePrice", value: "" },
       ]);
     });
   });
@@ -224,7 +224,7 @@ describe("normalizeTrades", () => {
 
     expect(rows).toEqual([]);
     expect(invalid).toEqual([
-      { sourceRow: 2, reason: "unknown symbol: MCLZ6" },
+      { sourceRow: 2, reason: "unknownSymbol", value: "MCLZ6" },
     ]);
   });
 
@@ -328,7 +328,7 @@ describe("normalizeFills — commission", () => {
     );
     expect(fills).toEqual([]);
     expect(invalid).toEqual([
-      { sourceRow: 2, reason: 'cannot read commission: "abc"' },
+      { sourceRow: 2, reason: "unreadableCommission", value: "abc" },
     ]);
   });
 });

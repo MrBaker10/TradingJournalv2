@@ -27,6 +27,11 @@ export type DimensionId =
   | "grade"
   | "mistake";
 
+/**
+ * Every dimension, in card order. A dimension's title and name, a question's
+ * title and hint and a dimension's note are dictionary texts keyed by these
+ * ids (`analytics.*` in messages/), so they read in the interface language.
+ */
 export const DIMENSION_IDS: DimensionId[] = [
   "account",
   "setupType",
@@ -41,20 +46,6 @@ export const DIMENSION_IDS: DimensionId[] = [
   "mistake",
 ];
 
-export const DIMENSION_TITLES: Record<DimensionId, string> = {
-  account: "By account",
-  setupType: "By setup type",
-  entryModel: "By entry model",
-  session: "By session",
-  instrument: "By instrument",
-  weekday: "By weekday",
-  hour: "By hour",
-  confluence: "By confluence",
-  felt: "By emotional state",
-  grade: "By execution grade",
-  mistake: "By mistake",
-};
-
 export type QuestionId =
   | "results"
   | "when"
@@ -65,9 +56,6 @@ export type QuestionId =
 
 export interface AnalyticsQuestion {
   id: QuestionId;
-  title: string;
-  /** One line under the title: what the answer is made of. */
-  hint: string;
   /** The dimensions answered inside this question. */
   dimensions: readonly DimensionId[];
 }
@@ -85,20 +73,14 @@ export const MIN_RANKED_R_TRADES = 3;
 export const ANALYTICS_QUESTIONS: readonly AnalyticsQuestion[] = [
   {
     id: "results",
-    title: "What holds my results up, what drags them down?",
-    hint: `Every dimension except account, by avg R, where at least ${MIN_RANKED_R_TRADES} trades had a stop to measure R against.`,
     dimensions: [],
   },
   {
     id: "when",
-    title: "When do I trade well?",
-    hint: "Net P&L per weekday and per hour of the chart clock; trades under each column.",
     dimensions: ["weekday", "hour", "session"],
   },
   {
     id: "what",
-    title: "What am I trading, and how?",
-    hint: "Net P&L with avg R beside it.",
     dimensions: [
       "setupType",
       "entryModel",
@@ -109,20 +91,14 @@ export const ANALYTICS_QUESTIONS: readonly AnalyticsQuestion[] = [
   },
   {
     id: "execution",
-    title: "How do I execute?",
-    hint: "Winners against losers. Post-exit moves are hypothetical.",
     dimensions: [],
   },
   {
     id: "way",
-    title: "What gets in my way?",
-    hint: "Mistakes, how you felt, how you graded yourself.",
     dimensions: ["mistake", "felt", "grade"],
   },
   {
     id: "hesitate",
-    title: "Where do I hesitate?",
-    hint: "Missed setups: counts and share of all entries, never P&L.",
     dimensions: [],
   },
 ];
@@ -130,15 +106,29 @@ export const ANALYTICS_QUESTIONS: readonly AnalyticsQuestion[] = [
 /**
  * Dimensions that come from a join table, where one trade contributes a row
  * per tag. Their "Trades" column deliberately does not sum to the total, and
- * the card says so — see `DIMENSION_NOTES`.
+ * the detail sheet says so in a note (`analytics.notes.*`).
  */
-export const DIMENSION_NOTES: Partial<Record<DimensionId, string>> = {
-  account: "A copy-traded execution counts once per account it ran on.",
-  confluence: "A trade with several confluences appears in several rows.",
-  mistake: "A trade with several mistakes appears in several rows.",
-};
+export type NotedDimensionId = Extract<
+  DimensionId,
+  "account" | "confluence" | "mistake"
+>;
 
-/** The label for a bucket the trade left empty. */
+export const NOTED_DIMENSIONS: readonly NotedDimensionId[] = [
+  "account",
+  "confluence",
+  "mistake",
+];
+
+export function isNotedDimension(
+  dimension: DimensionId,
+): dimension is NotedDimensionId {
+  return (NOTED_DIMENSIONS as readonly DimensionId[]).includes(dimension);
+}
+
+/**
+ * The label for a bucket the trade left empty. Shown as `analytics.notSet`;
+ * rows tell it by `isNotSet`, never by this text.
+ */
 export const NOT_SET_LABEL = "Not set";
 
 /** How many rows a dimension card shows before the "Show all" disclosure. */
@@ -333,11 +323,12 @@ export function shouldExplainMissingAvgR(
 
 export type AnalyticsMetric = "pnl" | "winRate" | "avgR" | "trades";
 
-export const ANALYTICS_METRICS: { id: AnalyticsMetric; label: string }[] = [
-  { id: "pnl", label: "Net P&L" },
-  { id: "winRate", label: "Win rate" },
-  { id: "avgR", label: "Avg R" },
-  { id: "trades", label: "Trades" },
+/** The metric switch, in order; labelled by `analytics.metrics.*`. */
+export const ANALYTICS_METRICS: readonly AnalyticsMetric[] = [
+  "pnl",
+  "winRate",
+  "avgR",
+  "trades",
 ];
 
 /** A row's figure for the metric; null where the bucket has none. */
@@ -396,8 +387,12 @@ export function detailOrder(
 // --- Columns ---------------------------------------------------------------
 // Weekday and hour are drawn as columns from a zero line (Design.md §3.7).
 
-/** Monday first: the trading week, with Sunday's Globex open at its end. */
-const WEEKDAY_COLUMN_ORDER = [
+/**
+ * Monday first: the trading week, with Sunday's Globex open at its end. The
+ * names are the weekday buckets' labels, never shown as they are: the page
+ * words them in the interface language.
+ */
+export const WEEKDAY_COLUMN_ORDER = [
   "Monday",
   "Tuesday",
   "Wednesday",
@@ -551,13 +546,6 @@ export const MISSED_DIMENSION_IDS: MissedDimensionId[] = [
   "instrument",
   "weekday",
 ];
-
-export const MISSED_DIMENSION_TITLES: Record<MissedDimensionId, string> = {
-  setupType: "By setup type",
-  session: "By session",
-  instrument: "By instrument",
-  weekday: "By weekday",
-};
 
 export interface MissedAggregateRow {
   dimension: MissedDimensionId;
