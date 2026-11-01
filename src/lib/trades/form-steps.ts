@@ -1,7 +1,8 @@
 import type { JournalTradeRow } from "@/db/queries/trades";
 import type { TradeDirection } from "@/domain/pnl";
 // Relative: a runtime import, and this file is within Vitest's reach.
-import { parseDecimalInput } from "../numbers.ts";
+import type { Language } from "../i18n/languages.ts";
+import { formatDecimalString, parseDecimalInput } from "../numbers.ts";
 
 /**
  * The trade form as its inputs hold it: every field a controlled string, so
@@ -80,10 +81,15 @@ export const EMPTY_TRADE_FORM: TradeFormState = {
 // Every field is a controlled string, so a stored value has to come back as
 // the string the input would have held. `null` means "not filled in" and maps
 // to "", the same empty the create path starts from, which is what lets both
-// modes share `tradePayload` unchanged.
-export function formStateFromTrade(trade: JournalTradeRow): TradeFormState {
+// modes share `tradePayload` unchanged. Decimals come back with the
+// language's separator, as the user would type them; `parseDecimalInput`
+// reads either.
+export function formStateFromTrade(
+  trade: JournalTradeRow,
+  language: Language,
+): TradeFormState {
   const numberField = (value: number | null) =>
-    value !== null ? String(value) : "";
+    value !== null ? formatDecimalString(value, language) : "";
 
   return {
     taken: trade.taken,
@@ -92,7 +98,7 @@ export function formStateFromTrade(trade: JournalTradeRow): TradeFormState {
     direction: trade.direction,
     entryTime: trade.entryTime,
     exitTime: trade.exitTime ?? "",
-    entryPrice: String(trade.entryPrice),
+    entryPrice: formatDecimalString(trade.entryPrice, language),
     exitPrice: numberField(trade.exitPrice),
     stopPrice: numberField(trade.stopPrice),
     contracts: numberField(trade.contracts),

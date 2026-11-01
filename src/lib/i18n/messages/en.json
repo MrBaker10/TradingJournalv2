@@ -51,7 +51,8 @@
       "actions": "Actions",
       "switchAccount": "Switch account",
       "theme": "Theme"
-    }
+    },
+    "notifications": "Notifications"
   },
   "accountSwitcher": {
     "allAccounts": "All accounts",
@@ -339,11 +340,11 @@
     "pickInstrument": "Pick an instrument",
     "oneRatePerInstrument": "Each instrument can only have one rate",
     "pickRateInstrument": "Pick a different instrument for each commission rate",
-    "usernameTooShort": "At least {usernameMin} characters.",
-    "usernameTooLong": "At most {usernameMax} characters.",
+    "usernameTooShort": "At least {usernameMin, number} characters.",
+    "usernameTooLong": "At most {usernameMax, number} characters.",
     "usernameCharacters": "Letters, digits, dots and underscores — nothing else.",
-    "passwordTooShort": "At least {passwordMin} characters.",
-    "passwordTooLong": "At most {passwordMax} characters.",
+    "passwordTooShort": "At least {passwordMin, number} characters.",
+    "passwordTooLong": "At most {passwordMax, number} characters.",
     "enterUsername": "Enter your username.",
     "enterPassword": "Enter your password.",
     "enterDisplayName": "Enter a display name.",
@@ -359,21 +360,21 @@
     "themeUnknown": "That theme doesn't exist.",
     "checklistStepRequired": "Enter a step.",
     "checklistStepTooLong": "Use 120 characters or fewer.",
-    "checklistPhaseFull": "Each phase can have up to {maxChecklistSteps} steps.",
+    "checklistPhaseFull": "Each phase can have up to {maxChecklistSteps, number} steps.",
     "planRequired": "Write your levels first — this is what plan adherence checks against.",
     "invalidDate": "Invalid date",
     "invalidTime": "Invalid time",
-    "importTooManyRows": "A file may hold at most {maxImportRows} rows",
+    "importTooManyRows": "A file may hold at most {maxImportRows, number} rows",
     "importNothing": "There is nothing to import",
     "ledgerCategoryMissing": "Pick a category for this expense.",
     "ledgerCategoryOnPayout": "A payout has no category.",
     "ledgerAmountFormat": "Amount in USD — digits and up to two decimals.",
     "ledgerAmountNegative": "The amount cannot be negative.",
-    "ledgerNoteTooLong": "Keep the note under {maxLedgerNote} characters",
+    "ledgerNoteTooLong": "Keep the note under {maxLedgerNote, number} characters",
     "ledgerAccountNotAssignable": "Pick one of your active real accounts, or no account.",
     "strategyChapterTooLong": "Keep this chapter shorter",
     "strategyNameRequired": "Name your strategy",
-    "strategyNameTooLong": "Keep the name under {maxStrategyName} characters",
+    "strategyNameTooLong": "Keep the name under {maxStrategyName, number} characters",
     "strategyNotAssignable": "Pick one of your active strategies, or none.",
     "contractsNumber": "Enter the contracts as a number",
     "commissionNumber": "Enter the commission as a number",
@@ -388,7 +389,7 @@
     "postExitMfeNeedsStop": "Post-exit MFE requires a stop price",
     "tradeNeedsAccount": "A taken trade needs at least one account.",
     "missedSetupNoAccount": "A missed setup cannot be assigned to an account.",
-    "tooManyScreenshots": "A trade can have at most {maxScreenshots} screenshots.",
+    "tooManyScreenshots": "A trade can have at most {maxScreenshots, number} screenshots.",
     "reviewWeekInvalid": "This isn't a review week. Reload the page and try again.",
     "reviewWeekFuture": "This week hasn't started yet. Pick the current week or an earlier one."
   },
@@ -657,7 +658,7 @@
       "netPnl": "Net P&L",
       "today": "Today",
       "winRate": "Win rate",
-      "ofTaken": "of {count} taken",
+      "ofTaken": "of {count, number} taken",
       "tradesLogged": "Trades logged",
       "avgR": "Avg R",
       "expectancy": "Expectancy",
@@ -690,8 +691,8 @@
     "streak": {
       "orbLabel": "{count, plural, one {day streak} other {day streak}}",
       "longest": "Longest {count, plural, one {# day} other {# days}}",
-      "milestone": "{count}-day logging streak",
-      "milestoneNote": "You have shown up {count} trading days in a row. That is the habit, not the profit."
+      "milestone": "{count, number}-day logging streak",
+      "milestoneNote": "You have shown up {count, number} trading days in a row. That is the habit, not the profit."
     },
     "process": {
       "label": "Process",
@@ -722,7 +723,7 @@
       "heading": "Daily checklist",
       "empty": "No routine steps yet.",
       "setUp": "Set up your checklist in Settings",
-      "doneOf": "{done} of {total} done",
+      "doneOf": "{done, number} of {total, number} done",
       "emptyPhase": "No steps in this phase."
     }
   },
@@ -732,7 +733,7 @@
     "streak": {
       "heading": "Logging streak",
       "thisWeek": "This week",
-      "summary": "<num>{current}</num> {current, plural, one {day} other {days}} now · longest <num>{longest}</num>"
+      "summary": "<num>{current, number}</num> {current, plural, one {day} other {days}} now · longest <num>{longest, number}</num>"
     },
     "score": {
       "heading": "Consistency this month",
@@ -743,20 +744,20 @@
         "planAdherence": "Adherence",
         "reviewHabit": "Review"
       },
-      "loggedDays": "<num>{logged}</num> of <num>{elapsed}</num> trading days logged"
+      "loggedDays": "<num>{logged, number}</num> of <num>{elapsed, number}</num> trading days logged"
     },
     "review": {
       "heading": "This week's review",
       "written": "Written. It counts towards nothing but the habit.",
       "pending": "Three questions, five minutes. It counts towards nothing but the habit.",
-      "recent": "<num>{reviewed}</num> of the {weeks} weeks before reviewed",
+      "recent": "<num>{reviewed, number}</num> of the {weeks, number} weeks before reviewed",
       "open": "Open review",
       "write": "Write review"
     },
     "nextUp": "Next up",
     "heatmap": {
       "heading": "Logged trading days",
-      "range": "Last {weeks} weeks · a missed setup counts the same",
+      "range": "Last {weeks, number} weeks · a missed setup counts the same",
       "logged": "Logged",
       "grace": "Grace day (one per month)",
       "notLogged": "Not logged",
@@ -770,11 +771,11 @@
     },
     "badges": {
       "heading": "Badges",
-      "summary": "<num>{earned}</num> of {total} · earned by journaling, never by P&L",
+      "summary": "<num>{earned, number}</num> of {total, number} · earned by journaling, never by P&L",
       "new": "New",
       "monthEnd": "Evaluated once the month is over.",
       "notYet": "Not yet",
-      "progressLabel": "{title}: {value} of {target}"
+      "progressLabel": "{title}: {value, number} of {target, number}"
     }
   },
   "weeklyReview": {
@@ -805,9 +806,9 @@
       "heading": "The week in numbers",
       "empty": "No entries this week. A week off is worth a review too.",
       "loggedDays": "Logged days",
-      "ofDays": "of {count}",
+      "ofDays": "of {count, number}",
       "byTheBook": "By the book",
-      "byTheBookNote": "{byTheBook} of {taken} taken",
+      "byTheBookNote": "{byTheBook, number} of {taken, number} taken",
       "missedSetups": "Missed setups",
       "netPnl": "Net P&L",
       "allRealAccounts": "all real accounts",
@@ -887,7 +888,7 @@
   },
   "journal": {
     "title": "Trade Journal",
-    "counts": "{total, plural, one {# entry} other {# entries}} · {taken} taken · {missed} missed",
+    "counts": "{total, plural, one {# entry} other {# entries}} · {taken, number} taken · {missed, number} missed",
     "import": "Import",
     "emptyFiltered": "No entries match these filters. A missed setup counts the same as a trade.",
     "emptyFresh": "No entries yet. Log a trade or a missed setup; both count as an entry.",
@@ -918,7 +919,7 @@
     },
     "day": {
       "entries": "{count, plural, one {# entry} other {# entries}}",
-      "missed": " · {count} missed"
+      "missed": " · {count, number} missed"
     },
     "sheet": {
       "openPage": "Open page"

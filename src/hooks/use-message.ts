@@ -14,19 +14,19 @@ import { MAX_LEDGER_NOTE_LENGTH } from "@/schemas/ledger";
 import { MAX_STRATEGY_NAME_LENGTH } from "@/schemas/strategies";
 
 /**
- * The fixed limits messages name. Strings, not numbers, so a limit reads the
- * same in every language (`2000`, never `2,000`).
+ * The fixed limits messages name. Numbers, read as `{limit, number}`, so a
+ * limit carries the language's thousands separator (`2,000`, `2.000`).
  */
-const LIMITS: MessageValues = {
-  usernameMin: String(USERNAME_MIN),
-  usernameMax: String(USERNAME_MAX),
-  passwordMin: String(PASSWORD_MIN),
-  passwordMax: String(PASSWORD_MAX),
-  maxChecklistSteps: String(MAX_CHECKLIST_ITEMS_PER_PHASE),
-  maxImportRows: String(MAX_IMPORT_ROWS),
-  maxLedgerNote: String(MAX_LEDGER_NOTE_LENGTH),
-  maxStrategyName: String(MAX_STRATEGY_NAME_LENGTH),
-  maxScreenshots: String(MAX_SCREENSHOTS_PER_TRADE),
+const LIMITS = {
+  usernameMin: USERNAME_MIN,
+  usernameMax: USERNAME_MAX,
+  passwordMin: PASSWORD_MIN,
+  passwordMax: PASSWORD_MAX,
+  maxChecklistSteps: MAX_CHECKLIST_ITEMS_PER_PHASE,
+  maxImportRows: MAX_IMPORT_ROWS,
+  maxLedgerNote: MAX_LEDGER_NOTE_LENGTH,
+  maxStrategyName: MAX_STRATEGY_NAME_LENGTH,
+  maxScreenshots: MAX_SCREENSHOTS_PER_TRADE,
 };
 
 /**

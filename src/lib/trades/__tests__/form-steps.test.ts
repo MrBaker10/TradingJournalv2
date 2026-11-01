@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
+import type { JournalTradeRow } from "../../../db/queries/trades.ts";
 import { takenTradeSchema } from "../../../schemas/trades.ts";
 import {
   EMPTY_TRADE_FORM,
   firstBlockedStep,
+  formStateFromTrade,
   isStepDone,
   missingInStep,
   stepEcho,
@@ -355,5 +357,68 @@ describe("isStepDone — unreadable values", () => {
     };
     const attached = { instrumentSymbol: "NQ", screenshots: 0, links: 0 };
     expect(isStepDone(state, 1, attached)).toBe(false);
+  });
+});
+
+describe("formStateFromTrade — decimals in the interface language", () => {
+  // Only the fields `formStateFromTrade` reads; the rest of the row is not
+  // the form's business.
+  const trade = {
+    taken: true,
+    tradeDate: "2026-10-30",
+    instrumentId: 2,
+    direction: "long",
+    entryTime: "09:35",
+    exitTime: "09:50",
+    entryPrice: 21234.5,
+    exitPrice: 21240.25,
+    stopPrice: null,
+    contracts: 2,
+    session: null,
+    strategy: null,
+    setupType: null,
+    entryModel: null,
+    confluences: [],
+    mistakes: [],
+    mfeR: 1.5,
+    maeR: null,
+    postExitMfeR: null,
+    pnlOverride: -12.75,
+    result: null,
+    grade: null,
+    felt: null,
+    byTheBook: null,
+    notes: null,
+    accounts: [],
+  } as unknown as JournalTradeRow;
+
+  it("puts stored decimals back with a dot in English", () => {
+    const state = formStateFromTrade(trade, "en");
+    expect(state).toMatchObject({
+      entryPrice: "21234.5",
+      exitPrice: "21240.25",
+      stopPrice: "",
+      contracts: "2",
+      mfeR: "1.5",
+      pnlOverride: "-12.75",
+    });
+  });
+
+  it("puts stored decimals back with a comma in German", () => {
+    const state = formStateFromTrade(trade, "de");
+    expect(state).toMatchObject({
+      entryPrice: "21234,5",
+      exitPrice: "21240,25",
+      stopPrice: "",
+      contracts: "2",
+      mfeR: "1,5",
+      pnlOverride: "-12,75",
+    });
+  });
+
+  it("reads back to the same payload in both languages", () => {
+    expect(tradePayload(formStateFromTrade(trade, "de"), [])).toEqual(
+      tradePayload(formStateFromTrade(trade, "en"), []),
+    );
   });
 });

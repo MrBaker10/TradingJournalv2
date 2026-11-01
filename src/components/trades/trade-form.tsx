@@ -2,7 +2,7 @@
 
 import { ArrowLeft, ArrowRight, Check, Loader2, Trash2 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { type ComponentType, useRef, useState, useTransition } from "react";
 import {
   addTradeLink,
@@ -37,6 +37,7 @@ import { usePasteImages } from "@/hooks/use-paste-images";
 import { useTwoClickConfirm } from "@/hooks/use-two-click-confirm";
 import { Link, useRouter } from "@/lib/i18n/navigation";
 import { useTradeValueLabel } from "@/lib/i18n/trade-values";
+import { formatNumericDate } from "@/lib/time";
 import {
   EMPTY_TRADE_FORM,
   EVIDENCE_STEP,
@@ -89,9 +90,10 @@ export function TradeForm(props: TradeFormProps) {
   // Narrowed once so the callbacks below can read it without re-checking.
   const edit = props.mode === "edit" ? props : null;
   const router = useRouter();
+  const language = useLocale();
 
   const [state, setState] = useState<TradeFormState>(
-    edit ? formStateFromTrade(edit.trade) : EMPTY_TRADE_FORM,
+    edit ? formStateFromTrade(edit.trade, language) : EMPTY_TRADE_FORM,
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [[step, travel], setStepState] = useState<[number, number]>([0, 1]);
@@ -417,7 +419,10 @@ export function TradeForm(props: TradeFormProps) {
               ? t("saved.trade")
               : t("saved.missed")
         }
-        subtitle={[state.tradeDate, instrument?.symbol]
+        subtitle={[
+          state.tradeDate && formatNumericDate(state.tradeDate, language),
+          instrument?.symbol,
+        ]
           .filter(Boolean)
           .join(" · ")}
         note={saved.note}

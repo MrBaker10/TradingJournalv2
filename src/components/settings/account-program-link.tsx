@@ -6,8 +6,13 @@ import { Input } from "@/components/ui/input";
 import type { AccountRulesRow } from "@/db/queries/account-rules";
 import type { ProgramOption } from "@/db/queries/prop-firms";
 import { DRAWDOWN_TYPES, type DrawdownType } from "@/domain/account-rules";
+import type { Language } from "@/lib/i18n/languages";
 import { formatCentsPlain } from "@/lib/money";
-import { formatFixed, parseDecimalInput } from "@/lib/numbers";
+import {
+  formatDecimalString,
+  formatFixed,
+  parseDecimalInput,
+} from "@/lib/numbers";
 import { HELP_TEXT, PART_HEADING, SELECT_CLASS } from "./fields";
 
 /** The link as the editor holds it; `programId` "" means not linked. */
@@ -23,14 +28,18 @@ export interface ProgramLinkDraft {
   minTradingDays: string;
 }
 
-const cents = (value: number | null) =>
-  value === null ? "" : formatCentsPlain(value);
 const count = (value: number | null) => (value === null ? "" : String(value));
 
+/** The link as the editor starts it; amounts with the language's separator. */
 export function initialLinkDraft(
   rules: AccountRulesRow | null | undefined,
   today: string,
+  language: Language,
 ): ProgramLinkDraft {
+  const cents = (value: number | null) =>
+    value === null
+      ? ""
+      : formatDecimalString(formatCentsPlain(value), language);
   return {
     programId: rules ? String(rules.programId) : "",
     evaluationStart: rules?.evaluationStart ?? today,

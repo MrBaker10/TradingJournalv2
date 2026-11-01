@@ -16,8 +16,13 @@ import { ACCOUNT_RULES_MESSAGES } from "@/domain/account-rules";
 import { ACCOUNT_CURRENCIES, type AccountCurrency } from "@/domain/fx";
 import { useMessage } from "@/hooks/use-message";
 import { useUnsavedAccount } from "@/hooks/use-unsaved-account";
+import type { Language } from "@/lib/i18n/languages";
 import { formatCentsPlain } from "@/lib/money";
-import { formatFixed, parseDecimalInput } from "@/lib/numbers";
+import {
+  formatDecimalString,
+  formatFixed,
+  parseDecimalInput,
+} from "@/lib/numbers";
 import { cn } from "@/lib/utils";
 import { createAccountSchema } from "@/schemas/accounts";
 import {
@@ -53,7 +58,12 @@ function isPracticeLocked(account?: AccountRowData) {
   return !!account?.hasLedgerEntries && !account.isPractice;
 }
 
-function initialDraft(today: string, account?: AccountRowData) {
+/** The editor's first draft; amounts with the language's separator. */
+function initialDraft(
+  today: string,
+  language: Language,
+  account?: AccountRowData,
+) {
   return {
     name: account?.name ?? "",
     currency: account?.currency ?? ("USD" as AccountCurrency),
@@ -61,15 +71,18 @@ function initialDraft(today: string, account?: AccountRowData) {
     startingBalance:
       account?.startingBalance === "0.00"
         ? ""
-        : (account?.startingBalance ?? ""),
+        : formatDecimalString(account?.startingBalance ?? "", language),
     rates: (account?.commissionRates ?? []).map(
       (rate): CommissionDraft => ({
         key: String(rate.instrumentId),
         instrumentId: String(rate.instrumentId),
-        perSide: formatCentsPlain(rate.perSideCents),
+        perSide: formatDecimalString(
+          formatCentsPlain(rate.perSideCents),
+          language,
+        ),
       }),
     ),
-    link: initialLinkDraft(account?.rules, today),
+    link: initialLinkDraft(account?.rules, today, language),
   };
 }
 
@@ -87,7 +100,10 @@ export function AccountForm({
   onSaved,
   onDirtyChange,
 }: AccountFormProps) {
-  const [initial, setInitial] = useState(() => initialDraft(today, account));
+  const language = useLocale();
+  const [initial, setInitial] = useState(() =>
+    initialDraft(today, language, account),
+  );
   const [draft, setDraft] = useState(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saved, setSaved] = useState(false);
@@ -95,7 +111,6 @@ export function AccountForm({
   const message = useMessage();
   const t = useTranslations("settings.form");
   const tCommon = useTranslations("common");
-  const language = useLocale();
   const formRef = useRef<HTMLFormElement>(null);
   const dirty = JSON.stringify(initial) !== JSON.stringify(draft);
   useUnsavedAccount(dirty, isPending);

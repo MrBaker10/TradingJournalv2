@@ -46,12 +46,13 @@
     "palette": {
       "title": "Befehlspalette",
       "description": "Seite öffnen, Aktion ausführen, Konto oder Design wechseln",
-      "placeholder": "Seite, Aktion, Konto oder Design eingeben …",
+      "placeholder": "Seite, Aktion, Konto oder Design eingeben…",
       "empty": "Nichts gefunden.",
       "actions": "Aktionen",
       "switchAccount": "Konto wechseln",
       "theme": "Design"
-    }
+    },
+    "notifications": "Benachrichtigungen"
   },
   "accountSwitcher": {
     "allAccounts": "Alle Konten",
@@ -66,14 +67,14 @@
     "brand": "Trading Journal",
     "welcome": "Willkommen",
     "signIn": "Anmelden",
-    "signingIn": "Anmeldung läuft …",
+    "signingIn": "Anmeldung läuft…",
     "createAccount": "Konto erstellen",
-    "creating": "Wird erstellt …",
+    "creating": "Wird erstellt…",
     "username": "Benutzername",
     "password": "Passwort",
     "displayName": "Anzeigename",
     "timezone": "Zeitzone",
-    "detectingTimezone": "Wird erkannt …",
+    "detectingTimezone": "Wird erkannt…",
     "timezoneHint": "Die Uhr, vor der du beim Traden sitzt.",
     "usernameHint": "Damit meldest du dich an. Er lässt sich nicht ändern.",
     "noAccountYet": "Noch kein Konto?",
@@ -88,7 +89,7 @@
     "backupPrompt": "Gib einen der Backup-Codes ein, die du dir notiert hast. Jeder funktioniert einmal.",
     "totpLabel": "Authentifizierungscode",
     "backupLabel": "Backup-Code",
-    "checking": "Wird geprüft …",
+    "checking": "Wird geprüft…",
     "verify": "Bestätigen",
     "totpMismatch": "Der Code passt nicht. Codes wechseln alle 30 Sekunden – nimm den aktuellen.",
     "backupMismatch": "Der Backup-Code passt nicht oder wurde schon verwendet.",
@@ -339,11 +340,11 @@
     "pickInstrument": "Wähle ein Instrument",
     "oneRatePerInstrument": "Jedes Instrument kann nur einen Satz haben",
     "pickRateInstrument": "Wähle für jeden Kommissionssatz ein anderes Instrument",
-    "usernameTooShort": "Mindestens {usernameMin} Zeichen.",
-    "usernameTooLong": "Höchstens {usernameMax} Zeichen.",
+    "usernameTooShort": "Mindestens {usernameMin, number} Zeichen.",
+    "usernameTooLong": "Höchstens {usernameMax, number} Zeichen.",
     "usernameCharacters": "Buchstaben, Ziffern, Punkte und Unterstriche – sonst nichts.",
-    "passwordTooShort": "Mindestens {passwordMin} Zeichen.",
-    "passwordTooLong": "Höchstens {passwordMax} Zeichen.",
+    "passwordTooShort": "Mindestens {passwordMin, number} Zeichen.",
+    "passwordTooLong": "Höchstens {passwordMax, number} Zeichen.",
     "enterUsername": "Gib deinen Benutzernamen ein.",
     "enterPassword": "Gib dein Passwort ein.",
     "enterDisplayName": "Gib einen Anzeigenamen ein.",
@@ -359,21 +360,21 @@
     "themeUnknown": "Dieses Design gibt es nicht.",
     "checklistStepRequired": "Gib einen Schritt ein.",
     "checklistStepTooLong": "Verwende höchstens 120 Zeichen.",
-    "checklistPhaseFull": "Jede Phase kann bis zu {maxChecklistSteps} Schritte haben.",
+    "checklistPhaseFull": "Jede Phase kann bis zu {maxChecklistSteps, number} Schritte haben.",
     "planRequired": "Schreib zuerst deine Levels – daran misst sich die Planeinhaltung.",
     "invalidDate": "Ungültiges Datum",
     "invalidTime": "Ungültige Uhrzeit",
-    "importTooManyRows": "Eine Datei darf höchstens {maxImportRows} Zeilen enthalten",
+    "importTooManyRows": "Eine Datei darf höchstens {maxImportRows, number} Zeilen enthalten",
     "importNothing": "Es gibt nichts zu importieren",
     "ledgerCategoryMissing": "Wähle eine Kategorie für diese Ausgabe.",
     "ledgerCategoryOnPayout": "Ein Payout hat keine Kategorie.",
     "ledgerAmountFormat": "Betrag in USD – Ziffern und bis zu zwei Nachkommastellen.",
     "ledgerAmountNegative": "Der Betrag kann nicht negativ sein.",
-    "ledgerNoteTooLong": "Halte die Notiz unter {maxLedgerNote} Zeichen",
+    "ledgerNoteTooLong": "Halte die Notiz unter {maxLedgerNote, number} Zeichen",
     "ledgerAccountNotAssignable": "Wähle eines deiner aktiven echten Konten oder kein Konto.",
     "strategyChapterTooLong": "Fasse diesen Abschnitt kürzer",
     "strategyNameRequired": "Gib deiner Strategie einen Namen",
-    "strategyNameTooLong": "Halte den Namen unter {maxStrategyName} Zeichen",
+    "strategyNameTooLong": "Halte den Namen unter {maxStrategyName, number} Zeichen",
     "strategyNotAssignable": "Wähle eine deiner aktiven Strategien oder keine.",
     "contractsNumber": "Gib die Kontrakte als Zahl ein",
     "commissionNumber": "Gib die Kommission als Zahl ein",
@@ -388,7 +389,7 @@
     "postExitMfeNeedsStop": "Post-Exit-MFE braucht einen Stop-Preis",
     "tradeNeedsAccount": "Ein Taken trade braucht mindestens ein Konto.",
     "missedSetupNoAccount": "Ein Missed setup kann keinem Konto zugeordnet werden.",
-    "tooManyScreenshots": "Ein Trade kann höchstens {maxScreenshots} Screenshots haben.",
+    "tooManyScreenshots": "Ein Trade kann höchstens {maxScreenshots, number} Screenshots haben.",
     "reviewWeekInvalid": "Das ist keine Rückblickswoche. Lade die Seite neu und versuche es erneut.",
     "reviewWeekFuture": "Diese Woche hat noch nicht begonnen. Wähle die aktuelle oder eine frühere Woche."
   },
@@ -519,12 +520,12 @@
       "moved_stop": "Stop verschoben",
       "cut_winner_early": "Gewinner zu früh geschlossen",
       "oversized": "Position zu groß",
-      "no_confluence": "keine Confluence",
+      "no_confluence": "Keine Confluence",
       "traded_news": "News gehandelt",
       "revenge_trade": "Revenge-Trade",
       "broke_daily_limit": "Tageslimit überschritten",
-      "traded_outside_session": "außerhalb der Session gehandelt",
-      "ignored_higher_timeframe": "höheren Timeframe ignoriert"
+      "traded_outside_session": "Außerhalb der Session gehandelt",
+      "ignored_higher_timeframe": "Höheren Timeframe ignoriert"
     }
   },
   "badges": {
@@ -657,7 +658,7 @@
       "netPnl": "Net P&L",
       "today": "Heute",
       "winRate": "Win rate",
-      "ofTaken": "von {count} genommen",
+      "ofTaken": "von {count, number} genommen",
       "tradesLogged": "Erfasste Trades",
       "avgR": "Ø R",
       "expectancy": "Erwartungswert",
@@ -690,8 +691,8 @@
     "streak": {
       "orbLabel": "{count, plural, one {Tag Streak} other {Tage Streak}}",
       "longest": "Längste: {count, plural, one {# Tag} other {# Tage}}",
-      "milestone": "{count}-Tage-Streak",
-      "milestoneNote": "Du warst {count} Handelstage in Folge da. Das ist die Gewohnheit, nicht der Gewinn."
+      "milestone": "{count, number}-Tage-Streak",
+      "milestoneNote": "Du warst {count, number} Handelstage in Folge da. Das ist die Gewohnheit, nicht der Gewinn."
     },
     "process": {
       "label": "Prozess",
@@ -722,7 +723,7 @@
       "heading": "Tägliche Checkliste",
       "empty": "Noch keine Routineschritte.",
       "setUp": "Richte deine Checkliste in den Einstellungen ein",
-      "doneOf": "{done} von {total} erledigt",
+      "doneOf": "{done, number} von {total, number} erledigt",
       "emptyPhase": "Keine Schritte in dieser Phase."
     }
   },
@@ -732,7 +733,7 @@
     "streak": {
       "heading": "Streak",
       "thisWeek": "Diese Woche",
-      "summary": "<num>{current}</num> {current, plural, one {Tag} other {Tage}} aktuell · längster <num>{longest}</num>"
+      "summary": "<num>{current, number}</num> {current, plural, one {Tag} other {Tage}} aktuell · längster <num>{longest, number}</num>"
     },
     "score": {
       "heading": "Konsistenz in diesem Monat",
@@ -743,20 +744,20 @@
         "planAdherence": "Planeinhaltung",
         "reviewHabit": "Rückblick"
       },
-      "loggedDays": "<num>{logged}</num> von <num>{elapsed}</num> Handelstagen erfasst"
+      "loggedDays": "<num>{logged, number}</num> von <num>{elapsed, number}</num> Handelstagen erfasst"
     },
     "review": {
       "heading": "Rückblick dieser Woche",
       "written": "Geschrieben. Er zählt zu nichts außer der Gewohnheit.",
       "pending": "Drei Fragen, fünf Minuten. Er zählt zu nichts außer der Gewohnheit.",
-      "recent": "<num>{reviewed}</num> der {weeks} Wochen davor mit Rückblick",
+      "recent": "<num>{reviewed, number}</num> der {weeks, number} Wochen davor mit Rückblick",
       "open": "Rückblick öffnen",
       "write": "Rückblick schreiben"
     },
     "nextUp": "Als Nächstes",
     "heatmap": {
       "heading": "Erfasste Handelstage",
-      "range": "Letzte {weeks} Wochen · ein Missed setup zählt genauso",
+      "range": "Letzte {weeks, number} Wochen · ein Missed setup zählt genauso",
       "logged": "Erfasst",
       "grace": "Joker-Tag (einer pro Monat)",
       "notLogged": "Nicht erfasst",
@@ -770,11 +771,11 @@
     },
     "badges": {
       "heading": "Badges",
-      "summary": "<num>{earned}</num> von {total} · verdient durch Journalführung, nie durch P&L",
+      "summary": "<num>{earned, number}</num> von {total, number} · verdient durch Journalführung, nie durch P&L",
       "new": "Neu",
       "monthEnd": "Wird nach Monatsende ausgewertet.",
       "notYet": "Noch nicht",
-      "progressLabel": "{title}: {value} von {target}"
+      "progressLabel": "{title}: {value, number} von {target, number}"
     }
   },
   "weeklyReview": {
@@ -805,9 +806,9 @@
       "heading": "Die Woche in Zahlen",
       "empty": "Keine Einträge in dieser Woche. Auch eine freie Woche ist einen Rückblick wert.",
       "loggedDays": "Erfasste Tage",
-      "ofDays": "von {count}",
+      "ofDays": "von {count, number}",
       "byTheBook": "By the book",
-      "byTheBookNote": "{byTheBook} von {taken} genommen",
+      "byTheBookNote": "{byTheBook, number} von {taken, number} genommen",
       "missedSetups": "Missed setups",
       "netPnl": "Net P&L",
       "allRealAccounts": "alle echten Konten",
@@ -887,7 +888,7 @@
   },
   "journal": {
     "title": "Trade-Journal",
-    "counts": "{total, plural, one {# Eintrag} other {# Einträge}} · {taken} genommen · {missed} missed",
+    "counts": "{total, plural, one {# Eintrag} other {# Einträge}} · {taken, number} genommen · {missed, number} missed",
     "import": "Import",
     "emptyFiltered": "Keine Einträge passen zu diesen Filtern. Ein Missed setup zählt genauso wie ein Trade.",
     "emptyFresh": "Noch keine Einträge. Erfasse einen Trade oder ein Missed setup; beides zählt als Eintrag.",
@@ -918,7 +919,7 @@
     },
     "day": {
       "entries": "{count, plural, one {# Eintrag} other {# Einträge}}",
-      "missed": " · {count} missed"
+      "missed": " · {count, number} missed"
     },
     "sheet": {
       "openPage": "Seite öffnen"

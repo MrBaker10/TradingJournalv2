@@ -1,6 +1,6 @@
 # Interface language
 
-Status: ready-for-agent
+Status: done
 
 ## Problem Statement
 
@@ -187,7 +187,9 @@ browser; the demo user's stored language never changes (ADR 0008).
 11. Export trades as CSV in German and in English: both files identical.
 12. Import the same broker CSV in German and English: the same trades.
 13. Sign in as the demo user, switch to German in Settings: German for this browser. In a
-    second browser as the demo user: still English. The demo user's row still shows `en`.
+    second browser set to English as the demo user: still English (without a cookie the
+    demo user follows the browser's language, like a signed-out visitor). The demo
+    user's row still shows `en`.
 14. Repeat steps 5 and 10 at phone width and in the light theme; no new console errors.
 
 ## Out of Scope

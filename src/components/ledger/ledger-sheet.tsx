@@ -27,7 +27,9 @@ import { useMessage } from "@/hooks/use-message";
 import { useRetainedTarget } from "@/hooks/use-retained-target";
 import { useTwoClickConfirm } from "@/hooks/use-two-click-confirm";
 import { moneyTone } from "@/lib/dashboard/sign-tone";
+import type { Language } from "@/lib/i18n/languages";
 import { formatCents, formatCentsPlain } from "@/lib/money";
+import { formatDecimalString } from "@/lib/numbers";
 import { formatDateWithYear } from "@/lib/time";
 import {
   LEDGER_DELETE_FAILED,
@@ -47,13 +49,14 @@ export type LedgerSheetTarget =
       kind: "new";
     };
 
-function draftOf(entry: LedgerEntryRow): LedgerDraft {
+/** An entry as the form starts it; the amount with the language's separator. */
+function draftOf(entry: LedgerEntryRow, language: Language): LedgerDraft {
   return {
     kind: entry.kind,
     category: entry.category ?? "",
     accountId: entry.accountId === null ? "" : String(entry.accountId),
     entryDate: entry.entryDate,
-    amount: formatCentsPlain(entry.amountCents),
+    amount: formatDecimalString(formatCentsPlain(entry.amountCents), language),
     note: entry.note ?? "",
   };
 }
@@ -217,7 +220,7 @@ function LedgerSheetBody({
         initial={
           nextDraft ??
           (entry
-            ? draftOf(entry)
+            ? draftOf(entry, language)
             : {
                 kind: "expense",
                 category: "",

@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, CircleAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Toaster as SonnerToaster, toast } from "sonner";
 import type { MessageKey } from "@/lib/i18n/message-keys";
 
@@ -14,8 +15,10 @@ import type { MessageKey } from "@/lib/i18n/message-keys";
 // and the polite live region. Its enter and leave durations are set in
 // globals.css, because Sonner injects its stylesheet at runtime.
 export function ToastViewport() {
+  const t = useTranslations("shell");
   return (
     <SonnerToaster
+      containerAriaLabel={t("notifications")}
       position="bottom-right"
       gap={10}
       duration={TOAST_HOLD_MS}

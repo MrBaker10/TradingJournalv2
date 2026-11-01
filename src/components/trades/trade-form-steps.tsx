@@ -34,7 +34,7 @@ import type { PriceBandInput } from "@/domain/price-band";
 import { useFixedListLabels } from "@/lib/i18n/fixed-lists";
 import { useTradeValueLabel } from "@/lib/i18n/trade-values";
 import { formatCents, formatCentsPlain, type MoneyCurrency } from "@/lib/money";
-import { formatFixed } from "@/lib/numbers";
+import { formatDecimalString, formatFixed } from "@/lib/numbers";
 import {
   isRequiredField,
   parseNumber,
@@ -462,6 +462,7 @@ function Commissions({
   disabled,
 }: StepProps) {
   const t = useTranslations("tradeForm.execution");
+  const language = useLocale();
   /**
    * What an account's commission field shows while nothing is typed into it:
    * the same `commissionOnSave` the server runs, so the prefilled amount is
@@ -528,7 +529,12 @@ function Commissions({
                 placeholder="—"
                 value={
                   typed ??
-                  (prefilled === null ? "" : formatCentsPlain(prefilled.cents))
+                  (prefilled === null
+                    ? ""
+                    : formatDecimalString(
+                        formatCentsPlain(prefilled.cents),
+                        language,
+                      ))
                 }
                 disabled={disabled}
                 aria-invalid={errors.commissions ? true : undefined}
