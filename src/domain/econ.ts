@@ -97,6 +97,14 @@ export function groupByDay<T extends { occursAt: Date }>(
   return days;
 }
 
+/** The impact levels the feed writes; anything else is shown as written. */
+export const ECON_IMPACTS = ["High", "Medium", "Low", "Holiday"] as const;
+export type EconImpact = (typeof ECON_IMPACTS)[number];
+
+export function isEconImpact(impact: string): impact is EconImpact {
+  return (ECON_IMPACTS as readonly string[]).includes(impact);
+}
+
 /** The feed's top impact level. Holiday is not high impact — nothing moves. */
 export const HIGH_IMPACT = "High";
 

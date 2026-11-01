@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { MetricRow } from "@/components/dashboard/metric-row";
 import {
   Sheet,
@@ -36,6 +37,8 @@ export function EconSheet({
   onClose: () => void;
 }) {
   const view = useRetainedTarget(target, (shown) => shown.event.id);
+  const language = useLocale();
+  const t = useTranslations("econ");
 
   return (
     <Sheet open={target !== null} onOpenChange={(next) => !next && onClose()}>
@@ -47,34 +50,36 @@ export function EconSheet({
                 {view.event.title}
               </SheetTitle>
               <SheetDescription className="font-mono tabular-nums">
-                {formatEventDayLabel(view.date)} ·{" "}
+                {formatEventDayLabel(view.date, language)} ·{" "}
                 {formatEventTime(view.event.occursAt, timeZone)} {timeZone}
               </SheetDescription>
             </div>
             <dl className="text-[13px]">
-              <MetricRow label="Currency">{view.event.currency}</MetricRow>
+              <MetricRow label={t("sheet.currency")}>
+                {view.event.currency}
+              </MetricRow>
               <div className="flex items-baseline justify-between gap-4 border-b border-dashed py-1">
-                <dt className="text-muted-foreground">Impact</dt>
+                <dt className="text-muted-foreground">{t("table.impact")}</dt>
                 <dd>
                   <ImpactTag impact={view.event.impact} />
                 </dd>
               </div>
-              <MetricRow label="Forecast">
+              <MetricRow label={t("table.forecast")}>
                 <Figure value={view.event.forecast} />
               </MetricRow>
-              <MetricRow label="Previous">
+              <MetricRow label={t("table.previous")}>
                 <Figure value={view.event.previous} />
               </MetricRow>
               <div className="flex items-baseline justify-between gap-4 border-b border-dashed py-1">
-                <dt className="text-muted-foreground">Status</dt>
+                <dt className="text-muted-foreground">{t("sheet.status")}</dt>
                 <dd>
-                  {isPast(view.event.occursAt, now) ? "Released" : "Upcoming"}
+                  {isPast(view.event.occursAt, now)
+                    ? t("sheet.released")
+                    : t("sheet.upcoming")}
                 </dd>
               </div>
             </dl>
-            <p className="text-muted-foreground text-xs">
-              From Forex Factory's weekly calendar, synced once a day.
-            </p>
+            <p className="text-muted-foreground text-xs">{t("sheet.source")}</p>
           </div>
         )}
       </SheetContent>

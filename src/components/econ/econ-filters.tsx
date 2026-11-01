@@ -1,9 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Toggle } from "@/components/ui/toggle";
-import type { EconTab } from "@/domain/econ";
+import { ECON_TABS } from "@/domain/econ";
 import { buildEconHref, type EconState, toggleCurrency } from "@/lib/econ/href";
+import { useRouter } from "@/lib/i18n/navigation";
 
 interface EconFiltersProps {
   state: EconState;
@@ -11,16 +12,10 @@ interface EconFiltersProps {
   currencies: string[];
 }
 
-const TABS: { value: EconTab; label: string }[] = [
-  { value: "today", label: "Today" },
-  { value: "this", label: "This week" },
-  { value: "next", label: "Next week" },
-  { value: "both", label: "Both" },
-];
-
 // Same shape as src/components/prop-firms/prop-firm-filters.tsx: every change
 // goes into searchParams, the server does the filtering.
 export function EconFilters({ state, currencies }: EconFiltersProps) {
+  const t = useTranslations("econ");
   const router = useRouter();
 
   // A selected currency the week no longer has stays on screen, or it could
@@ -35,17 +30,17 @@ export function EconFilters({ state, currencies }: EconFiltersProps) {
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
         <fieldset
-          aria-label="Show"
+          aria-label={t("tabs.label")}
           className="flex flex-wrap rounded-lg border p-0.5"
         >
-          {TABS.map((tab) => (
+          {ECON_TABS.map((tab) => (
             <Toggle
-              key={tab.value}
-              pressed={state.tab === tab.value}
-              onPressedChange={() => go({ tab: tab.value })}
+              key={tab}
+              pressed={state.tab === tab}
+              onPressedChange={() => go({ tab })}
               className="h-10 text-muted-foreground aria-pressed:text-foreground lg:h-8"
             >
-              {tab.label}
+              {t(`tabs.${tab}`)}
             </Toggle>
           ))}
         </fieldset>
@@ -55,12 +50,15 @@ export function EconFilters({ state, currencies }: EconFiltersProps) {
           onPressedChange={() => go({ highOnly: !state.highOnly })}
           className="h-10 font-normal text-muted-foreground aria-pressed:text-foreground lg:h-8"
         >
-          High impact only
+          {t("highOnly")}
         </Toggle>
       </div>
 
       {chips.length > 0 && (
-        <fieldset aria-label="Currency" className="flex flex-wrap gap-1.5">
+        <fieldset
+          aria-label={t("currencyFilter")}
+          className="flex flex-wrap gap-1.5"
+        >
           {chips.map((currency) => (
             <Toggle
               key={currency}

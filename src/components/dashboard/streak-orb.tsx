@@ -1,6 +1,7 @@
 "use client";
 
 import { useReducedMotion } from "motion/react";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { useThemeChange } from "@/hooks/use-theme-change";
 import { ringPositions } from "@/lib/dashboard/ring";
@@ -93,6 +94,7 @@ export function StreakOrb({
 }) {
   const host = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
+  const t = useTranslations("dashboard.streak");
   const [live, setLive] = useState(false);
   const themeVersion = useThemeChange();
   const gathered = useRef(false);
@@ -211,7 +213,7 @@ export function StreakOrb({
           {streak}
         </span>
         <span className="text-[11px] text-muted-foreground uppercase tracking-wider">
-          day streak
+          {t("orbLabel", { count: streak })}
         </span>
       </div>
     </div>

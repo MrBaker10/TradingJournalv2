@@ -1,12 +1,15 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { undoImportBatch } from "@/actions/import";
 import { Button } from "@/components/ui/button";
 import { PendingIndicator } from "@/components/ui/pending-indicator";
 import { notifyProcess } from "@/components/ui/toast";
 import type { ImportBatchSummary } from "@/db/queries/import";
+import { useFilenameLabel } from "@/hooks/use-filename-label";
+import { useMessage } from "@/hooks/use-message";
+import { useRouter } from "@/lib/i18n/navigation";
 import { calendarDateOf, formatDayLabel } from "@/lib/time";
 import { StepError } from "./step-error";
 
@@ -31,9 +34,19 @@ interface BatchListProps {
  */
 export function BatchList({ batches, timeZone }: BatchListProps) {
   const router = useRouter();
+  const language = useLocale();
   const [armed, setArmed] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const message = useMessage();
+  const filenameLabel = useFilenameLabel();
+  const t = useTranslations("import");
+  // The shape is stored as text; one the dictionary does not know is shown
+  // as stored.
+  const shapeLabel = (shape: string) => {
+    const key = `shapes.${shape}` as Parameters<typeof t>[0];
+    return t.has(key) ? t(key) : shape;
+  };
 
   function remove(batchId: number) {
     if (armed !== batchId) {
@@ -46,12 +59,12 @@ export function BatchList({ batches, timeZone }: BatchListProps) {
       const response = await undoImportBatch({ batchId });
       setArmed(null);
       if (!response.success) {
-        setError(response.error);
+        setError(message(response.error));
         return;
       }
       // Confirms the action, never the outcome (Design.md §3.11).
       const { removed } = response.data;
-      notifyProcess(`Removed ${removed} ${removed === 1 ? "trade" : "trades"}`);
+      notifyProcess(t("batches.removed", { count: removed }));
       router.refresh();
     });
   }
@@ -59,15 +72,13 @@ export function BatchList({ batches, timeZone }: BatchListProps) {
   return (
     <section className="flex flex-col gap-3 border-t pt-6">
       <div className="flex flex-col gap-1">
-        <h2 className="font-medium text-sm">Past imports</h2>
-        <p className="text-muted-foreground text-xs">
-          Undo removes only the trades you have not worked on since.
-        </p>
+        <h2 className="font-medium text-sm">{t("batches.heading")}</h2>
+        <p className="text-muted-foreground text-xs">{t("batches.hint")}</p>
       </div>
 
       {batches.length === 0 ? (
         <p className="py-4 text-center text-muted-foreground text-sm">
-          Nothing imported yet.
+          {t("batches.empty")}
         </p>
       ) : (
         <ul className="flex flex-col rounded-xl border">
@@ -77,13 +88,18 @@ export function BatchList({ batches, timeZone }: BatchListProps) {
               className="flex items-center justify-between gap-3 border-b px-4 py-2.5 last:border-b-0"
             >
               <span className="flex min-w-0 flex-col gap-0.5">
-                <span className="truncate text-sm">{batch.filename}</span>
+                <span className="truncate text-sm">
+                  {filenameLabel(batch.filename)}
+                </span>
                 <span className="text-muted-foreground text-xs">
                   {batch.accountName} ·{" "}
                   <span className="font-mono tabular-nums">
-                    {formatDayLabel(calendarDateOf(batch.createdAt, timeZone))}
+                    {formatDayLabel(
+                      calendarDateOf(batch.createdAt, timeZone),
+                      language,
+                    )}
                   </span>{" "}
-                  · {batch.detectedShape}
+                  · {shapeLabel(batch.detectedShape)}
                 </span>
               </span>
               <Button
@@ -95,12 +111,15 @@ export function BatchList({ batches, timeZone }: BatchListProps) {
                 onClick={() => remove(batch.id)}
               >
                 {isPending && armed === batch.id ? (
-                  <PendingIndicator label="Removing…" />
+                  <PendingIndicator label={t("batches.removing")} />
                 ) : armed === batch.id ? (
-                  "Click again to remove"
+                  t("batches.confirm")
                 ) : (
                   <span className="font-mono tabular-nums">
-                    Remove {batch.removable} of {batch.total}
+                    {t("batches.remove", {
+                      removable: batch.removable,
+                      total: batch.total,
+                    })}
                   </span>
                 )}
               </Button>

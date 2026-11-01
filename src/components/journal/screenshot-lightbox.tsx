@@ -2,6 +2,7 @@
 
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { XIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 
 interface ScreenshotLightboxProps {
@@ -14,6 +15,7 @@ interface ScreenshotLightboxProps {
 // the sheet only with a second press, and focus returns to the thumbnail. A
 // click on the dimmed backdrop closes it too; a click on the image does not.
 export function ScreenshotLightbox({ url, onClose }: ScreenshotLightboxProps) {
+  const t = useTranslations();
   return (
     <DialogPrimitive.Root
       open={url !== null}
@@ -24,7 +26,7 @@ export function ScreenshotLightbox({ url, onClose }: ScreenshotLightboxProps) {
       <DialogPrimitive.Portal>
         <DialogPrimitive.Backdrop className="fixed inset-0 z-[60] bg-black/85 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0" />
         <DialogPrimitive.Popup
-          aria-label="Screenshot"
+          aria-label={t("journal.lightbox")}
           className="fixed inset-0 z-[60] flex items-center justify-center p-4 outline-none transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 sm:p-8"
           onClick={(event) => {
             if (event.target === event.currentTarget) onClose();
@@ -48,7 +50,7 @@ export function ScreenshotLightbox({ url, onClose }: ScreenshotLightboxProps) {
             }
           >
             <XIcon />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{t("common.close")}</span>
           </DialogPrimitive.Close>
         </DialogPrimitive.Popup>
       </DialogPrimitive.Portal>

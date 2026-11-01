@@ -140,10 +140,14 @@ export const tradeAccounts = pgTable(
   ],
 );
 
+// The fixed lists in src/db/trade-tag-definitions.ts. `key` is the natural key
+// the seeder and the dictionaries agree on, like `badge_defs.key`; `label` is
+// the English reference CSV export writes.
 export const confluenceTags = pgTable(
   "confluence_tags",
   {
     id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    key: text("key").notNull().unique(),
     group: text("group").notNull(),
     label: text("label").notNull(),
   },
@@ -176,6 +180,7 @@ export const tradeConfluences = pgTable(
 
 export const mistakeTags = pgTable("mistake_tags", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  key: text("key").notNull().unique(),
   label: text("label").notNull().unique(),
 });
 

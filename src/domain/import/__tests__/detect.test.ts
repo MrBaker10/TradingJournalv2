@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { detectOrders, detectShape, type FillColumns } from "../detect.ts";
+import {
+  detectOrders,
+  detectShape,
+  type FillColumns,
+  UnrecognisedFileError,
+} from "../detect.ts";
 
 function fillColumns(header: string[]): FillColumns {
   const detected = detectShape(header);
@@ -35,6 +40,17 @@ const TRADOVATE_HEADER = [
   "Product Description",
   "commission",
 ];
+
+/** Why `detectShape` rejected a header; fails when it did not. */
+function rejection(header: string[]) {
+  try {
+    detectShape(header);
+  } catch (thrown) {
+    if (thrown instanceof UnrecognisedFileError) return thrown.detail;
+    throw thrown;
+  }
+  throw new Error("header was recognised");
+}
 
 describe("detectShape", () => {
   it("recognises a Tradovate fills export", () => {
@@ -82,35 +98,54 @@ describe("detectShape", () => {
       (name) => name !== "_timestamp",
     );
 
-    expect(() => detectShape(withoutTimestamp)).toThrow(/missing: _timestamp/);
-    expect(() => detectShape(withoutTimestamp)).toThrow(/_orderId/);
+    expect(rejection(withoutTimestamp)).toMatchObject({
+      kind: "unknown",
+      fillMissing: ["_timestamp"],
+      found: { listed: expect.arrayContaining(["_orderId"]) },
+    });
   });
 
   it("rejects a file whose delimiter never split the header", () => {
     // One field means detectDelimiter found nothing to split on. The message
     // has to make that visible rather than reporting six missing columns.
-    expect(() => detectShape([TRADOVATE_HEADER.join(";")])).toThrow(
-      /not recognised/,
-    );
+    expect(rejection([TRADOVATE_HEADER.join(";")])).toMatchObject({
+      kind: "unknown",
+      found: { listed: [TRADOVATE_HEADER.join(";")], more: 0 },
+    });
   });
 
-  it("says the other two shapes are not supported yet", () => {
-    expect(() =>
-      detectShape(["Symbol", "Side", "Qty", "Entry Price", "Exit Price"]),
-    ).toThrow(/Round-trip and TradingView exports are not supported yet/);
+  it("rejects a round-trip export, which is not supported yet", () => {
+    expect(
+      rejection(["Symbol", "Side", "Qty", "Entry Price", "Exit Price"]).kind,
+    ).toBe("unknown");
   });
 
   it("has nothing to say about an empty header", () => {
-    expect(() => detectShape([])).toThrow(/no columns at all/);
+    expect(rejection([])).toMatchObject({
+      found: { listed: [], more: 0 },
+    });
   });
 
   it("names both expected header sets when nothing matches", () => {
-    expect(() => detectShape(["Symbol", "Side"])).toThrow(
-      /Tradovate fills export needs the columns _id, _timestamp/,
-    );
-    expect(() => detectShape(["Symbol", "Side"])).toThrow(
-      /FTMO export needs Ticket, Öffnen, Typ, Lots, Symbol, Preis, SL, Schließung, Preis/,
-    );
+    const detail = rejection(["Symbol", "Side"]);
+    expect(detail).toMatchObject({
+      kind: "unknown",
+      fillColumns: expect.arrayContaining(["_id", "_timestamp"]),
+      ftmoColumns: [
+        "Ticket",
+        "Öffnen",
+        "Typ",
+        "Lots",
+        "Symbol",
+        "Preis",
+        "SL",
+        "Schließung",
+        "Preis",
+        "Swap",
+        "Kommission",
+        "Gewinn",
+      ],
+    });
   });
 });
 
@@ -164,7 +199,7 @@ describe("detectShape — FTMO", () => {
 
   it("rejects the header when a Preis column is missing", () => {
     const onePrice = FTMO_HEADER.filter((_, index) => index !== 9);
-    expect(() => detectShape(onePrice)).toThrow(/not recognised/);
+    expect(rejection(onePrice).kind).toBe("unknown");
   });
 
   it("rejects the prices when they are not beside their times", () => {
@@ -172,7 +207,8 @@ describe("detectShape — FTMO", () => {
     const moved = [...FTMO_HEADER];
     moved.splice(5, 1);
     moved.splice(9, 0, "Preis");
-    expect(() => detectShape(moved)).toThrow(/Preis columns are not in place/);
+    // Every name is there, so nothing is missing: the columns are misplaced.
+    expect(rejection(moved)).toMatchObject({ ftmoMissing: [] });
   });
 
   it("does not recognise a header whose umlaut was mis-decoded", () => {
@@ -181,7 +217,9 @@ describe("detectShape — FTMO", () => {
     const garbled = FTMO_HEADER.map((name) =>
       name.replace("Ö", "\uFFFD").replace("ß", "\uFFFD"),
     );
-    expect(() => detectShape(garbled)).toThrow(/missing: Öffnen, Schließung/);
+    expect(rejection(garbled)).toMatchObject({
+      ftmoMissing: ["Öffnen", "Schließung"],
+    });
   });
 
   it("keeps the Tradovate export on the fills shape", () => {
@@ -211,7 +249,7 @@ describe("detectOrders", () => {
   it("is not a shape an import can be on its own", () => {
     // An Orders export has no UTC column and no fill ids; it only ever adds
     // stops to a fills export.
-    expect(() => detectShape(ORDERS_HEADER)).toThrow(/not recognised/);
+    expect(rejection(ORDERS_HEADER).kind).toBe("unknown");
   });
 
   it("does not take a fills export for one", () => {

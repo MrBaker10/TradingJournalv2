@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { LedgerAccount, LedgerEntryRow } from "@/db/queries/ledger";
@@ -34,6 +35,7 @@ export function LedgerEntries({
   /** Today in the user's timezone, the date a new entry starts with. */
   today: IsoDate;
 }) {
+  const t = useTranslations("ledger");
   const [open, setOpen] = useState<number | "new" | null>(null);
   // The open entry's last row: an edit can move it out of the active filter,
   // and the sheet must still confirm the save. A delete closes the sheet
@@ -60,7 +62,7 @@ export function LedgerEntries({
         {header}
         <Button size="lg" className="h-10 px-4" onClick={() => setOpen("new")}>
           <Plus aria-hidden="true" />
-          Add entry
+          {t("add")}
         </Button>
       </div>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-end">
@@ -69,9 +71,7 @@ export function LedgerEntries({
       </div>
       {entries.length === 0 ? (
         <p className="mx-auto max-w-md py-10 text-center text-muted-foreground text-sm">
-          {filtered
-            ? "No entries match this filter. Widen the dates or pick All accounts."
-            : "Nothing in the ledger yet. Add what prop trading costs you — evaluations, resets, activations, subscriptions, data — and every payout you receive."}
+          {filtered ? t("emptyFiltered") : t("emptyFresh")}
         </p>
       ) : (
         <LedgerTable

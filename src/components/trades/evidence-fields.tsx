@@ -1,12 +1,14 @@
 "use client";
 
 import { ImagePlus, Link2, Loader2, Plus, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 import { FieldError, FieldLabel } from "@/components/trades/form-blocks";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
 import { MAX_SCREENSHOTS_PER_TRADE } from "@/domain/trades";
+import { useMessage } from "@/hooks/use-message";
 import { useTwoClickConfirmFor } from "@/hooks/use-two-click-confirm";
 import { domainLabel } from "@/lib/links";
 import { cn } from "@/lib/utils";
@@ -51,11 +53,12 @@ export function ScreenshotTiles({
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const removeConfirm = useTwoClickConfirmFor<string | number>();
+  const t = useTranslations("tradeForm.evidence");
   const free = MAX_SCREENSHOTS_PER_TRADE - screenshots.length;
 
   return (
     <div className="flex flex-col gap-2">
-      <FieldLabel>Screenshots</FieldLabel>
+      <FieldLabel>{t("screenshots")}</FieldLabel>
       {screenshots.length > 0 && (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {screenshots.map((screenshot) => {
@@ -81,7 +84,7 @@ export function ScreenshotTiles({
                     )
                   }
                   aria-label={
-                    armed ? "Confirm remove screenshot" : "Remove screenshot"
+                    armed ? t("confirmRemoveScreenshot") : t("removeScreenshot")
                   }
                   className={cn(
                     "absolute top-1.5 right-1.5 max-lg:h-10 transition-opacity duration-150 focus-visible:opacity-100 group-hover:opacity-100",
@@ -89,7 +92,7 @@ export function ScreenshotTiles({
                   )}
                 >
                   <X aria-hidden="true" />
-                  {armed && "Remove"}
+                  {armed && t("remove")}
                 </Button>
               </div>
             );
@@ -97,9 +100,7 @@ export function ScreenshotTiles({
         </div>
       )}
       {!uploads && (
-        <p className="text-muted-foreground text-xs">
-          Screenshots are off on the demo account.
-        </p>
+        <p className="text-muted-foreground text-xs">{t("demoOff")}</p>
       )}
       {uploads && free > 0 && (
         <button
@@ -129,10 +130,14 @@ export function ScreenshotTiles({
             <ImagePlus className="size-4" aria-hidden="true" />
           )}
           <span>
-            Drop, click or paste with <Kbd>⌘V</Kbd> ·{" "}
-            <span className="font-mono tabular-nums">
-              {screenshots.length}/{MAX_SCREENSHOTS_PER_TRADE}
-            </span>
+            {t.rich("drop", {
+              count: screenshots.length,
+              max: MAX_SCREENSHOTS_PER_TRADE,
+              kbd: (chunks) => <Kbd>{chunks}</Kbd>,
+              num: (chunks) => (
+                <span className="font-mono tabular-nums">{chunks}</span>
+              ),
+            })}
           </span>
         </button>
       )}
@@ -171,13 +176,15 @@ export function TradeLinks({
   const [label, setLabel] = useState("");
   const [invalid, setInvalid] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const toText = useMessage();
+  const t = useTranslations("tradeForm.evidence");
 
   function add() {
     const trimmed = url.trim();
     if (trimmed === "") return;
     const parsed = httpsUrlSchema.safeParse(trimmed);
     if (!parsed.success) {
-      setInvalid(parsed.error.issues[0].message);
+      setInvalid(toText(parsed.error.issues[0].message));
       return;
     }
     setInvalid(null);
@@ -192,7 +199,7 @@ export function TradeLinks({
 
   return (
     <div className="flex flex-col gap-2">
-      <FieldLabel htmlFor="link-url">Links</FieldLabel>
+      <FieldLabel htmlFor="link-url">{t("links")}</FieldLabel>
       {links.map((link) => (
         <div
           key={link.id}
@@ -210,7 +217,7 @@ export function TradeLinks({
             size="icon-sm"
             disabled={disabled || isPending}
             onClick={() => startTransition(() => onRemove(link.id))}
-            aria-label="Remove link"
+            aria-label={t("removeLink")}
             className="ml-auto text-muted-foreground hover:text-negative max-lg:size-10"
           >
             <X aria-hidden="true" />
@@ -222,7 +229,7 @@ export function TradeLinks({
           id="link-url"
           type="url"
           inputMode="url"
-          placeholder="https://… then Enter"
+          placeholder={t("urlPlaceholder")}
           value={url}
           aria-invalid={message ? true : undefined}
           aria-describedby={message ? "link-error" : undefined}
@@ -243,8 +250,8 @@ export function TradeLinks({
           className="h-10 flex-1"
         />
         <Input
-          aria-label="Link label (optional)"
-          placeholder="Label (optional)"
+          aria-label={t("labelLabel")}
+          placeholder={t("labelPlaceholder")}
           value={label}
           // The label cap of tradeLinkSchema and addTradeLinkSchema.
           maxLength={200}
@@ -263,7 +270,7 @@ export function TradeLinks({
           ) : (
             <Plus aria-hidden="true" />
           )}
-          Add
+          {t("add")}
         </Button>
       </div>
       <FieldError id="link-error" message={message ?? undefined} />

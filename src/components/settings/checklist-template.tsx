@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowDown, ArrowUp, Pencil, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import {
   addChecklistStep,
@@ -14,11 +15,11 @@ import { Input } from "@/components/ui/input";
 import { PendingIndicator } from "@/components/ui/pending-indicator";
 import { notifyError, notifyProcess } from "@/components/ui/toast";
 import type { ChecklistItem } from "@/db/queries/checklist";
+import { useMessage } from "@/hooks/use-message";
 import { useTwoClickConfirm } from "@/hooks/use-two-click-confirm";
 import {
   CHECKLIST_MOVE_FAILED,
   CHECKLIST_PHASE_FULL,
-  CHECKLIST_PHASE_LABELS,
   CHECKLIST_PHASES,
   CHECKLIST_SAVE_FAILED,
   type ChecklistItemInput,
@@ -58,6 +59,7 @@ function ChecklistPhase({
   items: ChecklistItem[];
 }) {
   const addInput = useRef<HTMLInputElement>(null);
+  const t = useTranslations("checklist.phases");
   return (
     <section
       aria-labelledby={`checklist-${phase}`}
@@ -65,7 +67,7 @@ function ChecklistPhase({
     >
       <div className="flex items-baseline justify-between gap-3">
         <h3 id={`checklist-${phase}`} className="text-muted-foreground text-xs">
-          {CHECKLIST_PHASE_LABELS[phase]}
+          {t(phase)}
         </h3>
         <span className="font-mono text-muted-foreground text-xs tabular-nums">
           {items.length}/{MAX_CHECKLIST_ITEMS_PER_PHASE}
@@ -106,7 +108,9 @@ function ChecklistRow({
 }) {
   const [editing, setEditing] = useState(false);
   const [pending, startTransition] = useTransition();
+  const message = useMessage();
   const removeConfirm = useTwoClickConfirm();
+  const t = useTranslations("settings.checklist");
   const renameButton = useRef<HTMLButtonElement>(null);
 
   function closeEdit() {
@@ -119,13 +123,13 @@ function ChecklistRow({
       try {
         const result = await deleteChecklistStep({ itemId: item.id });
         if (!result.success) {
-          notifyError(result.error);
+          notifyError(message(result.error));
           return;
         }
-        notifyProcess("Step removed");
+        notifyProcess(t("removed"));
         onDeleted();
       } catch {
-        notifyError("Couldn't delete the step. Try again.");
+        notifyError(t("deleteFailed"));
       }
     });
   }
@@ -149,7 +153,11 @@ function ChecklistRow({
           onClick={() => removeConfirm.press(remove)}
           className="h-10 border-negative/50 text-negative hover:text-negative lg:h-7"
         >
-          {pending ? <PendingIndicator label="Removing…" /> : "Remove?"}
+          {pending ? (
+            <PendingIndicator label={t("removing")} />
+          ) : (
+            t("confirmRemove")
+          )}
         </Button>
       ) : (
         <>
@@ -160,7 +168,7 @@ function ChecklistRow({
             variant="ghost"
             size="icon-sm"
             onClick={() => setEditing(true)}
-            aria-label={`Rename ${item.text}`}
+            aria-label={t("rename", { step: item.text })}
             className={ROW_TOOL}
           >
             <Pencil aria-hidden="true" />
@@ -170,7 +178,7 @@ function ChecklistRow({
             variant="ghost"
             size="icon-sm"
             onClick={() => removeConfirm.press(remove)}
-            aria-label={`Remove ${item.text}`}
+            aria-label={t("remove", { step: item.text })}
             className={`${ROW_TOOL} hover:text-negative`}
           >
             <X aria-hidden="true" />
@@ -196,6 +204,8 @@ function MoveControls({
   isLast: boolean;
 }) {
   const [moving, startMove] = useTransition();
+  const message = useMessage();
+  const t = useTranslations("settings.checklist");
   const [pressed, setPressed] = useState<ChecklistMoveDirection | null>(null);
   const buttons = useRef<
     Record<ChecklistMoveDirection, HTMLButtonElement | null>
@@ -229,12 +239,12 @@ function MoveControls({
       try {
         const result = await moveChecklistStep({ itemId: item.id, direction });
         if (!result.success) {
-          notifyError(result.error);
+          notifyError(message(result.error));
           return;
         }
         refocus.current = true;
       } catch {
-        notifyError(CHECKLIST_MOVE_FAILED);
+        notifyError(message(CHECKLIST_MOVE_FAILED));
       }
     });
   }
@@ -251,11 +261,15 @@ function MoveControls({
       disabled={direction === "up" ? isFirst : isLast}
       aria-busy={moving && pressed === direction}
       onClick={() => move(direction)}
-      aria-label={`Move ${item.text} ${direction}`}
+      aria-label={
+        direction === "up"
+          ? t("moveUp", { step: item.text })
+          : t("moveDown", { step: item.text })
+      }
       className={ROW_TOOL}
     >
       {moving && pressed === direction ? (
-        <PendingIndicator label="Moving…" />
+        <PendingIndicator label={t("moving")} />
       ) : (
         <Icon aria-hidden="true" />
       )}
@@ -284,8 +298,11 @@ function StepForm({
   const localRef = useRef<HTMLInputElement>(null);
   const ref = inputRef ?? localRef;
   const [text, setText] = useState(item?.text ?? "");
+  // A message key; turned into text below.
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
+  const message = useMessage();
+  const t = useTranslations("settings.checklist");
 
   useEffect(() => {
     if (item) ref.current?.focus();
@@ -313,26 +330,25 @@ function StepForm({
           if (result.field) {
             setError(result.error);
             ref.current?.focus();
-          } else notifyError(result.error);
+          } else notifyError(message(result.error));
           return;
         }
         setError("");
-        notifyProcess(item ? "Step renamed" : "Step added");
+        notifyProcess(item ? t("renamed") : t("added"));
         if (item) onClose?.();
         else {
           setText("");
           ref.current?.focus();
         }
       } catch {
-        notifyError(CHECKLIST_SAVE_FAILED);
+        notifyError(message(CHECKLIST_SAVE_FAILED));
       }
     });
   }
 
-  const label = item
-    ? `Rename ${item.text}`
-    : `New ${CHECKLIST_PHASE_LABELS[phase].toLowerCase()} step`;
-  const message = error || (full ? CHECKLIST_PHASE_FULL : "");
+  const label = item ? t("rename", { step: item.text }) : t(`newStep.${phase}`);
+  const shown = error || (full ? CHECKLIST_PHASE_FULL : "");
+  const errorText = shown && message(shown);
 
   return (
     <form
@@ -353,9 +369,9 @@ function StepForm({
         readOnly={pending}
         autoComplete="off"
         enterKeyHint={item ? "done" : "enter"}
-        placeholder={item ? undefined : "+ Add a step, press Enter"}
+        placeholder={item ? undefined : t("placeholder")}
         aria-invalid={error ? true : undefined}
-        aria-describedby={message ? `${id}-error` : undefined}
+        aria-describedby={errorText ? `${id}-error` : undefined}
         onKeyDown={(event) => {
           if (item && event.key === "Escape") {
             event.preventDefault();
@@ -374,7 +390,7 @@ function StepForm({
         }}
         className={`h-10 lg:h-9 ${item ? "" : "border-dashed"}`}
       />
-      <FieldError id={`${id}-error`} message={message} />
+      <FieldError id={`${id}-error`} message={errorText} />
     </form>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { Info } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   Popover,
   PopoverContent,
@@ -8,7 +9,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { TERM_EXPLANATIONS, type TermKey } from "@/lib/terms";
+import type { TermKey } from "@/lib/terms";
 
 /**
  * The info icon beside a term (Design.md §3.14): opens the term's explanation
@@ -16,12 +17,14 @@ import { TERM_EXPLANATIONS, type TermKey } from "@/lib/terms";
  * click close it and focus returns to the icon. On the tooltip's surface.
  */
 export function TermInfo({ term }: { term: TermKey }) {
-  const { name, text } = TERM_EXPLANATIONS[term];
+  const t = useTranslations("terms");
+  const name = t(`${term}.name`);
+  const text = t(`${term}.text`);
   return (
     <Popover>
       <PopoverTrigger
         type="button"
-        aria-label={`About ${name}`}
+        aria-label={t("about", { name })}
         // A 16 px icon with a 40 px hit area (Design.md §5).
         className="relative inline-flex size-4 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-none transition-colors duration-150 after:absolute after:-inset-3 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:text-foreground"
       >

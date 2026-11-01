@@ -1,6 +1,7 @@
 import { ArrowRight, NotebookPen } from "lucide-react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { buttonVariants } from "@/components/ui/button";
+import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 /**
@@ -19,9 +20,10 @@ export function ReviewCard({
   reviewedRecently: number;
   recentWeekCount: number;
 }) {
+  const t = useTranslations("progress.review");
   return (
     <section
-      aria-label="This week's review"
+      aria-label={t("heading")}
       className="flex flex-col gap-3 rounded-xl border bg-card p-4 text-card-foreground"
     >
       <h2 className="flex items-center gap-2 text-sm">
@@ -29,18 +31,21 @@ export function ReviewCard({
           className="h-4 w-4 text-muted-foreground"
           aria-hidden="true"
         />
-        This week&apos;s review
+        {t("heading")}
       </h2>
       <p className="text-muted-foreground text-sm">
-        {reviewedThisWeek
-          ? "Written. It counts towards nothing but the habit."
-          : "Three questions, five minutes. It counts towards nothing but the habit."}
+        {reviewedThisWeek ? t("written") : t("pending")}
       </p>
       <p className="text-muted-foreground text-xs">
-        <span className="font-mono text-process tabular-nums">
-          {reviewedRecently}
-        </span>{" "}
-        of the {recentWeekCount - 1} weeks before reviewed
+        {t.rich("recent", {
+          reviewed: reviewedRecently,
+          weeks: recentWeekCount - 1,
+          num: (chunks) => (
+            <span className="font-mono text-process tabular-nums">
+              {chunks}
+            </span>
+          ),
+        })}
       </p>
       <Link
         href="/progress/weekly-review"
@@ -50,7 +55,7 @@ export function ReviewCard({
           "motion-reduce:hover:translate-y-0 motion-reduce:hover:shadow-none motion-reduce:active:scale-100 motion-reduce:active:not-aria-[haspopup]:translate-y-0",
         )}
       >
-        {reviewedThisWeek ? "Open review" : "Write review"}
+        {reviewedThisWeek ? t("open") : t("write")}
         <ArrowRight
           aria-hidden="true"
           className="transition-[translate] duration-150 group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0"

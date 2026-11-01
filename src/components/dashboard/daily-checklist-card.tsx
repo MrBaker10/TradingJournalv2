@@ -1,16 +1,14 @@
 "use client";
 
 import { Check } from "lucide-react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useOptimistic, useState, useTransition } from "react";
 import { setChecklistStepChecked } from "@/actions/checklist";
 import { InlineMessage } from "@/components/ui/inline-message";
 import type { DailyChecklistItem } from "@/db/queries/checklist";
-import {
-  CHECKLIST_PHASE_LABELS,
-  CHECKLIST_PHASES,
-  CHECKLIST_TICK_FAILED,
-} from "@/schemas/checklist";
+import { useMessage } from "@/hooks/use-message";
+import { Link } from "@/lib/i18n/navigation";
+import { CHECKLIST_PHASES, CHECKLIST_TICK_FAILED } from "@/schemas/checklist";
 import { PenStrike } from "./pen-strike";
 
 type Tick = { id: number; checked: boolean };
@@ -28,6 +26,9 @@ export function DailyChecklistCard({ items }: { items: DailyChecklistItem[] }) {
   );
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
+  const message = useMessage();
+  const t = useTranslations("dashboard.checklist");
+  const phaseLabel = useTranslations("checklist.phases");
 
   // Optimistic: the tick shows at once and falls back to the server-rendered
   // state when the transition ends, so a failed save rolls back by itself.
@@ -40,9 +41,9 @@ export function DailyChecklistCard({ items }: { items: DailyChecklistItem[] }) {
           itemId: tick.id,
           checked: tick.checked,
         });
-        if (!result.success) setError(result.error);
+        if (!result.success) setError(message(result.error));
       } catch {
-        setError(CHECKLIST_TICK_FAILED);
+        setError(message(CHECKLIST_TICK_FAILED));
       }
     });
   }
@@ -56,16 +57,16 @@ export function DailyChecklistCard({ items }: { items: DailyChecklistItem[] }) {
         id="daily-checklist-heading"
         className="text-[11px] text-muted-foreground uppercase tracking-wider"
       >
-        Daily checklist
+        {t("heading")}
       </h2>
       {items.length === 0 ? (
         <p className="text-muted-foreground text-sm">
-          No routine steps yet.{" "}
+          {t("empty")}{" "}
           <Link
             href="/settings"
             className="text-foreground underline underline-offset-2"
           >
-            Set up your checklist in Settings
+            {t("setUp")}
           </Link>
           .
         </p>
@@ -83,21 +84,19 @@ export function DailyChecklistCard({ items }: { items: DailyChecklistItem[] }) {
                 className="flex flex-col"
               >
                 <div className="mb-1 flex items-baseline justify-between gap-3 text-muted-foreground text-xs">
-                  <h3 id={`daily-checklist-${phase}`}>
-                    {CHECKLIST_PHASE_LABELS[phase]}
-                  </h3>
+                  <h3 id={`daily-checklist-${phase}`}>{phaseLabel(phase)}</h3>
                   <span className="font-mono tabular-nums">
                     <span aria-hidden="true">
                       {done}/{steps.length}
                     </span>
                     <span className="sr-only">
-                      {done} of {steps.length} done
+                      {t("doneOf", { done, total: steps.length })}
                     </span>
                   </span>
                 </div>
                 {steps.length === 0 ? (
                   <p className="py-1 text-muted-foreground text-sm">
-                    No steps in this phase.
+                    {t("emptyPhase")}
                   </p>
                 ) : (
                   <ul>

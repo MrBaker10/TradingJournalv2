@@ -1,3 +1,4 @@
+import { useLocale, useTranslations } from "next-intl";
 import { RuleStatusLines } from "@/components/rule-status/rule-status-lines";
 import type { RuleState } from "@/domain/rule-status";
 import type { AttemptStatus } from "@/lib/prop-firms/rule-status";
@@ -14,6 +15,8 @@ export function AccountRuleStatus({
   attempt: AttemptStatus;
   state: RuleState | null;
 }) {
+  const language = useLocale();
+  const t = useTranslations("dashboard.ruleStatus");
   return (
     <section
       aria-labelledby="account-rule-status"
@@ -22,10 +25,10 @@ export function AccountRuleStatus({
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <RuleDot state={state} />
         <h3 id="account-rule-status" className={PART_HEADING}>
-          Rule status
+          {t("heading")}
         </h3>
         <span className={HELP_TEXT}>
-          Since {formatDateWithYear(attempt.start)}
+          {t("since", { date: formatDateWithYear(attempt.start, language) })}
         </span>
       </div>
       <RuleStatusLines status={attempt.status} />

@@ -1,6 +1,7 @@
 "use client";
 
 import { ArchiveRestore, ArrowDown, ArrowUp } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import {
   archiveAccount,
@@ -11,6 +12,7 @@ import {
 } from "@/actions/accounts";
 import { Button } from "@/components/ui/button";
 import { notifyError, notifyProcess } from "@/components/ui/toast";
+import { useMessage } from "@/hooks/use-message";
 import { useTwoClickConfirm } from "@/hooks/use-two-click-confirm";
 import { PART_HEADING } from "./fields";
 import { ROW_ACTION, SettingsRow } from "./settings-row";
@@ -20,6 +22,8 @@ type ActionResult = { success: true } | { success: false; error: string };
 /** Runs one account action and confirms it as the action (Design.md §3.11). */
 function useAccountAction() {
   const [isPending, startTransition] = useTransition();
+  const message = useMessage();
+  const t = useTranslations("settings.actions");
   function run(
     action: () => Promise<ActionResult>,
     done: string,
@@ -29,13 +33,13 @@ function useAccountAction() {
       try {
         const result = await action();
         if (!result.success) {
-          notifyError(result.error);
+          notifyError(message(result.error));
           return;
         }
         notifyProcess(done);
         onDone?.();
       } catch {
-        notifyError("Couldn't update the account. Try again.");
+        notifyError(t("failed"));
       }
     });
   }
@@ -63,6 +67,7 @@ export function ActiveAccountActions({
 }) {
   const { isPending, run } = useAccountAction();
   const archiveConfirm = useTwoClickConfirm();
+  const t = useTranslations("settings.actions");
 
   return (
     <section
@@ -70,16 +75,12 @@ export function ActiveAccountActions({
       className="flex flex-col border-t pt-6"
     >
       <h3 id="account-actions" className={PART_HEADING}>
-        Account
+        {t("heading")}
       </h3>
       <div className="flex flex-col divide-y">
         <SettingsRow
-          title="Default for new trades"
-          hint={
-            isDefault
-              ? "New trades start with this account."
-              : "New trades start with another account."
-          }
+          title={t("defaultTitle")}
+          hint={isDefault ? t("defaultHintOn") : t("defaultHintOff")}
           action={
             <div className="flex gap-2">
               <Button
@@ -89,20 +90,17 @@ export function ActiveAccountActions({
                 className={ROW_ACTION}
                 disabled={isPending || isDefault}
                 onClick={() =>
-                  run(
-                    () => setDefaultAccount({ accountId }),
-                    "Default account set",
-                  )
+                  run(() => setDefaultAccount({ accountId }), t("defaultSet"))
                 }
               >
-                {isDefault ? "Default" : "Make default"}
+                {isDefault ? t("isDefault") : t("makeDefault")}
               </Button>
             </div>
           }
         />
         <SettingsRow
-          title="Order"
-          hint="The order of the account selector and every account list."
+          title={t("orderTitle")}
+          hint={t("orderHint")}
           action={
             <div className="flex gap-2">
               <Button
@@ -110,12 +108,12 @@ export function ActiveAccountActions({
                 variant="outline"
                 size="icon-lg"
                 className="size-10"
-                aria-label="Move account up"
+                aria-label={t("moveUp")}
                 disabled={isPending || isFirst}
                 onClick={() =>
                   run(
                     () => moveAccount({ accountId, direction: "up" }),
-                    "Account moved",
+                    t("moved"),
                   )
                 }
               >
@@ -126,12 +124,12 @@ export function ActiveAccountActions({
                 variant="outline"
                 size="icon-lg"
                 className="size-10"
-                aria-label="Move account down"
+                aria-label={t("moveDown")}
                 disabled={isPending || isLast}
                 onClick={() =>
                   run(
                     () => moveAccount({ accountId, direction: "down" }),
-                    "Account moved",
+                    t("moved"),
                   )
                 }
               >
@@ -141,8 +139,8 @@ export function ActiveAccountActions({
           }
         />
         <SettingsRow
-          title="Archive"
-          hint="Hidden from new trades and the selector. Its trades are kept."
+          title={t("archiveTitle")}
+          hint={t("archiveHint")}
           action={
             <div className="flex gap-2">
               <Button
@@ -154,14 +152,11 @@ export function ActiveAccountActions({
                 onClick={() =>
                   archiveConfirm.press(() => {
                     if (!confirmDiscard()) return;
-                    run(
-                      () => archiveAccount({ accountId }),
-                      "Account archived",
-                    );
+                    run(() => archiveAccount({ accountId }), t("archived"));
                   })
                 }
               >
-                {archiveConfirm.armed ? "Confirm archive" : "Archive account"}
+                {archiveConfirm.armed ? t("confirmArchive") : t("archive")}
               </Button>
             </div>
           }
@@ -185,12 +180,14 @@ export function ArchivedAccountActions({
 }) {
   const { isPending, run } = useAccountAction();
   const deleteConfirm = useTwoClickConfirm();
+  const t = useTranslations("settings.actions");
+  const tCommon = useTranslations("common");
 
   return (
     <div className="flex flex-col divide-y">
       <SettingsRow
-        title="Restore"
-        hint="Back in the selector and the accounts table."
+        title={t("restoreTitle")}
+        hint={t("restoreHint")}
         action={
           <div className="flex gap-2">
             <Button
@@ -200,22 +197,18 @@ export function ArchivedAccountActions({
               className={ROW_ACTION}
               disabled={isPending}
               onClick={() =>
-                run(() => unarchiveAccount({ accountId }), "Account restored")
+                run(() => unarchiveAccount({ accountId }), t("restored"))
               }
             >
               <ArchiveRestore aria-hidden="true" />
-              Restore account
+              {t("restore")}
             </Button>
           </div>
         }
       />
       <SettingsRow
-        title="Delete permanently"
-        hint={
-          inUse
-            ? "Has trades or ledger entries, so it stays archived."
-            : "Removes the account and its settings. Cannot be undone."
-        }
+        title={t("deleteTitle")}
+        hint={inUse ? t("deleteHintInUse") : t("deleteHint")}
         action={
           <div className="flex gap-2">
             {!inUse && (
@@ -229,13 +222,15 @@ export function ArchivedAccountActions({
                   deleteConfirm.press(() =>
                     run(
                       () => hardDeleteAccount({ accountId }),
-                      "Account deleted",
+                      t("deleted"),
                       onDeleted,
                     ),
                   )
                 }
               >
-                {deleteConfirm.armed ? "Confirm delete" : "Delete permanently"}
+                {deleteConfirm.armed
+                  ? tCommon("confirmDelete")
+                  : t("deleteTitle")}
               </Button>
             )}
           </div>

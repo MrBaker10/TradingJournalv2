@@ -1,6 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { createAccount, updateAccount } from "@/actions/accounts";
 import { TermInfo } from "@/components/terms/term-info";
@@ -13,8 +14,15 @@ import { notifyError, notifyProcess } from "@/components/ui/toast";
 import type { ProgramOption } from "@/db/queries/prop-firms";
 import { ACCOUNT_RULES_MESSAGES } from "@/domain/account-rules";
 import { ACCOUNT_CURRENCIES, type AccountCurrency } from "@/domain/fx";
+import { useMessage } from "@/hooks/use-message";
 import { useUnsavedAccount } from "@/hooks/use-unsaved-account";
+import type { Language } from "@/lib/i18n/languages";
 import { formatCentsPlain } from "@/lib/money";
+import {
+  formatDecimalString,
+  formatFixed,
+  parseDecimalInput,
+} from "@/lib/numbers";
 import { cn } from "@/lib/utils";
 import { createAccountSchema } from "@/schemas/accounts";
 import {
@@ -50,7 +58,12 @@ function isPracticeLocked(account?: AccountRowData) {
   return !!account?.hasLedgerEntries && !account.isPractice;
 }
 
-function initialDraft(today: string, account?: AccountRowData) {
+/** The editor's first draft; amounts with the language's separator. */
+function initialDraft(
+  today: string,
+  language: Language,
+  account?: AccountRowData,
+) {
   return {
     name: account?.name ?? "",
     currency: account?.currency ?? ("USD" as AccountCurrency),
@@ -58,15 +71,18 @@ function initialDraft(today: string, account?: AccountRowData) {
     startingBalance:
       account?.startingBalance === "0.00"
         ? ""
-        : (account?.startingBalance ?? ""),
+        : formatDecimalString(account?.startingBalance ?? "", language),
     rates: (account?.commissionRates ?? []).map(
       (rate): CommissionDraft => ({
         key: String(rate.instrumentId),
         instrumentId: String(rate.instrumentId),
-        perSide: formatCentsPlain(rate.perSideCents),
+        perSide: formatDecimalString(
+          formatCentsPlain(rate.perSideCents),
+          language,
+        ),
       }),
     ),
-    link: initialLinkDraft(account?.rules, today),
+    link: initialLinkDraft(account?.rules, today, language),
   };
 }
 
@@ -84,11 +100,17 @@ export function AccountForm({
   onSaved,
   onDirtyChange,
 }: AccountFormProps) {
-  const [initial, setInitial] = useState(() => initialDraft(today, account));
+  const language = useLocale();
+  const [initial, setInitial] = useState(() =>
+    initialDraft(today, language, account),
+  );
   const [draft, setDraft] = useState(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saved, setSaved] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const message = useMessage();
+  const t = useTranslations("settings.form");
+  const tCommon = useTranslations("common");
   const formRef = useRef<HTMLFormElement>(null);
   const dirty = JSON.stringify(initial) !== JSON.stringify(draft);
   useUnsavedAccount(dirty, isPending);
@@ -112,27 +134,25 @@ export function AccountForm({
 
   function save() {
     if (isPending) return;
+    const startingBalance = parseDecimalInput(draft.startingBalance);
     const parsed = createAccountSchema.safeParse({
       name: draft.name,
       currency: draft.currency,
       isPractice: draft.isPractice,
-      startingBalance:
-        draft.startingBalance.trim() === ""
-          ? undefined
-          : Number(draft.startingBalance),
+      startingBalance,
       commissionRates: draft.rates.map((rate) => ({
         instrumentId: Number(rate.instrumentId),
-        perSide: rate.perSide.trim() === "" ? undefined : Number(rate.perSide),
+        perSide: parseDecimalInput(rate.perSide),
       })),
       rules: linkInput(draft.link),
     });
     const next: Record<string, string> = {};
     if (!parsed.success) {
       for (const issue of parsed.error.issues)
-        next[issue.path.join(".")] ??= issue.message;
+        next[issue.path.join(".")] ??= message(issue.message);
     }
-    if (linked && !(Number(draft.startingBalance) > 0))
-      next.startingBalance ??= ACCOUNT_RULES_MESSAGES.startingBalance;
+    if (linked && !((startingBalance ?? 0) > 0))
+      next.startingBalance ??= message(ACCOUNT_RULES_MESSAGES.startingBalance);
     if (!parsed.success || Object.keys(next).length) {
       setErrors(next);
       requestAnimationFrame(() =>
@@ -149,10 +169,10 @@ export function AccountForm({
           ? await updateAccount({ ...data, accountId: account.id })
           : await createAccount(data);
         if (!result.success) {
-          notifyError(result.error);
+          notifyError(message(result.error, result.values));
           return;
         }
-        notifyProcess(account ? "Account saved" : "Account created");
+        notifyProcess(account ? t("saved") : t("created"));
         // The draft is what was saved: it becomes the new baseline, so the
         // sheet stays open on a clean editor.
         setInitial(draft);
@@ -160,9 +180,7 @@ export function AccountForm({
         onDirtyChange(false);
         onSaved(result.data.id);
       } catch {
-        notifyError(
-          "Couldn't confirm the save. Your changes are still here — check your connection and try again.",
-        );
+        notifyError(t("confirmFailed"));
       }
     });
   }
@@ -186,11 +204,11 @@ export function AccountForm({
           className="flex flex-col gap-4"
         >
           <h3 id="account-details" className={PART_HEADING}>
-            Details
+            {t("details")}
           </h3>
           <div className="flex flex-col gap-1.5">
             <FieldLabel htmlFor="account-name" required>
-              Account name
+              {t("name")}
             </FieldLabel>
             <Input
               id="account-name"
@@ -199,7 +217,7 @@ export function AccountForm({
               autoComplete="off"
               value={draft.name}
               onChange={(event) => change({ name: event.target.value })}
-              placeholder="e.g. Live, Evaluation, Backtesting"
+              placeholder={t("namePlaceholder")}
               className="h-10"
               aria-invalid={errors.name ? true : undefined}
               aria-describedby={errors.name ? "account-name-error" : undefined}
@@ -208,7 +226,9 @@ export function AccountForm({
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">
-              <FieldLabel htmlFor="account-currency">Currency</FieldLabel>
+              <FieldLabel htmlFor="account-currency">
+                {t("currency")}
+              </FieldLabel>
               <select
                 id="account-currency"
                 value={draft.currency}
@@ -226,14 +246,12 @@ export function AccountForm({
                 ))}
               </select>
               <p id="account-currency-help" className={HELP_TEXT}>
-                {account?.hasTrades
-                  ? "Locked — this account has trades"
-                  : "Your broker's account currency. Fixed once trades are assigned."}
+                {account?.hasTrades ? t("currencyLocked") : t("currencyHint")}
               </p>
             </div>
             <div className="flex flex-col gap-1.5">
               <FieldLabel htmlFor="account-balance">
-                Starting balance ({draft.currency})
+                {t("startingBalance", { currency: draft.currency })}
               </FieldLabel>
               <Input
                 id="account-balance"
@@ -242,7 +260,7 @@ export function AccountForm({
                 onChange={(event) =>
                   change({ startingBalance: event.target.value })
                 }
-                placeholder="0.00"
+                placeholder={formatFixed(0, 2, language)}
                 className="h-10 font-mono tabular-nums"
                 aria-invalid={errors.startingBalance ? true : undefined}
                 aria-describedby="account-balance-help account-balance-error"
@@ -252,7 +270,7 @@ export function AccountForm({
                 message={errors.startingBalance}
               />
               <p id="account-balance-help" className={HELP_TEXT}>
-                Optional. Your equity curve starts here.
+                {t("startingBalanceHint")}
               </p>
             </div>
           </div>
@@ -265,18 +283,17 @@ export function AccountForm({
           >
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="font-medium text-sm">Practice account</span>
+                <span className="font-medium text-sm">{t("practice")}</span>
                 <TermInfo term="practiceAccount" />
               </div>
               <p id="account-practice-help" className={`mt-1 ${HELP_TEXT}`}>
-                Excluded from combined figures and progress. View its numbers by
-                selecting this account.
+                {t("practiceHint")}
               </p>
               {practiceLocked && (
                 <p id="account-practice-lock" className={`mt-2 ${HELP_TEXT}`}>
                   {isPracticeLocked(account)
-                    ? "Locked — this account has ledger entries"
-                    : "Locked — linked to a prop firm program"}
+                    ? t("lockedLedger")
+                    : t("lockedLinked")}
                 </p>
               )}
             </div>
@@ -286,7 +303,7 @@ export function AccountForm({
               checked={draft.isPractice}
               onCheckedChange={(isPractice) => change({ isPractice })}
               disabled={practiceLocked || isPending}
-              aria-label="Practice account"
+              aria-label={t("practice")}
               aria-describedby={
                 practiceLocked
                   ? "account-practice-help account-practice-lock"
@@ -312,7 +329,7 @@ export function AccountForm({
       </fieldset>
       <div className="flex flex-wrap items-center justify-end gap-3 border-t pt-4">
         <span role="status" className="mr-auto text-muted-foreground text-xs">
-          {dirty ? "Unsaved changes" : account ? "No changes" : "* Required"}
+          {dirty ? t("unsaved") : account ? t("noChanges") : t("required")}
         </span>
         <Button
           type="submit"
@@ -325,16 +342,16 @@ export function AccountForm({
           )}
         >
           {isPending ? (
-            <PendingIndicator label="Saving…" />
+            <PendingIndicator label={tCommon("saving")} />
           ) : saved ? (
             <>
               <Check aria-hidden="true" />
-              Saved
+              {tCommon("saved")}
             </>
           ) : account ? (
-            "Save account"
+            t("save")
           ) : (
-            "Create account"
+            t("create")
           )}
         </Button>
       </div>

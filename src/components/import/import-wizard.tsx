@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import {
   commitImport,
@@ -15,6 +15,10 @@ import type {
   InvalidRow,
   NormalizedTrade,
 } from "@/domain/import/types";
+import { useMessage } from "@/hooks/use-message";
+import type { MessageValues } from "@/lib/i18n/message-keys";
+import { useRouter } from "@/lib/i18n/navigation";
+import { formatNumericDate } from "@/lib/time";
 import { AccountStep } from "./account-step";
 import { BatchList } from "./batch-list";
 import { FileStep } from "./file-step";
@@ -47,7 +51,7 @@ interface ImportWizardProps {
   batches: ImportBatchSummary[];
 }
 
-const STEPS = ["File", "Account", "Preview", "Result"] as const;
+const STEPS = ["file", "account", "preview", "result"] as const;
 
 /**
  * The four steps of an import, on one route.
@@ -77,6 +81,18 @@ export function ImportWizard({
   const [result, setResult] = useState<ImportResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const message = useMessage();
+  const language = useLocale();
+
+  // A missing ECB rate names its date as stored; it reads in the page's format.
+  function failureText(error: string, values?: MessageValues) {
+    return message(
+      error,
+      values?.date
+        ? { ...values, date: formatNumericDate(values.date, language) }
+        : values,
+    );
+  }
 
   function reset() {
     setParsed(null);
@@ -105,7 +121,7 @@ export function ImportWizard({
         rows: parsed.rows,
       });
       if (!response.success) {
-        setError(response.error);
+        setError(failureText(response.error, response.values));
         return;
       }
       setPreview(response.data);
@@ -125,7 +141,7 @@ export function ImportWizard({
         rows: parsed.rows,
       });
       if (!response.success) {
-        setError(response.error);
+        setError(failureText(response.error, response.values));
         return;
       }
       setResult(response.data);
@@ -188,11 +204,12 @@ export function ImportWizard({
  * form's step rail: the import keeps its own flow.
  */
 function Stepper({ current }: { current: number }) {
+  const t = useTranslations("import.steps");
   return (
     <ol className="flex flex-wrap items-center gap-2 text-xs">
-      {STEPS.map((label, index) => (
+      {STEPS.map((step, index) => (
         <li
-          key={label}
+          key={step}
           aria-current={index === current ? "step" : undefined}
           className="flex items-center gap-2"
         >
@@ -203,7 +220,8 @@ function Stepper({ current }: { current: number }) {
                 : "text-muted-foreground"
             }
           >
-            <span className="font-mono tabular-nums">{index + 1}</span> {label}
+            <span className="font-mono tabular-nums">{index + 1}</span>{" "}
+            {t(step)}
           </span>
           {index < STEPS.length - 1 && (
             <span aria-hidden="true" className="h-px w-6 bg-border" />

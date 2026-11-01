@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ANALYTICS_QUESTIONS, type QuestionId } from "@/domain/analytics";
 import { useActiveSection } from "@/hooks/use-active-section";
 
@@ -14,10 +15,11 @@ const QUESTION_IDS: readonly QuestionId[] = ANALYTICS_QUESTIONS.map(
  */
 export function QuestionToc() {
   const current = useActiveSection(QUESTION_IDS);
+  const t = useTranslations("analytics");
 
   return (
     <nav
-      aria-label="Questions"
+      aria-label={t("questionsLabel")}
       className="sticky top-6 hidden flex-col gap-0.5 self-start lg:flex"
     >
       {ANALYTICS_QUESTIONS.map((question) => {
@@ -37,7 +39,7 @@ export function QuestionToc() {
                 className="absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full bg-foreground"
               />
             )}
-            {question.title}
+            {t(`questions.${question.id}.title`)}
           </a>
         );
       })}

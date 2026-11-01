@@ -17,7 +17,7 @@
 
 import type { TradeDirection } from "../pnl.ts";
 import type { OrderColumns } from "./detect.ts";
-import type { RawTrade } from "./types.ts";
+import type { RawTrade, StopNotice } from "./types.ts";
 
 /** One order out of the export, as far as a stop needs it. */
 export interface TradovateOrder {
@@ -33,10 +33,10 @@ export interface TradovateOrder {
   lastChange: string;
 }
 
-export const STOP_MOVED = "stop moved after entry — not imported";
-export const STOP_BEFORE_ENTRY = "stop placed before entry — not imported";
-export const STOP_PAST_ENTRY = "stop at or past entry — not imported";
-export const STOPS_DISAGREE = "several stops at entry — not imported";
+export const STOP_MOVED: StopNotice = "stopMoved";
+export const STOP_BEFORE_ENTRY: StopNotice = "stopBeforeEntry";
+export const STOP_PAST_ENTRY: StopNotice = "stopPastEntry";
+export const STOPS_DISAGREE: StopNotice = "stopsDisagree";
 
 /** `09/14/2026 16:30:00`, the way Tradovate prints a display time. */
 const DISPLAY_TIME = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2}):(\d{2})$/;

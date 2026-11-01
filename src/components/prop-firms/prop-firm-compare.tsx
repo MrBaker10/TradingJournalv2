@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import type { PropFirmRow } from "@/db/queries/prop-firms";
+import { Link } from "@/lib/i18n/navigation";
 import {
   buildPropFirmsHref,
   MAX_COMPARE,
@@ -20,6 +21,7 @@ interface PropFirmCompareProps {
 // wording the same rule differently is information, and ranking them would be
 // the app deciding what the rules mean. A dot only says the wording differs.
 export function PropFirmCompare({ rows, state }: PropFirmCompareProps) {
+  const t = useTranslations("propFirms");
   if (rows.length === 0) return null;
 
   return (
@@ -29,20 +31,20 @@ export function PropFirmCompare({ rows, state }: PropFirmCompareProps) {
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h2 id="prop-firm-compare" className="font-semibold text-sm">
-          Compare
+          {t("compare.heading")}
         </h2>
         <span className="text-muted-foreground text-xs">
           <span className="font-mono tabular-nums">
             {rows.length} / {MAX_COMPARE}
           </span>{" "}
-          · as written, nothing ranked · a dot marks differing wording
+          · {t("compare.note")}
         </span>
         <Link
           href={buildPropFirmsHref(state, { compare: [] })}
           scroll={false}
           className="ml-auto flex h-10 items-center rounded-md px-2 text-muted-foreground text-xs outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 lg:h-7"
         >
-          Clear
+          {t("compare.clear")}
         </Link>
       </div>
 
@@ -51,7 +53,7 @@ export function PropFirmCompare({ rows, state }: PropFirmCompareProps) {
           <thead>
             <tr>
               <th className="w-40 pb-2 text-left">
-                <span className="sr-only">Rule</span>
+                <span className="sr-only">{t("compare.rule")}</span>
               </th>
               {rows.map(({ firm, program }) => (
                 <th
@@ -70,7 +72,9 @@ export function PropFirmCompare({ rows, state }: PropFirmCompareProps) {
                         compare: toggleCompare(state.compare, program.id),
                       })}
                       scroll={false}
-                      aria-label={`Remove ${firm.name} · ${program.name} from compare`}
+                      aria-label={t("compare.remove", {
+                        label: `${firm.name} · ${program.name}`,
+                      })}
                       className="-mt-2 -mr-2 ml-auto flex size-10 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 lg:size-7"
                     >
                       <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -81,7 +85,7 @@ export function PropFirmCompare({ rows, state }: PropFirmCompareProps) {
             </tr>
           </thead>
           <tbody>
-            {PROGRAM_FIELD_LABELS.map(([key, label]) => {
+            {PROGRAM_FIELD_LABELS.map(([key]) => {
               const differs =
                 new Set(rows.map(({ program }) => program[key])).size > 1;
               return (
@@ -97,9 +101,9 @@ export function PropFirmCompare({ rows, state }: PropFirmCompareProps) {
                           differs ? "bg-foreground/60" : "bg-transparent"
                         }`}
                       />
-                      {label}
+                      {t(`fields.${key}`)}
                       {differs && (
-                        <span className="sr-only">, wording differs</span>
+                        <span className="sr-only">{t("compare.differs")}</span>
                       )}
                     </span>
                   </th>

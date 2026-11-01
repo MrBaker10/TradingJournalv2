@@ -1,10 +1,12 @@
 "use client";
 
 import { ListChecks } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { showSetupGuide } from "@/actions/setup-guide";
 import { Switch } from "@/components/ui/switch";
 import { runWithToast } from "@/components/ui/toast";
+import { useMessage } from "@/hooks/use-message";
 import { SETUP_GUIDE_SAVE_FAILED } from "@/schemas/setup-guide";
 import { SettingsRow } from "./settings-row";
 
@@ -13,6 +15,8 @@ import { SettingsRow } from "./settings-row";
 // to the dashboard, and this row goes away with the re-render.
 export function SetupGuideSwitch() {
   const [pending, startTransition] = useTransition();
+  const message = useMessage();
+  const t = useTranslations("settings.setupGuide");
   return (
     // Set apart from the account rows so it is not missed; neutral surface,
     // no process colour (Design.md §3.8).
@@ -24,10 +28,10 @@ export function SetupGuideSwitch() {
           className="flex items-center gap-2 font-medium"
         >
           <ListChecks aria-hidden="true" className="size-4" />
-          Show setup guide
+          {t("title")}
         </span>
       }
-      hint="Five steps on the dashboard, each linking to where it is done."
+      hint={t("hint")}
       action={
         // Off at rest by definition: the row only exists while the guide is
         // off. It shows on while the save runs, then leaves with the
@@ -41,9 +45,11 @@ export function SetupGuideSwitch() {
           onCheckedChange={(checked) => {
             if (!checked) return;
             startTransition(async () => {
-              await runWithToast(showSetupGuide, {
-                failed: SETUP_GUIDE_SAVE_FAILED,
-              });
+              await runWithToast(
+                showSetupGuide,
+                { failed: SETUP_GUIDE_SAVE_FAILED },
+                message,
+              );
             });
           }}
         />

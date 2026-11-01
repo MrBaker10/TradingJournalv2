@@ -1,10 +1,11 @@
+import { useLocale, useTranslations } from "next-intl";
 import {
   MISSED_DIMENSION_IDS,
-  MISSED_DIMENSION_TITLES,
   type MissedDimensionId,
   type MissedRow,
   zeroLineLayout,
 } from "@/domain/analytics";
+import { useBucketLabel } from "@/hooks/use-bucket-label";
 import { formatShare } from "@/lib/analytics/format";
 import { CARD_SURFACE } from "./surface";
 import { ThinBar } from "./thin-bar";
@@ -12,16 +13,27 @@ import { ThinBar } from "./thin-bar";
 /** Buckets shown per dimension; the most missed come first. */
 const MISSED_ROW_COUNT = 6;
 
-function MissedCard({ title, rows }: { title: string; rows: MissedRow[] }) {
+function MissedCard({
+  dimension,
+  rows,
+}: {
+  dimension: MissedDimensionId;
+  rows: MissedRow[];
+}) {
+  const language = useLocale();
+  const t = useTranslations("analytics");
+  const bucketLabel = useBucketLabel();
   const shown = rows.slice(0, MISSED_ROW_COUNT);
   const layout = zeroLineLayout(
     shown.map((row) => (row.isNotSet ? null : row.missed)),
   );
   return (
     <div className={`flex min-w-0 flex-col gap-3 ${CARD_SURFACE}`}>
-      <h3 className="font-medium text-sm">{title}</h3>
+      <h3 className="font-medium text-sm">
+        {t(`dimensions.${dimension}.title`)}
+      </h3>
       {shown.length === 0 ? (
-        <p className="text-muted-foreground text-xs">Nothing missed here.</p>
+        <p className="text-muted-foreground text-xs">{t("missed.nothing")}</p>
       ) : (
         <ul className="flex flex-col gap-2 text-xs">
           {shown.map((row, index) => (
@@ -30,13 +42,16 @@ function MissedCard({ title, rows }: { title: string; rows: MissedRow[] }) {
                 <span
                   className={`truncate ${row.isNotSet ? "text-muted-foreground italic" : ""}`}
                 >
-                  {row.label}
+                  {bucketLabel(dimension, row)}
                 </span>
                 <span className="font-mono tabular-nums">
                   {row.missed}
                   <span className="text-muted-foreground">
                     {" "}
-                    of {row.entries} · {formatShare(row.share)}
+                    {t("missed.ofEntries", {
+                      entries: row.entries,
+                      share: formatShare(row.share, language),
+                    })}
                   </span>
                 </span>
               </span>
@@ -65,20 +80,16 @@ export function MissedSection({
 }: {
   byDimension: Record<MissedDimensionId, MissedRow[]>;
 }) {
+  const t = useTranslations("analytics.missed");
   if (MISSED_DIMENSION_IDS.every((id) => byDimension[id].length === 0)) {
-    return (
-      <p className="text-muted-foreground text-sm">
-        No missed setups in this range. Log a setup you saw and did not take as
-        a missed setup, and the pattern shows here.
-      </p>
-    );
+    return <p className="text-muted-foreground text-sm">{t("empty")}</p>;
   }
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       {MISSED_DIMENSION_IDS.map((dimension) => (
         <MissedCard
           key={dimension}
-          title={MISSED_DIMENSION_TITLES[dimension]}
+          dimension={dimension}
           rows={byDimension[dimension]}
         />
       ))}

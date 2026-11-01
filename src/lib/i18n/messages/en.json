@@ -1,0 +1,1649 @@
+{
+  "app": {
+    "title": "Trading Journal",
+    "description": "Trade journal for prop-firm futures traders"
+  },
+  "languages": {
+    "en": "English",
+    "de": "Deutsch",
+    "switchLabel": "Language"
+  },
+  "nav": {
+    "main": "Main",
+    "groups": {
+      "daily": "Daily",
+      "review": "Review",
+      "setUp": "Set up"
+    },
+    "items": {
+      "dashboard": "Dashboard",
+      "journal": "Trade Journal",
+      "econCalendar": "Econ Calendar",
+      "analytics": "Analytics",
+      "progress": "Progress",
+      "ledger": "Ledger",
+      "strategies": "Strategies",
+      "propFirms": "Prop Firm Rules",
+      "settings": "Settings"
+    }
+  },
+  "shell": {
+    "logTrade": "Log trade",
+    "importTrades": "Import trades",
+    "search": "Search",
+    "expandSidebar": "Expand sidebar",
+    "collapseSidebar": "Collapse sidebar",
+    "signOut": "Sign out",
+    "navigation": "Navigation",
+    "openNavigation": "Open navigation",
+    "closeNavigation": "Close navigation",
+    "themeLabel": "Theme: {theme}",
+    "themes": {
+      "dark": "Dark",
+      "light": "Light",
+      "system": "System"
+    },
+    "palette": {
+      "title": "Command palette",
+      "description": "Open a page, run an action, switch the account or the theme",
+      "placeholder": "Type a page, an action, an account or a theme…",
+      "empty": "Nothing matches.",
+      "actions": "Actions",
+      "switchAccount": "Switch account",
+      "theme": "Theme"
+    },
+    "notifications": "Notifications"
+  },
+  "accountSwitcher": {
+    "allAccounts": "All accounts",
+    "accounts": "Accounts",
+    "practice": "Practice",
+    "practiceNotInTotals": "Practice · not in totals",
+    "practiceExcluded": "Practice · excluded from totals",
+    "trigger": "Account: {name}",
+    "triggerPractice": "Account: {name}, practice"
+  },
+  "auth": {
+    "brand": "Trading Journal",
+    "welcome": "Welcome",
+    "signIn": "Sign in",
+    "signingIn": "Signing in…",
+    "createAccount": "Create account",
+    "creating": "Creating…",
+    "username": "Username",
+    "password": "Password",
+    "displayName": "Display name",
+    "timezone": "Timezone",
+    "detectingTimezone": "Detecting…",
+    "timezoneHint": "The clock you sit in front of while trading.",
+    "usernameHint": "This is how you sign in. It can't be changed.",
+    "noAccountYet": "No account yet?",
+    "haveAccount": "Already have an account?",
+    "registrationClosed": "New accounts can't be created here.",
+    "backToSignIn": "Back to sign in",
+    "signInFailed": "Username or password is wrong.",
+    "tooManyAttempts": "Too many attempts. Wait a minute, then try again.",
+    "usernameTaken": "That username is taken. Pick another.",
+    "createFailed": "Couldn't create the account. Try again.",
+    "totpPrompt": "Enter the six-digit code from your authenticator app.",
+    "backupPrompt": "Enter one of the backup codes you wrote down. Each works once.",
+    "totpLabel": "Authentication code",
+    "backupLabel": "Backup code",
+    "checking": "Checking…",
+    "verify": "Verify",
+    "totpMismatch": "That code didn't match. Codes change every 30 seconds — try the current one.",
+    "backupMismatch": "That backup code didn't match, or it was used already.",
+    "useBackup": "Use a backup code instead",
+    "useTotp": "Use the authenticator app instead"
+  },
+  "settings": {
+    "language": {
+      "hint": "The language of the app. What you typed stays as you wrote it.",
+      "demoHint": "On the demo account the language applies to this browser only.",
+      "saveFailed": "Couldn't change the language."
+    },
+    "sections": {
+      "toc": "Settings sections",
+      "accounts": "Accounts",
+      "checklist": "Checklist",
+      "data": "Data",
+      "language": "Language",
+      "security": "Security"
+    },
+    "title": "Settings",
+    "accounts": {
+      "hint": "Practice accounts are kept out of every combined figure. Click a row to edit it.",
+      "empty": "No active accounts. Every trade belongs to an account, so add one to start logging.",
+      "add": "Add account",
+      "discard": "Discard changes? Your account changes have not been saved.",
+      "archived": "Archived",
+      "archivedOn": "Archived {date}",
+      "practiceSuffix": " (practice)",
+      "default": "Default",
+      "noLongerSold": "No longer sold",
+      "table": {
+        "name": "Name",
+        "currency": "Currency",
+        "startingBalance": "Starting balance",
+        "propFirm": "Prop firm"
+      },
+      "ruleDot": {
+        "ok": "Rules ok",
+        "close": "Close to a limit",
+        "breached": "Rule breached",
+        "unknown": "Not checkable"
+      }
+    },
+    "sheet": {
+      "newTitle": "New account",
+      "previous": "Previous account",
+      "next": "Next account",
+      "newHint": "Set up a trading account before adding trades.",
+      "archivedHint": "Archived. Its trades are kept; it is out of the selector.",
+      "activeHint": "Details, commissions and prop firm link save together."
+    },
+    "actions": {
+      "heading": "Account",
+      "failed": "Couldn't update the account. Try again.",
+      "defaultTitle": "Default for new trades",
+      "defaultHintOn": "New trades start with this account.",
+      "defaultHintOff": "New trades start with another account.",
+      "isDefault": "Default",
+      "makeDefault": "Make default",
+      "defaultSet": "Default account set",
+      "orderTitle": "Order",
+      "orderHint": "The order of the account selector and every account list.",
+      "moveUp": "Move account up",
+      "moveDown": "Move account down",
+      "moved": "Account moved",
+      "archiveTitle": "Archive",
+      "archiveHint": "Hidden from new trades and the selector. Its trades are kept.",
+      "confirmArchive": "Confirm archive",
+      "archive": "Archive account",
+      "archived": "Account archived",
+      "restoreTitle": "Restore",
+      "restoreHint": "Back in the selector and the accounts table.",
+      "restore": "Restore account",
+      "restored": "Account restored",
+      "deleteTitle": "Delete permanently",
+      "deleteHintInUse": "Has trades or ledger entries, so it stays archived.",
+      "deleteHint": "Removes the account and its settings. Cannot be undone.",
+      "deleted": "Account deleted"
+    },
+    "form": {
+      "details": "Details",
+      "name": "Account name",
+      "namePlaceholder": "e.g. Live, Evaluation, Backtesting",
+      "currency": "Currency",
+      "currencyLocked": "Locked — this account has trades",
+      "currencyHint": "Your broker's account currency. Fixed once trades are assigned.",
+      "startingBalance": "Starting balance ({currency})",
+      "startingBalanceHint": "Optional. Your equity curve starts here.",
+      "practice": "Practice account",
+      "practiceHint": "Excluded from combined figures and progress. View its numbers by selecting this account.",
+      "lockedLedger": "Locked — this account has ledger entries",
+      "lockedLinked": "Locked — linked to a prop firm program",
+      "saved": "Account saved",
+      "created": "Account created",
+      "confirmFailed": "Couldn't confirm the save. Your changes are still here — check your connection and try again.",
+      "unsaved": "Unsaved changes",
+      "noChanges": "No changes",
+      "required": "* Required",
+      "save": "Save account",
+      "create": "Create account"
+    },
+    "commissions": {
+      "heading": "Commissions",
+      "hint": "USD per contract and side. Used when an import has no commission. Saved trades keep their existing commissions.",
+      "empty": "No rates yet.",
+      "instrument": "Instrument",
+      "selectInstrument": "Select instrument",
+      "perSide": "Per side (USD)",
+      "remove": "Remove commission rate {n, number}",
+      "add": "Add rate"
+    },
+    "program": {
+      "heading": "Prop firm program",
+      "hint": "Link the program you bought and enter its rules as your firm states them for this account.",
+      "program": "Program",
+      "notLinked": "Not linked",
+      "noLongerSold": "{name} — no longer sold",
+      "practiceHint": "Practice accounts can't be linked.",
+      "sizeHint": "Program: account size {size}. The account's starting balance is the attempt's starting balance.",
+      "balanceHint": "The account's starting balance is the attempt's starting balance.",
+      "discontinued": "No longer sold: the program text is as last updated.",
+      "evaluationStart": "Evaluation start",
+      "evaluationStartHint": "Trades before this day don't count.",
+      "profitTarget": "Profit target (USD)",
+      "maxDrawdown": "Max drawdown (USD)",
+      "drawdownType": "Drawdown type",
+      "drawdownTypes": {
+        "static": "Static",
+        "eod_trailing": "EOD trailing",
+        "intraday_trailing": "Intraday trailing"
+      },
+      "drawdownHelp": {
+        "static": "The floor stays at starting balance minus the drawdown.",
+        "eod_trailing": "The floor follows your highest end-of-day balance.",
+        "intraday_trailing": "Shown as not checkable — the journal has no intraday balance."
+      },
+      "lockLevel": "Lock level (USD)",
+      "lockLevelHint": "Optional. The floor stops trailing at this balance.",
+      "dailyLossLimit": "Daily loss limit (USD)",
+      "optional": "Optional.",
+      "consistency": "Consistency (%)",
+      "consistencyHint": "Optional. The largest share of total profit one day may hold.",
+      "minTradingDays": "Minimum trading days",
+      "reference": "Program: {value}"
+    },
+    "checklist": {
+      "hint": "Your routine, in three phases. Up to {maxSteps, number} steps per phase, {maxLength, number} characters per step.",
+      "removed": "Step removed",
+      "deleteFailed": "Couldn't delete the step. Try again.",
+      "confirmRemove": "Remove?",
+      "removing": "Removing…",
+      "rename": "Rename {step}",
+      "remove": "Remove {step}",
+      "moveUp": "Move {step} up",
+      "moveDown": "Move {step} down",
+      "moving": "Moving…",
+      "renamed": "Step renamed",
+      "added": "Step added",
+      "newStep": {
+        "premarket": "New pre-market step",
+        "trading": "New trading step",
+        "review": "New day review step"
+      },
+      "placeholder": "+ Add a step, press Enter"
+    },
+    "data": {
+      "exportTitle": "Export journal",
+      "exportHint": "Every trade and missed setup as CSV, including practice accounts — not the current view.",
+      "download": "Download CSV"
+    },
+    "setupGuide": {
+      "title": "Show setup guide",
+      "hint": "Five steps on the dashboard, each linking to where it is done."
+    },
+    "security": {
+      "username": "Username",
+      "usernameHint": "How you sign in. It can't be changed.",
+      "demoNote": "Password, two-factor and deleting the account are off on the demo account, so every visitor keeps the same way in.",
+      "wrongPassword": "That password is wrong.",
+      "enterPassword": "Enter your password.",
+      "password": {
+        "title": "Password",
+        "hint": "Changing it signs out every other device.",
+        "change": "Change password",
+        "current": "Current password",
+        "new": "New password",
+        "repeat": "Repeat new password",
+        "notCurrent": "That isn't your current password.",
+        "failed": "Couldn't change the password. Try again.",
+        "changed": "Changed"
+      },
+      "twoFactor": {
+        "title": "Two-factor authentication",
+        "on": "On",
+        "off": "Off",
+        "hint": "A six-digit code from an authenticator app after your password.",
+        "turnOff": "Turn off",
+        "setUp": "Set up",
+        "offIntro": "Confirm with your password to turn two-factor off.",
+        "step1": "Step 1 of 2: confirm with your password. The QR code for your authenticator app comes next.",
+        "confirmPassword": "Confirm with your password",
+        "turnOffSubmit": "Turn off two-factor",
+        "showQr": "Show QR code",
+        "step2": "Step 2 of 2: scan the code with your authenticator app, or type the key in by hand. Then enter the six digits it shows.",
+        "key": "Key",
+        "turnOn": "Turn on",
+        "codesIntro": "Two-factor is on. Write these backup codes down now — each signs you in once if your phone is gone, and they are not shown again.",
+        "wroteDown": "I wrote them down",
+        "qr": "QR code for your authenticator app"
+      },
+      "delete": {
+        "title": "Delete account",
+        "hint": "Removes your account, every trade and missed setup, your accounts, ledger, notes, badges and screenshots. This cannot be undone — export your journal first if you want to keep it.",
+        "open": "Delete account…",
+        "enterPassword": "Enter your password to delete your account.",
+        "failed": "Couldn't delete the account. Nothing was removed — try again.",
+        "password": "Your password",
+        "submit": "Delete account and all data",
+        "deleting": "Deleting…"
+      }
+    }
+  },
+  "validation": {
+    "enterProfitTarget": "Enter the profit target",
+    "enterMaxDrawdown": "Enter the max drawdown",
+    "enterLockLevel": "Enter the lock level",
+    "enterDailyLossLimit": "Enter the daily loss limit",
+    "amountNumber": "Enter the amount as a number",
+    "amountAboveZero": "Enter an amount above 0",
+    "amountTooLarge": "That amount is too large",
+    "twoDecimals": "At most two decimals",
+    "fourDecimals": "At most four decimals",
+    "pickProgram": "Pick a prop firm program",
+    "pickDate": "Pick a date",
+    "consistencyPercent": "Enter a whole percentage from 1 to 100",
+    "daysWholeNumber": "Enter the days as a whole number",
+    "daysAtLeastOne": "Enter at least 1 day",
+    "daysTooMany": "That is too many days",
+    "lockLevelType": "A lock level only applies to an EOD trailing drawdown.",
+    "practiceNotLinkable": "Practice accounts can't be linked to a prop firm program.",
+    "practiceLinked": "This account is linked to a prop firm program. Remove the link to make it a practice account.",
+    "startingBalanceForLink": "Enter a starting balance to link a prop firm program.",
+    "balanceNumber": "Enter the balance as a number",
+    "balanceNegative": "The starting balance cannot be negative",
+    "balanceTooLarge": "That starting balance is too large",
+    "accountNameRequired": "Name is required",
+    "pickInstrument": "Pick an instrument",
+    "oneRatePerInstrument": "Each instrument can only have one rate",
+    "pickRateInstrument": "Pick a different instrument for each commission rate",
+    "usernameTooShort": "At least {usernameMin, number} characters.",
+    "usernameTooLong": "At most {usernameMax, number} characters.",
+    "usernameCharacters": "Letters, digits, dots and underscores — nothing else.",
+    "passwordTooShort": "At least {passwordMin, number} characters.",
+    "passwordTooLong": "At most {passwordMax, number} characters.",
+    "enterUsername": "Enter your username.",
+    "enterPassword": "Enter your password.",
+    "enterDisplayName": "Enter a display name.",
+    "pickTimezone": "Pick your timezone.",
+    "totpFormat": "Six digits from your authenticator app.",
+    "enterBackupCode": "Enter one of your backup codes.",
+    "enterCurrentPassword": "Enter your current password.",
+    "passwordsDiffer": "The two new passwords differ.",
+    "deletePasswordRequired": "Enter your password to delete your account.",
+    "usernameImmutable": "The username cannot be changed.",
+    "languageInSettings": "Change the language in Settings.",
+    "languageUnknown": "That language doesn't exist.",
+    "themeUnknown": "That theme doesn't exist.",
+    "checklistStepRequired": "Enter a step.",
+    "checklistStepTooLong": "Use 120 characters or fewer.",
+    "checklistPhaseFull": "Each phase can have up to {maxChecklistSteps, number} steps.",
+    "planRequired": "Write your levels first — this is what plan adherence checks against.",
+    "invalidDate": "Invalid date",
+    "invalidTime": "Invalid time",
+    "importTooManyRows": "A file may hold at most {maxImportRows, number} rows",
+    "importNothing": "There is nothing to import",
+    "ledgerCategoryMissing": "Pick a category for this expense.",
+    "ledgerCategoryOnPayout": "A payout has no category.",
+    "ledgerAmountFormat": "Amount in USD — digits and up to two decimals.",
+    "ledgerAmountNegative": "The amount cannot be negative.",
+    "ledgerNoteTooLong": "Keep the note under {maxLedgerNote, number} characters",
+    "ledgerAccountNotAssignable": "Pick one of your active real accounts, or no account.",
+    "strategyChapterTooLong": "Keep this chapter shorter",
+    "strategyNameRequired": "Name your strategy",
+    "strategyNameTooLong": "Keep the name under {maxStrategyName, number} characters",
+    "strategyNotAssignable": "Pick one of your active strategies, or none.",
+    "contractsNumber": "Enter the contracts as a number",
+    "commissionNumber": "Enter the commission as a number",
+    "commissionNegative": "A commission cannot be negative",
+    "commissionTooLarge": "That commission is too large",
+    "priceNumber": "Enter the price as a number",
+    "rNumber": "Enter the R as a number",
+    "pnlNumber": "Enter the P&L as a number",
+    "linkTooLong": "Link is too long",
+    "linkHttpsOnly": "Only https:// links are allowed",
+    "selectAccount": "Select at least one account",
+    "postExitMfeNeedsStop": "Post-exit MFE requires a stop price",
+    "tradeNeedsAccount": "A taken trade needs at least one account.",
+    "missedSetupNoAccount": "A missed setup cannot be assigned to an account.",
+    "tooManyScreenshots": "A trade can have at most {maxScreenshots, number} screenshots.",
+    "reviewWeekInvalid": "This isn't a review week. Reload the page and try again.",
+    "reviewWeekFuture": "This week hasn't started yet. Pick the current week or an earlier one."
+  },
+  "errors": {
+    "unexpected": "Something went wrong. Try again.",
+    "demoRefused": "That is off on the demo account.",
+    "screenshotsOffOnDemo": "Screenshots are off on the demo account.",
+    "accountFxFailed": "Couldn't fetch the ECB rate to convert {currency} to USD. Nothing was saved — try again in a moment.",
+    "accountSaveFailed": "Couldn't save the account. Nothing was saved — try again.",
+    "accountNotFound": "Account not found",
+    "accountNotFoundOrArchived": "Account not found or archived",
+    "accountArchivedReorder": "Cannot reorder an archived account",
+    "alreadyTop": "Already at the top",
+    "alreadyBottom": "Already at the bottom",
+    "accountDeleteFailed": "Couldn't delete the account. Nothing was changed — try again.",
+    "accountStaysArchived": "This account has trades or ledger entries, so it stays archived.",
+    "accountArchivedDefault": "An archived account cannot be the default",
+    "accountArchivedSelected": "An archived account cannot be selected",
+    "accountCurrencyLocked": "This account has trades. Its currency can no longer change.",
+    "accountPracticeLocked": "This account has ledger entries. It can't become a practice account.",
+    "accountNotYours": "That account isn't yours",
+    "badgesSeenFailed": "Couldn't mark the badges as seen.",
+    "dashboardSeenFailed": "Couldn't mark the dashboard as seen.",
+    "milestoneSeenFailed": "Couldn't mark the milestone as seen.",
+    "checklistMoveFailed": "Couldn't move the step. Try again.",
+    "checklistTickFailed": "Couldn't save that tick. Try again.",
+    "checklistSaveFailed": "Couldn't save the checklist. Your text is still here — try again.",
+    "checklistStepGone": "This step no longer exists.",
+    "textSaveFailed": "Couldn't save. Your text is still here — try again.",
+    "importFxFailed": "Couldn't fetch the ECB rates to convert {currency} to USD. Nothing was imported — try again in a moment.",
+    "importNoRate": "There is no ECB rate for {currency} on {date}, so line {line} cannot be converted to USD.",
+    "importCommissionFxFailed": "Couldn't convert the file's commission from {currency} to USD. Nothing was imported — try again in a moment.",
+    "importJournalReadFailed": "Couldn't read your journal to compare against. Try again.",
+    "importRolledBack": "Nothing was imported — the whole batch was rolled back.",
+    "importUndoFailed": "Couldn't remove that import. Nothing was changed.",
+    "languageSaveFailed": "Couldn't change the language.",
+    "themeSaveFailed": "Couldn't save the theme.",
+    "ledgerSaveFailed": "Couldn't add the entry. Your input is still here — try again.",
+    "ledgerUpdateFailed": "Couldn't save the changes. Your input is still here — try again.",
+    "ledgerDeleteFailed": "Couldn't delete the entry — try again.",
+    "ledgerEntryGone": "This entry no longer exists.",
+    "setupGuideSaveFailed": "Couldn't save the setup guide. Try again.",
+    "setupGuideRefused": "The setup guide has changed. Reload the page.",
+    "strategySaveFailed": "Couldn't save the strategy. Your text is still here — try again.",
+    "strategyArchiveFailed": "Couldn't change the strategy's status. Try again.",
+    "strategyGone": "This strategy no longer exists.",
+    "tradeNotFound": "Trade not found",
+    "screenshotNotFound": "Screenshot not found",
+    "instrumentNotFound": "Instrument not found",
+    "confluenceTagsNotFound": "One or more confluence tags not found",
+    "mistakeTagsNotFound": "One or more mistake tags not found",
+    "uploadInvalidTrade": "Invalid tradeId",
+    "uploadMissingFile": "Missing file",
+    "uploadTooLarge": "File is too large",
+    "uploadFailed": "Could not upload that screenshot."
+  },
+  "fixedLists": {
+    "confluenceGroups": {
+      "session": "Session",
+      "volume_profile": "Volume Profile",
+      "ict": "ICT",
+      "derived": "Derived",
+      "continuation": "Continuation",
+      "other": "Other"
+    },
+    "confluences": {
+      "opening_range": "Opening Range",
+      "orb_high": "ORB High",
+      "orb_low": "ORB Low",
+      "china_open": "China Open",
+      "tdo": "TDO",
+      "comex_open": "COMEX Open",
+      "nyo": "NYO",
+      "session_open": "Session Open",
+      "prev_day_high": "Prev Day High",
+      "prev_day_low": "Prev Day Low",
+      "pd_50": "PD 50%",
+      "prev_week_high": "Prev Week High",
+      "prev_week_low": "Prev Week Low",
+      "pw_50": "PW 50%",
+      "overnight_high": "Overnight High",
+      "overnight_low": "Overnight Low",
+      "asia_high": "Asia High",
+      "asia_low": "Asia Low",
+      "london_high": "London High",
+      "london_low": "London Low",
+      "point_of_control": "Point of Control",
+      "value_area_high": "Value Area High",
+      "value_area_low": "Value Area Low",
+      "developing_vah": "Developing VAH",
+      "developing_poc": "Developing POC",
+      "developing_val": "Developing VAL",
+      "current_week_vah": "Current Week VAH",
+      "current_week_poc": "Current Week POC",
+      "current_week_val": "Current Week VAL",
+      "prev_day_vah": "Prev Day VAH",
+      "prev_day_poc": "Prev Day POC",
+      "prev_day_val": "Prev Day VAL",
+      "prev_week_vah": "Prev Week VAH",
+      "prev_week_poc": "Prev Week POC",
+      "prev_week_val": "Prev Week VAL",
+      "overnight_vah": "Overnight VAH",
+      "overnight_poc": "Overnight POC",
+      "overnight_val": "Overnight VAL",
+      "volume_shelf": "Volume Shelf",
+      "fair_value_gap": "Fair Value Gap",
+      "htf_fvg": "HTF FVG",
+      "order_block": "Order Block",
+      "liquidity_sweep": "Liquidity Sweep",
+      "cisd": "CISD",
+      "vwap": "VWAP",
+      "ny_vwap": "NY VWAP",
+      "vwap_band_1": "VWAP Band 1",
+      "vwap_band_2": "VWAP Band 2",
+      "5m_9ema": "5m 9EMA",
+      "5m_20ema": "5m 20EMA",
+      "trendline": "Trendline",
+      "round_number": "Round Number",
+      "5m_fvg": "5m FVG",
+      "15m_fvg": "15m FVG",
+      "30m_fvg": "30m FVG",
+      "1h_fvg": "1H FVG",
+      "4h_fvg": "4H FVG",
+      "other": "Other"
+    },
+    "mistakes": {
+      "chased_entry": "chased entry",
+      "moved_stop": "moved stop",
+      "cut_winner_early": "cut winner early",
+      "oversized": "oversized",
+      "no_confluence": "no confluence",
+      "traded_news": "traded news",
+      "revenge_trade": "revenge trade",
+      "broke_daily_limit": "broke daily limit",
+      "traded_outside_session": "traded outside session",
+      "ignored_higher_timeframe": "ignored higher timeframe"
+    }
+  },
+  "badges": {
+    "categories": {
+      "gettingStarted": "Getting started",
+      "volume": "Volume",
+      "streaks": "Streaks",
+      "craft": "Craft"
+    },
+    "defs": {
+      "first_entry": {
+        "title": "First Entry",
+        "description": "Log your first trade or missed setup."
+      },
+      "first_review": {
+        "title": "First Review",
+        "description": "Write your first end-of-day review."
+      },
+      "full_week": {
+        "title": "Full Week",
+        "description": "Log every trading day of one week."
+      },
+      "logged_10": {
+        "title": "Getting Going",
+        "description": "Log 10 entries."
+      },
+      "logged_50": {
+        "title": "Regular",
+        "description": "Log 50 entries."
+      },
+      "logged_250": {
+        "title": "Dedicated",
+        "description": "Log 250 entries."
+      },
+      "logged_1000": {
+        "title": "Archivist",
+        "description": "Log 1000 entries."
+      },
+      "streak_7": {
+        "title": "Week Streak",
+        "description": "Reach a logging streak of 7 days."
+      },
+      "streak_30": {
+        "title": "Month Streak",
+        "description": "Reach a logging streak of 30 days."
+      },
+      "streak_100": {
+        "title": "Century Streak",
+        "description": "Reach a logging streak of 100 days."
+      },
+      "by_the_book_20": {
+        "title": "By the Book",
+        "description": "Log 20 trades that followed your plan."
+      },
+      "score_90": {
+        "title": "Dialled In",
+        "description": "Finish a month with a consistency score of 90 or more."
+      }
+    }
+  },
+  "common": {
+    "saving": "Saving…",
+    "saved": "Saved",
+    "allTime": "all time",
+    "back": "Back",
+    "next": "Next",
+    "edit": "Edit",
+    "close": "Close",
+    "yes": "Yes",
+    "no": "No",
+    "archived": "Archived",
+    "practice": "Practice",
+    "choose": "Choose…",
+    "ranges": {
+      "label": "Range",
+      "30d": "30 days",
+      "90d": "90 days",
+      "month": "This month",
+      "all": "All time"
+    },
+    "assetClasses": {
+      "future": "Futures",
+      "index": "Indices",
+      "forex": "Forex",
+      "metal": "Metals",
+      "commodity": "Commodities",
+      "crypto": "Crypto"
+    },
+    "cancel": "Cancel",
+    "open": "Open",
+    "delete": "Delete",
+    "confirmDelete": "Confirm delete",
+    "optional": "{label} (optional)"
+  },
+  "checklist": {
+    "phases": {
+      "premarket": "Pre-market",
+      "trading": "Trading",
+      "review": "Day review"
+    }
+  },
+  "dashboard": {
+    "setupGuide": {
+      "heading": "Setup guide",
+      "question": "Want a short setup guide?",
+      "accept": "Yes, show me",
+      "decline": "No, I'll find my way",
+      "hide": "Hide guide",
+      "required": "Required",
+      "optional": "Optional",
+      "stepDone": ", done,",
+      "stepOpen": ", open,",
+      "steps": {
+        "account": "Add an account",
+        "propFirm": "Link a prop firm",
+        "strategy": "Create a trading strategy",
+        "checklist": "Set up a checklist template",
+        "entry": "Log a first trade or missed setup"
+      }
+    },
+    "calendar": {
+      "journaledDays": "{count, plural, one {# journaled day} other {# journaled days}}",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "entries": "{count, plural, one {# entry} other {# entries}}",
+      "entriesWord": "{count, plural, one {entry} other {entries}}"
+    },
+    "money": {
+      "label": "Money metrics",
+      "netPnl": "Net P&L",
+      "today": "Today",
+      "winRate": "Win rate",
+      "ofTaken": "of {count, number} taken",
+      "tradesLogged": "Trades logged",
+      "avgR": "Avg R",
+      "expectancy": "Expectancy",
+      "profitFactor": "Profit factor",
+      "avgWinner": "Avg winner",
+      "avgLoser": "Avg loser",
+      "bestDay": "Best day",
+      "worstDay": "Worst day",
+      "maxDrawdown": "Max drawdown"
+    },
+    "equity": {
+      "heading": "Equity curve",
+      "since": "{date} — today",
+      "empty": "Nothing logged yet. The curve starts with your first entry.",
+      "startingBalance": "Starting balance",
+      "thatDay": "{amount} that day",
+      "start": "Start"
+    },
+    "recent": {
+      "heading": "Recent entries",
+      "empty": "Nothing logged yet. A missed setup counts the same as a trade.",
+      "missed": "missed",
+      "wouldBe": "{r} would-be"
+    },
+    "ruleStatus": {
+      "heading": "Rule status",
+      "since": "Since {date}",
+      "accountRules": "Account rules"
+    },
+    "streak": {
+      "orbLabel": "{count, plural, one {day streak} other {day streak}}",
+      "longest": "Longest {count, plural, one {# day} other {# days}}",
+      "milestone": "{count, number}-day logging streak",
+      "milestoneNote": "You have shown up {count, number} trading days in a row. That is the habit, not the profit."
+    },
+    "process": {
+      "label": "Process",
+      "metrics": "Process metrics",
+      "consistency": "Consistency",
+      "loggedDays": "Logged days",
+      "badges": "Badges",
+      "byTheBook": "By the book",
+      "ofTaken": "of taken",
+      "missedSetups": "Missed setups",
+      "noEntriesThisMonth": "Log a trade — taken or missed — and this month's score starts building."
+    },
+    "plan": {
+      "heading": "Plan today's session",
+      "intro": "Write the plan before the session, review it after. Both count towards this month's consistency score — never towards P&L.",
+      "premarketPlan": "Pre-market plan",
+      "planPlaceholder": "Levels, bias, what you'll take and what you'll leave alone.",
+      "hintShort": "A bit more — levels and bias, not just a word.",
+      "hintGood": "Reads like a plan you can be held to",
+      "addReview": "Add end-of-day review",
+      "eodReview": "End-of-day review",
+      "reviewPlaceholder": "What you followed, what you broke, what you'd repeat.",
+      "save": "Save plan",
+      "savedBoth": "Plan and review saved · both count towards consistency",
+      "savedPlan": "Plan saved · counts towards plan adherence"
+    },
+    "checklist": {
+      "heading": "Daily checklist",
+      "empty": "No routine steps yet.",
+      "setUp": "Set up your checklist in Settings",
+      "doneOf": "{done, number} of {total, number} done",
+      "emptyPhase": "No steps in this phase."
+    }
+  },
+  "progress": {
+    "title": "Progress",
+    "intro": "Consistency, not P&L. Nothing on this page ranks or rewards money.",
+    "streak": {
+      "heading": "Logging streak",
+      "thisWeek": "This week",
+      "summary": "<num>{current, number}</num> {current, plural, one {day} other {days}} now · longest <num>{longest, number}</num>"
+    },
+    "score": {
+      "heading": "Consistency this month",
+      "ofHundred": "of 100",
+      "parts": {
+        "showingUp": "Showing up",
+        "completeness": "Journaling",
+        "planAdherence": "Adherence",
+        "reviewHabit": "Review"
+      },
+      "loggedDays": "<num>{logged, number}</num> of <num>{elapsed, number}</num> trading days logged"
+    },
+    "review": {
+      "heading": "This week's review",
+      "written": "Written. It counts towards nothing but the habit.",
+      "pending": "Three questions, five minutes. It counts towards nothing but the habit.",
+      "recent": "<num>{reviewed, number}</num> of the {weeks, number} weeks before reviewed",
+      "open": "Open review",
+      "write": "Write review"
+    },
+    "nextUp": "Next up",
+    "heatmap": {
+      "heading": "Logged trading days",
+      "range": "Last {weeks, number} weeks · a missed setup counts the same",
+      "logged": "Logged",
+      "grace": "Grace day (one per month)",
+      "notLogged": "Not logged",
+      "states": {
+        "logged": "logged",
+        "grace": "grace day",
+        "open": "not logged",
+        "future": "still to come"
+      },
+      "cell": "{date}, {state}{today, select, true {, today} other {}}"
+    },
+    "badges": {
+      "heading": "Badges",
+      "summary": "<num>{earned, number}</num> of {total, number} · earned by journaling, never by P&L",
+      "new": "New",
+      "monthEnd": "Evaluated once the month is over.",
+      "notYet": "Not yet",
+      "progressLabel": "{title}: {value, number} of {target, number}"
+    }
+  },
+  "weeklyReview": {
+    "back": "Progress",
+    "title": "Weekly Review",
+    "range": "Sunday to Friday. Counts towards nothing but the habit itself.",
+    "nav": {
+      "label": "Review weeks",
+      "thisWeek": "This week",
+      "weekOf": "Week of {date}",
+      "reviewed": "Week of {date}, reviewed",
+      "notReviewed": "Week of {date}, not reviewed",
+      "previous": "Previous week",
+      "next": "Next week"
+    },
+    "form": {
+      "label": "Your review",
+      "whatWorked": "What worked",
+      "whatWorkedPlaceholder": "The setups, habits and calls you want to keep.",
+      "whatDidNotWork": "What did not work",
+      "whatDidNotWorkPlaceholder": "The mistake that kept coming back, the session that went wrong.",
+      "focusNextWeek": "Focus next week",
+      "focusNextWeekPlaceholder": "One intention you can check yourself against on Friday.",
+      "save": "Save review",
+      "savedToast": "Review saved"
+    },
+    "summary": {
+      "heading": "The week in numbers",
+      "empty": "No entries this week. A week off is worth a review too.",
+      "loggedDays": "Logged days",
+      "ofDays": "of {count, number}",
+      "byTheBook": "By the book",
+      "byTheBookNote": "{byTheBook, number} of {taken, number} taken",
+      "missedSetups": "Missed setups",
+      "netPnl": "Net P&L",
+      "allRealAccounts": "all real accounts",
+      "topMistakes": "Top mistakes",
+      "noMistakes": "No mistakes tagged."
+    }
+  },
+  "terms": {
+    "about": "About {name}",
+    "missedSetup": {
+      "name": "Missed setup",
+      "text": "A trade you recognised but did not execute. It counts for your streak and badges, never for P&L, win rate or R."
+    },
+    "byTheBook": {
+      "name": "By the book",
+      "text": "Your own assessment of whether a taken trade followed its assigned trading strategy, or your own trading rules when no strategy is assigned."
+    },
+    "practiceAccount": {
+      "name": "Practice account",
+      "text": "An account flagged as practice. It is left out of every combined figure and visible only when selected on its own."
+    },
+    "copyTrade": {
+      "name": "Copy trade",
+      "text": "One trade assigned to several accounts because the same execution ran on each."
+    },
+    "streak": {
+      "name": "Streak",
+      "text": "The run of consecutive logged days, skipping Saturdays and allowing one grace day per month. Only entries logged within 48 hours of their trade date count towards it."
+    },
+    "graceDay": {
+      "name": "Grace day",
+      "text": "The one skipped weekday per calendar month that does not break your streak."
+    },
+    "consistencyScore": {
+      "name": "Consistency score",
+      "text": "A monthly score out of 100 for showing up, journaling completeness, plan adherence and review habit, never for results."
+    },
+    "chartClock": {
+      "name": "Chart clock",
+      "text": "The wall-clock time you read off your chart. Entry and exit times are recorded in it."
+    },
+    "rMultiple": {
+      "name": "R multiple",
+      "text": "The result of a taken trade in units of its initial risk, the distance from entry to stop. A trade without a stop price has none."
+    },
+    "mfeMae": {
+      "name": "MFE / MAE",
+      "text": "Maximum favourable and adverse excursion: the furthest price moved in the trade's favour and against it before the exit, recorded by hand in R."
+    },
+    "ledgerNet": {
+      "name": "Ledger net",
+      "text": "Payouts minus expenses. Real money, never combined with trading P&L."
+    }
+  },
+  "tradeValues": {
+    "felt": {
+      "Confident": "Confident",
+      "Anxious": "Anxious",
+      "FOMO": "FOMO",
+      "Bored": "Bored",
+      "Frustrated": "Frustrated",
+      "Neutral": "Neutral",
+      "Disciplined": "Disciplined"
+    },
+    "result": {
+      "Win": "Win",
+      "Loss": "Loss",
+      "Breakeven": "Breakeven",
+      "Scratch": "Scratch"
+    },
+    "setupType": {
+      "Others": "Others"
+    },
+    "entryModel": {
+      "Other": "Other"
+    }
+  },
+  "journal": {
+    "title": "Trade Journal",
+    "counts": "{total, plural, one {# entry} other {# entries}} · {taken, number} taken · {missed, number} missed",
+    "import": "Import",
+    "emptyFiltered": "No entries match these filters. A missed setup counts the same as a trade.",
+    "emptyFresh": "No entries yet. Log a trade or a missed setup; both count as an entry.",
+    "clearFilters": "Clear filters",
+    "logTrade": "Log trade",
+    "filter": {
+      "button": "Filter",
+      "active": " active",
+      "instrument": "Instrument",
+      "all": "All",
+      "allInstruments": "All instruments",
+      "sort": "Sort",
+      "sorts": {
+        "dateDesc": "By day, newest first",
+        "dateAsc": "By day, oldest first",
+        "rDesc": "By R, best first",
+        "rAsc": "By R, worst first"
+      }
+    },
+    "pages": {
+      "label": "Journal pages",
+      "prev": "Prev",
+      "next": "Next"
+    },
+    "practiceBanner": {
+      "one": "{count, plural, one {# trade} other {# trades}} hidden on a practice account —",
+      "many": "Trades hidden on practice accounts —"
+    },
+    "day": {
+      "entries": "{count, plural, one {# entry} other {# entries}}",
+      "missed": " · {count, number} missed"
+    },
+    "sheet": {
+      "openPage": "Open page"
+    },
+    "entry": {
+      "grade": "Grade {grade}",
+      "moreConfluences": " more confluences",
+      "mistake": "Mistake: "
+    },
+    "lightbox": "Screenshot"
+  },
+  "tradeDetail": {
+    "long": "Long",
+    "short": "Short",
+    "missedSetup": "Missed setup",
+    "grade": "Grade {grade}",
+    "breakdown": "Gross {gross} · Commission {commission}",
+    "provisional": "Provisional rate ({date}), corrected overnight",
+    "at": "at",
+    "archivedSuffix": "{name} (archived)",
+    "rules": "Rules · {name}",
+    "screenshot": "Screenshot {index} of {total}, full size",
+    "commission": "Commission",
+    "practiceMarker": "· Practice",
+    "blocks": {
+      "prices": "Prices",
+      "execution": "Execution",
+      "process": "Process",
+      "notes": "Notes",
+      "screenshots": "Screenshots",
+      "links": "Links",
+      "accounts": "Accounts",
+      "confluences": "Confluences",
+      "mistakes": "Mistakes"
+    },
+    "facts": {
+      "entry": "Entry",
+      "exit": "Exit",
+      "stop": "Stop",
+      "contracts": "Contracts",
+      "held": "Held",
+      "mfe": "MFE",
+      "mae": "MAE",
+      "postExitMfe": "Post-exit MFE",
+      "setup": "Setup",
+      "entryModel": "Entry model",
+      "session": "Session",
+      "grade": "Grade",
+      "felt": "Felt",
+      "byTheBook": "By the book",
+      "strategy": "Strategy"
+    }
+  },
+  "priceBand": {
+    "marker": "{name} {price} at {r}"
+  },
+  "tradeForm": {
+    "steps": {
+      "what": {
+        "title": "What",
+        "question": "What did you trade?"
+      },
+      "execution": {
+        "title": "Execution",
+        "question": "How did it run?"
+      },
+      "why": {
+        "title": "Why",
+        "question": "Why did you take it?"
+      },
+      "reflect": {
+        "title": "Reflect",
+        "question": "How did you handle it?"
+      },
+      "evidence": {
+        "title": "Evidence",
+        "question": "Anything to look back at?"
+      }
+    },
+    "stepsNav": "Steps",
+    "stepOf": "Step {step} of {total}",
+    "stepDone": ", done",
+    "stillNeeded": "Still needed: {fields}",
+    "checkFields": "{count, plural, one {Check the marked field.} other {Check the marked fields.}}",
+    "saveChanges": "Save changes",
+    "logTrade": "Log trade",
+    "logMissed": "Log missed setup",
+    "saveNow": "Save now",
+    "logNow": "Log now",
+    "editNote": "Screenshots and links are saved the moment you add or remove them.",
+    "delete": {
+      "title": "Delete this trade",
+      "note": "Removes the entry with its accounts, tags, links and screenshots. This cannot be undone.",
+      "button": "Delete trade",
+      "confirm": "Click again to confirm"
+    },
+    "saved": {
+      "edited": "Trade saved",
+      "trade": "Trade logged",
+      "missed": "Missed setup logged",
+      "logAnother": "Log another",
+      "backToTrade": "Back to trade",
+      "viewInJournal": "View in journal"
+    },
+    "screenshotUploadNote": "A screenshot failed to upload; add it on the trade.",
+    "uploadConnection": "Could not upload that screenshot. Check the connection.",
+    "onlyMoreFit": "{count, plural, one {Only # more screenshot fit.} other {Only # more screenshots fit.}}",
+    "imageFailed": "Could not process that image.",
+    "fields": {
+      "tradeDate": "Date",
+      "instrumentId": "Instrument",
+      "direction": "Direction",
+      "accountIds": "Accounts",
+      "entryTime": "Entry time",
+      "exitTime": "Exit time",
+      "entryPrice": "Entry price",
+      "exitPrice": "Exit price",
+      "stopPrice": "Stop price",
+      "contracts": "Contracts",
+      "mfeR": "MFE (R)",
+      "maeR": "MAE (R)",
+      "postExitMfeR": "Post-exit MFE (R)",
+      "pnlOverride": "P&L override (USD)"
+    },
+    "what": {
+      "takenOrMissed": "Taken or missed",
+      "taken": "Taken",
+      "takenHint": "You executed it",
+      "missed": "Missed setup",
+      "missedHint": "Seen, not taken. It counts too",
+      "long": "Long",
+      "longHint": "Bought first",
+      "short": "Short",
+      "shortHint": "Sold first"
+    },
+    "execution": {
+      "label": "Execution",
+      "chartClock": "Chart clock",
+      "pnlOverrideHint": "Leave empty to use the derived P&L",
+      "live": "Live",
+      "commission": "Commission (USD)",
+      "account": "Account",
+      "noRate": "No rate set for this account",
+      "commissionSources": {
+        "file": "From the import file",
+        "rate": "From the account's rate",
+        "manual": "Typed"
+      }
+    },
+    "why": {
+      "session": "Session",
+      "setupType": "Setup type",
+      "entryModel": "Entry model",
+      "strategy": "Strategy",
+      "strategyChanged": "A different strategy clears your by-the-book answer.",
+      "adopt": "Adopt the current rules of this strategy",
+      "adoptNote": "This trade keeps its older rules until you do. Adopting clears your by-the-book answer.",
+      "confluences": "Confluences"
+    },
+    "reflect": {
+      "grade": "Grade your execution",
+      "felt": "Felt",
+      "result": "Result",
+      "byTheBook": "By the book",
+      "byTheBookNote": "Against the strategy's rules, or your own when none is set.",
+      "mistakes": "Mistakes",
+      "notes": "Notes",
+      "notesPlaceholder": "One sentence is enough."
+    },
+    "evidence": {
+      "screenshots": "Screenshots",
+      "remove": "Remove",
+      "removeScreenshot": "Remove screenshot",
+      "confirmRemoveScreenshot": "Confirm remove screenshot",
+      "demoOff": "Screenshots are off on the demo account.",
+      "drop": "Drop, click or paste with <kbd>⌘V</kbd> · <num>{count}/{max}</num>",
+      "links": "Links",
+      "removeLink": "Remove link",
+      "urlPlaceholder": "https://… then Enter",
+      "labelLabel": "Link label (optional)",
+      "labelPlaceholder": "Label (optional)",
+      "add": "Add"
+    },
+    "echo": {
+      "missed": "Missed",
+      "grade": "Grade {grade}",
+      "confluences": "{count, plural, one {# confluence} other {# confluences}}",
+      "mistakes": "{count, plural, one {# mistake} other {# mistakes}}",
+      "screenshots": "{count, plural, one {# screenshot} other {# screenshots}}",
+      "links": "{count, plural, one {# link} other {# links}}"
+    },
+    "noAccounts": {
+      "text": "Every trade belongs to an account.",
+      "link": "Add one in Settings"
+    },
+    "editHeading": "Edit <sym>{symbol}</sym> · <num>{date}</num>"
+  },
+  "strategies": {
+    "chapters": {
+      "prerequisites": "Prerequisites",
+      "entry": "Entry",
+      "stopRisk": "Stop and risk",
+      "exit": "Exit",
+      "exclusions": "Exclusion criteria"
+    },
+    "noChapters": "No chapters yet — add them when your rules are ready.",
+    "title": "Strategies",
+    "intro": "Your own rules for when and how you trade. Private to you.",
+    "add": "Add strategy",
+    "empty": "No strategy yet. A strategy is a set of rules you write yourself — prerequisites, entry, stop, exit, exclusions — and a trade can be assigned one in its Why step. Start with a name.",
+    "placeholders": {
+      "prerequisites": "What must be true before you look for this setup.",
+      "entry": "The trigger that gets you in.",
+      "stopRisk": "Where the idea is wrong and how much you risk.",
+      "exit": "Targets and how you manage the trade.",
+      "exclusions": "When you stay out, even if the setup appears."
+    },
+    "table": {
+      "strategy": "Strategy",
+      "status": "Status",
+      "chapters": "Chapters",
+      "assigned": "Assigned",
+      "active": "Active"
+    },
+    "form": {
+      "editTitle": "Edit strategy",
+      "newTitle": "New strategy",
+      "editHint": "Trades already assigned keep the rules they were assigned.",
+      "newHint": "Start with a name; write the rules down when you are ready.",
+      "name": "Name",
+      "namePlaceholder": "e.g. Opening range break",
+      "save": "Save strategy"
+    },
+    "sheet": {
+      "saved": "Strategy saved",
+      "backTo": "Back to strategy",
+      "reactivated": "Strategy reactivated",
+      "archived": "Strategy archived",
+      "archivedHint": "Archived — trades that hold it keep it; new trades cannot pick it.",
+      "activeHint": "Active — new trades can be assigned its current rules.",
+      "reactivate": "Reactivate",
+      "archive": "Archive",
+      "rules": "Rules",
+      "assigned": "Assigned trades",
+      "latest": "latest {shown, number} of {total, number}",
+      "noTrades": "No trade holds this strategy yet. Pick it in a trade's Why step.",
+      "missed": "Missed",
+      "earlierRules": "Earlier rules"
+    }
+  },
+  "import": {
+    "title": "Import Trades",
+    "steps": {
+      "file": "File",
+      "account": "Account",
+      "preview": "Preview",
+      "result": "Result"
+    },
+    "shapes": {
+      "round-trip": "round-trip",
+      "fills": "fills",
+      "tradingview": "tradingview",
+      "ftmo": "ftmo"
+    },
+    "file": {
+      "heading": "Choose a file",
+      "intro": "A CSV or TSV export of your Tradovate fills or your FTMO account history, up to {maxRows, number} rows and {maxMb} MB. Select the Tradovate Orders export together with the fills to bring in stops. Everything is read in your browser and never uploaded.",
+      "select": "Select a file or two",
+      "pasteLabel": "Or paste the rows",
+      "pastePlaceholder": "Paste the header row and the rows below it",
+      "readPasted": "Read pasted rows",
+      "pastedName": "Pasted rows",
+      "errors": {
+        "notDelimited": "That file could not be read as CSV or TSV.",
+        "noRows": "That file has a header but no rows.",
+        "tooManyRows": "That file has {rows, number} rows. The limit is {maxRows, number}.",
+        "unrecognised": "Unrecognised file.",
+        "ordersWrongPartner": "An Orders export can only go with a Tradovate fills export, not with this file.",
+        "ordersNotDelimited": "The Orders export could not be read as CSV or TSV.",
+        "ordersUnrecognised": "The Orders export was not recognised.",
+        "ordersTooManyRows": "The Orders export has {rows, number} rows. The limit is {maxRows, number}.",
+        "noTrades": "No row in that file could be read as a trade.",
+        "ordersAlone": "An Orders export only adds stops to a Tradovate fills export. Choose both files together.",
+        "oneOrTwo": "Choose one file, or a Tradovate fills export together with its Orders export.",
+        "notOrders": "{name} was not recognised as a Tradovate Orders export.",
+        "tooLarge": "{name} is {size} MB. The limit is {maxMb} MB.",
+        "unopenable": "That file could not be opened."
+      },
+      "detect": {
+        "ambiguous": "This file matches more than one known export ({shapes}), so it is not clear how to read it. The file has: {found}.",
+        "unknown": "This file was not recognised. A Tradovate fills export needs the columns {fillColumns} — missing: {fillMissing}. An FTMO export needs {ftmoColumns} — missing: {ftmoMissing}. The file has: {found}. Round-trip and TradingView exports are not supported yet.",
+        "noneMissing": "none, but the Preis columns are not in place",
+        "more": "{listed}, and {more, number} more",
+        "noColumns": "no columns at all"
+      }
+    },
+    "account": {
+      "heading": "Import into",
+      "summary": "{trips, plural, one {# round trip} other {# round trips}} from {rows, number} rows in {filename}",
+      "label": "Account",
+      "practiceNote": "Trades on a practice account are left out of every combined figure.",
+      "checking": "Checking…"
+    },
+    "preview": {
+      "heading": "Preview",
+      "intro": "{filename} into {account}. Nothing has been written yet.",
+      "introPractice": "{filename} into {account} — a practice account. Nothing has been written yet.",
+      "counters": {
+        "new": "New",
+        "update": "Update",
+        "skip": "Skip",
+        "invalid": "Invalid"
+      },
+      "columns": {
+        "trade": "Trade",
+        "date": "Date",
+        "entry": "Entry",
+        "filePnl": "File P&L",
+        "fromPrices": "From prices",
+        "verdict": "Verdict"
+      },
+      "verdicts": {
+        "new": "new",
+        "update": "update",
+        "skip": "skip"
+      },
+      "line": "line {line}",
+      "reasons": {
+        "skip": "already in your journal",
+        "new": "new",
+        "newOpen": "new, still open",
+        "closesOpen": "closes an open trade",
+        "updates": "updates {fields}",
+        "addsStop": "adds the stop",
+        "setsCommission": "sets the commission"
+      },
+      "fields": {
+        "tradeDate": "tradeDate",
+        "instrumentId": "instrumentId",
+        "direction": "direction",
+        "contracts": "contracts",
+        "entryTime": "entryTime",
+        "exitTime": "exitTime",
+        "entryPrice": "entryPrice",
+        "exitPrice": "exitPrice",
+        "points": "points",
+        "result": "result"
+      },
+      "storedAs": "stored as {amount} at the ECB rate of {date}",
+      "provisional": "provisional rate, corrected overnight",
+      "stop": "stop {price}",
+      "stopNotices": {
+        "noSl": "no SL in the file — not imported",
+        "slPastEntry": "SL at or past entry — not imported",
+        "stopMoved": "stop moved after entry — not imported",
+        "stopBeforeEntry": "stop placed before entry — not imported",
+        "stopPastEntry": "stop at or past entry — not imported",
+        "stopsDisagree": "several stops at entry — not imported"
+      },
+      "invalidHeading": "Rows that could not be read",
+      "invalidHint": "These are skipped. They do not stop the rest of the file.",
+      "invalid": {
+        "noTicket": "no ticket",
+        "noSymbol": "no symbol",
+        "noFillId": "no fill id",
+        "noContract": "no contract",
+        "unreadableDirection": "cannot read buy or sell: \"{value}\"",
+        "unreadableLots": "cannot read lots: \"{value}\"",
+        "unreadableOpenPrice": "cannot read open price: \"{value}\"",
+        "unreadableOpenTime": "cannot read open time: \"{value}\"",
+        "unreadableClosePrice": "cannot read close price: \"{value}\"",
+        "unreadableCloseTime": "cannot read close time: \"{value}\"",
+        "unreadableSl": "cannot read SL: \"{value}\"",
+        "unreadableAmount": "cannot read amount: \"{value}\"",
+        "unreadableQuantity": "cannot read quantity: \"{value}\"",
+        "unreadablePrice": "cannot read price: \"{value}\"",
+        "unreadableTime": "cannot read time: \"{value}\"",
+        "unreadableCommission": "cannot read commission: \"{value}\"",
+        "unknownSymbol": "unknown symbol: {value}"
+      },
+      "importing": "Importing…",
+      "confirm": "{count, plural, one {Import # trade} other {Import # trades}}"
+    },
+    "result": {
+      "heading": "{count, plural, one {Imported # trade} other {Imported # trades}}",
+      "summary": "{new, number} new · {update, number} updated · {skip, number} skipped",
+      "skippedNote": "Skipped rows were already in your journal.",
+      "another": "Import another file",
+      "viewJournal": "View in journal"
+    },
+    "batches": {
+      "heading": "Past imports",
+      "hint": "Undo removes only the trades you have not worked on since.",
+      "empty": "Nothing imported yet.",
+      "removing": "Removing…",
+      "confirm": "Click again to remove",
+      "remove": "Remove {removable, number} of {total, number}",
+      "removed": "{count, plural, one {Removed # trade} other {Removed # trades}}"
+    }
+  },
+  "analytics": {
+    "title": "Analytics",
+    "intro": "Net P&L with avg R <info></info> beside it. Open any card for the detail.",
+    "avgRMissing": "Avg R shows — until a trade in this range has a stop price.",
+    "notRecorded": "Not recorded in this range: {dimensions}. A trade fills them when it carries the field.",
+    "from": "From",
+    "to": "To",
+    "questionsLabel": "Questions",
+    "questions": {
+      "results": {
+        "title": "What holds my results up, what drags them down?",
+        "hint": "Every dimension except account, by avg R, where at least {minTrades, number} trades had a stop to measure R against."
+      },
+      "when": {
+        "title": "When do I trade well?",
+        "hint": "Net P&L per weekday and per hour of the chart clock; trades under each column."
+      },
+      "what": {
+        "title": "What am I trading, and how?",
+        "hint": "Net P&L with avg R beside it."
+      },
+      "execution": {
+        "title": "How do I execute?",
+        "hint": "Winners against losers. Post-exit moves are hypothetical."
+      },
+      "way": {
+        "title": "What gets in my way?",
+        "hint": "Mistakes, how you felt, how you graded yourself."
+      },
+      "hesitate": {
+        "title": "Where do I hesitate?",
+        "hint": "Missed setups: counts and share of all entries, never P&L."
+      }
+    },
+    "dimensions": {
+      "account": {
+        "title": "By account",
+        "name": "Account"
+      },
+      "setupType": {
+        "title": "By setup type",
+        "name": "Setup type"
+      },
+      "entryModel": {
+        "title": "By entry model",
+        "name": "Entry model"
+      },
+      "session": {
+        "title": "By session",
+        "name": "Session"
+      },
+      "instrument": {
+        "title": "By instrument",
+        "name": "Instrument"
+      },
+      "weekday": {
+        "title": "By weekday",
+        "name": "Weekday"
+      },
+      "hour": {
+        "title": "By hour",
+        "name": "Hour"
+      },
+      "confluence": {
+        "title": "By confluence",
+        "name": "Confluence"
+      },
+      "felt": {
+        "title": "By emotional state",
+        "name": "Emotional state"
+      },
+      "grade": {
+        "title": "By execution grade",
+        "name": "Execution grade"
+      },
+      "mistake": {
+        "title": "By mistake",
+        "name": "Mistake"
+      }
+    },
+    "notes": {
+      "account": "A copy-traded execution counts once per account it ran on.",
+      "confluence": "A trade with several confluences appears in several rows.",
+      "mistake": "A trade with several mistakes appears in several rows."
+    },
+    "notSet": "Not set",
+    "metricLabel": "Metric",
+    "metrics": {
+      "pnl": "Net P&L",
+      "winRate": "Win rate",
+      "avgR": "Avg R",
+      "trades": "Trades"
+    },
+    "table": {
+      "bucket": "Bucket",
+      "trades": "Trades",
+      "winRate": "Win rate",
+      "netPnl": "Net P&L",
+      "avgR": "Avg R",
+      "withR": "With R"
+    },
+    "more": "+{count, number} more",
+    "columns": {
+      "notRecorded": "{title}: not recorded in this range.",
+      "open": "{title}, open the detail",
+      "tooltip": "{label}: {pnl} · {trades, plural, one {# trade} other {# trades}} · {winRate} win rate"
+    },
+    "ranking": {
+      "holdingUp": "Holding up",
+      "dragging": "Dragging",
+      "emptyUp": "No bucket with {minTrades, number} or more trades with an R is above zero yet.",
+      "emptyDown": "No bucket with {minTrades, number} or more trades with an R is below zero."
+    },
+    "missed": {
+      "nothing": "Nothing missed here.",
+      "ofEntries": "of {entries, number} · {share}",
+      "empty": "No missed setups in this range. Log a setup you saw and did not take as a missed setup, and the pattern shows here."
+    },
+    "execution": {
+      "outcomes": {
+        "winner": "Winners",
+        "loser": "Losers"
+      },
+      "holdTime": "Hold time",
+      "avgMae": "Avg MAE",
+      "avgMfe": "Avg MFE",
+      "kinds": {
+        "mae": "Adverse excursion (MAE)",
+        "mfe": "Favourable excursion (MFE)"
+      },
+      "noneRecorded": "No {kind} recorded in this range. It is a manual field on trades with a stop price.",
+      "over": "over {r}R",
+      "shareNote": "Share of each outcome's trades with a value.",
+      "exitEfficiency": "Exit efficiency",
+      "keptByWinners": "of the move kept by winners · n={count, number}",
+      "leftAfterExit": "Left after the exit (hypothetical)",
+      "postExitNote": "Post-exit moves are hypothetical: never realised, never a gain. Winners only, where a post-exit MFE was recorded."
+    }
+  },
+  "ledger": {
+    "title": "Ledger",
+    "intro": "Real money around your prop trading — kept apart from your trading P&L.",
+    "add": "Add entry",
+    "emptyFiltered": "No entries match this filter. Widen the dates or pick All accounts.",
+    "emptyFresh": "Nothing in the ledger yet. Add what prop trading costs you — evaluations, resets, activations, subscriptions, data — and every payout you receive.",
+    "filter": {
+      "account": "Account",
+      "allAccounts": "All accounts",
+      "from": "From",
+      "to": "To"
+    },
+    "table": {
+      "date": "Date",
+      "entry": "Entry",
+      "account": "Account",
+      "amount": "Amount"
+    },
+    "noAccount": "No account",
+    "totals": {
+      "label": "Ledger totals",
+      "payouts": "Payouts",
+      "expenses": "Expenses",
+      "net": "Ledger net"
+    },
+    "kinds": {
+      "expense": "Expense",
+      "payout": "Payout"
+    },
+    "categories": {
+      "evaluation": "Evaluation",
+      "reset": "Reset",
+      "activation": "Activation",
+      "subscription": "Subscription",
+      "data": "Data",
+      "other": "Other"
+    },
+    "fields": {
+      "kind": "Kind",
+      "expenseHint": "Evaluation, reset, activation, subscription, data",
+      "payoutHint": "Money a firm paid out to you",
+      "category": "Category",
+      "account": "Account",
+      "noAccountHint": "None picked is no account: costs no account owns, like a data feed.",
+      "date": "Date",
+      "amount": "Amount (USD)",
+      "amountHint": "0 is fine — a free reset still counts.",
+      "note": "Note",
+      "notePlaceholder": "e.g. 50k evaluation, monthly data feed"
+    },
+    "sheet": {
+      "saved": "Entry saved",
+      "backTo": "Back to entry",
+      "addAnother": "Add another",
+      "deleted": "Entry deleted",
+      "editTitle": "Edit entry",
+      "newTitle": "New entry",
+      "formHint": "Real money around your prop trading, kept apart from trading P&L.",
+      "save": "Save entry"
+    }
+  },
+  "econ": {
+    "title": "Econ Calendar",
+    "intro": "Forex Factory's weekly calendar, synced once a day. Times in {timeZone} — <link>change it in Settings</link>.",
+    "empty": {
+      "notSynced": "No events fetched yet — the calendar fills on the next daily sync.",
+      "filtered": "No event matches these filters. Clear a currency or High impact only.",
+      "today": "Nothing on the calendar today.",
+      "next": "Forex Factory publishes next week's calendar later in the week. It shows up here after the next daily sync.",
+      "this": "Nothing on the calendar this week."
+    },
+    "tabs": {
+      "label": "Show",
+      "today": "Today",
+      "this": "This week",
+      "next": "Next week",
+      "both": "Both"
+    },
+    "highOnly": "High impact only",
+    "currencyFilter": "Currency",
+    "table": {
+      "time": "Time",
+      "currency": "Cur",
+      "impact": "Impact",
+      "event": "Event",
+      "forecast": "Forecast",
+      "previous": "Previous",
+      "past": "Past: "
+    },
+    "impacts": {
+      "High": "High",
+      "Medium": "Medium",
+      "Low": "Low",
+      "Holiday": "Holiday"
+    },
+    "sheet": {
+      "currency": "Currency",
+      "status": "Status",
+      "released": "Released",
+      "upcoming": "Upcoming",
+      "source": "From Forex Factory's weekly calendar, synced once a day."
+    }
+  },
+  "propFirms": {
+    "title": "Prop Firm Rules",
+    "intro": "Recorded by hand in context/PropFirmsData.md. Where a firm's own pages contradict each other, both readings are carried through as written.",
+    "filters": {
+      "size": "Account size",
+      "anySize": "Any size",
+      "search": "Search",
+      "searchPlaceholder": "Firm, program or any rule",
+      "count": "{count, plural, one {# program} other {# programs}}",
+      "tags": "Tags"
+    },
+    "empty": "No program matches. Size, search and tags narrow together; pick Any size or fewer tags to see more.",
+    "compare": {
+      "toggle": "Compare {label}",
+      "full": "Three at a time",
+      "inCompare": "In compare",
+      "add": "Compare",
+      "heading": "Compare",
+      "note": "as written, nothing ranked · a dot marks differing wording",
+      "clear": "Clear",
+      "rule": "Rule",
+      "remove": "Remove {label} from compare",
+      "differs": ", wording differs"
+    },
+    "sheet": {
+      "programs": "Programs of {firm}"
+    },
+    "keyFigures": {
+      "accountSize": "Size",
+      "profitTarget": "Target",
+      "maxDrawdown": "Max drawdown",
+      "dailyLossLimit": "Daily loss",
+      "minTradingDays": "Min days",
+      "profitSplit": "Split"
+    },
+    "fields": {
+      "accountSize": "Account size",
+      "profitTarget": "Profit target",
+      "maxDrawdown": "Max drawdown",
+      "dailyLossLimit": "Daily loss limit",
+      "minTradingDays": "Min trading days",
+      "consistencyRule": "Consistency rule",
+      "consistencyWhenFunded": "Consistency when funded",
+      "newsTrading": "News trading",
+      "overnight": "Overnight",
+      "copyTrading": "Copy trading",
+      "firstPayout": "First payout",
+      "payoutCycle": "Payout cycle",
+      "maxPayoutCycle": "Max payout / cycle",
+      "profitSplit": "Profit split",
+      "liveProgram": "Live program",
+      "scaling": "Scaling",
+      "endOfDayRule": "End-of-day rule",
+      "notes": "Notes"
+    },
+    "notRecorded": "Not recorded",
+    "linkedTo": "Linked to {names}",
+    "linkedToPrefix": "Linked to ",
+    "website": "Website",
+    "websiteNotRecorded": "Website not recorded",
+    "verified": "Verified <mono>{date}</mono>",
+    "neverVerified": "Never verified"
+  },
+  "ruleStatus": {
+    "labels": {
+      "profitTarget": "Profit target",
+      "maxDrawdown": "Max drawdown",
+      "dailyLoss": "Daily loss limit",
+      "consistency": "Consistency",
+      "minTradingDays": "Minimum trading days"
+    },
+    "states": {
+      "close": "Close",
+      "breached": "Breached"
+    },
+    "notSet": "Not set",
+    "noProfitYet": "No profit yet",
+    "notCheckable": "Not checkable — no intraday balance",
+    "profitTarget": "{progress} of {target}",
+    "drawdown": "<figure>{distance}</figure> to floor {floor}",
+    "dailyLoss": "Today {today} · <figure>{distance}</figure> left of {limit}",
+    "consistency": "Best day {best} · <figure>{share} %</figure> of {total} · limit {limit} %",
+    "minTradingDays": "{done, number} of {required, plural, one {# day} other {# days}}"
+  }
+}

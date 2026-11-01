@@ -1,17 +1,18 @@
 "use client";
 
-import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import type { JournalTradeRow } from "@/db/queries/trades";
+import { formatR } from "@/lib/analytics/format";
 import { moneyTone, SIGN_TEXT, signOf } from "@/lib/dashboard/sign-tone";
+import { useFixedListLabels } from "@/lib/i18n/fixed-lists";
+import { Link } from "@/lib/i18n/navigation";
+import { useTradeValueLabel } from "@/lib/i18n/trade-values";
 import { type DisplayCurrency, formatCents } from "@/lib/money";
+import { formatNumericDate } from "@/lib/time";
 import { useOpenEntry } from "./journal-detail-sheet";
 
 /** Confluences shown on the card; the rest are counted. */
 const VISIBLE_CONFLUENCES = 4;
-
-function signedR(r: number): string {
-  return `${r >= 0 ? "+" : ""}${r.toFixed(2)}R`;
-}
 
 /**
  * One entry of the journal (Design.md §3.3), recognisable without opening it:
@@ -40,15 +41,19 @@ export function EntryCard({
   const shot = trade.screenshots[0];
   const pnl = trade.taken ? trade.displayPnlCents : null;
   const r = trade.taken ? trade.rMultiple : null;
+  const t = useTranslations();
+  const valueLabel = useTradeValueLabel();
   const meta = [
-    trade.setupType,
+    trade.setupType && valueLabel("setupType", trade.setupType),
     trade.session,
-    trade.grade && `Grade ${trade.grade}`,
+    trade.grade && t("journal.entry.grade", { grade: trade.grade }),
   ]
     .filter(Boolean)
     .join(" · ");
   const hiddenConfluences = trade.confluences.length - VISIBLE_CONFLUENCES;
   const openEntry = useOpenEntry();
+  const fixedLists = useFixedListLabels();
+  const language = useLocale();
 
   return (
     <Link
@@ -83,22 +88,26 @@ export function EntryCard({
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex min-w-0 items-baseline gap-2">
           <span className="shrink-0 font-mono text-muted-foreground text-xs tabular-nums">
-            {lead === "time" ? trade.entryTime.slice(0, 5) : trade.tradeDate}
+            {lead === "time"
+              ? trade.entryTime.slice(0, 5)
+              : formatNumericDate(trade.tradeDate, language)}
           </span>
           <span className="truncate font-medium">{trade.instrumentSymbol}</span>
           <span className="shrink-0 text-muted-foreground text-sm">
-            {trade.direction === "long" ? "Long" : "Short"}
+            {trade.direction === "long"
+              ? t("tradeDetail.long")
+              : t("tradeDetail.short")}
           </span>
           {!trade.taken && (
             <span className="shrink-0 rounded-sm bg-muted px-1.5 text-[11px]">
-              Missed setup
+              {t("tradeDetail.missedSetup")}
             </span>
           )}
           {pnl !== null && (
             <span
               className={`ml-auto shrink-0 font-mono text-sm tabular-nums ${moneyTone(pnl)}`}
             >
-              {formatCents(pnl, { signed: true, currency })}
+              {formatCents(pnl, { signed: true, currency, language })}
             </span>
           )}
         </div>
@@ -109,7 +118,7 @@ export function EntryCard({
               <span
                 className={`ml-auto shrink-0 font-mono tabular-nums ${SIGN_TEXT[signOf(r)]}`}
               >
-                {signedR(r)}
+                {formatR(r, language)}
               </span>
             )}
           </div>
@@ -126,13 +135,15 @@ export function EntryCard({
                 key={item.id}
                 className="rounded-sm bg-secondary px-1.5 py-0.5"
               >
-                {item.label}
+                {fixedLists.confluence(item)}
               </li>
             ))}
             {hiddenConfluences > 0 && (
               <li className="px-1 py-0.5 text-muted-foreground">
                 +{hiddenConfluences}
-                <span className="sr-only"> more confluences</span>
+                <span className="sr-only">
+                  {t("journal.entry.moreConfluences")}
+                </span>
               </li>
             )}
             {trade.mistakes.map((item) => (
@@ -140,8 +151,8 @@ export function EntryCard({
                 key={item.id}
                 className="rounded-sm border border-dashed border-input px-1.5 py-0.5"
               >
-                <span className="sr-only">Mistake: </span>
-                {item.label}
+                <span className="sr-only">{t("journal.entry.mistake")}</span>
+                {fixedLists.mistake(item)}
               </li>
             ))}
           </ul>

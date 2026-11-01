@@ -1,6 +1,7 @@
 "use client";
 
 import { Folder } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import {
   ChevronCell,
   OpenColumnHead,
@@ -12,7 +13,12 @@ import {
 } from "@/components/ui/dense-table";
 import { moveRowFocus } from "@/components/ui/row-focus";
 import type { EconEventRow } from "@/db/queries/econ";
-import { type EconDay, isHighImpact, isPast } from "@/domain/econ";
+import {
+  type EconDay,
+  isEconImpact,
+  isHighImpact,
+  isPast,
+} from "@/domain/econ";
 import { formatEventDayLabel, formatEventTime } from "@/lib/time";
 
 /**
@@ -40,6 +46,8 @@ export function EconTable({
   openId: number | null;
   onOpen: (eventId: number) => void;
 }) {
+  const language = useLocale();
+  const t = useTranslations("econ.table");
   return (
     <div className={TABLE_BOX}>
       <table
@@ -48,12 +56,12 @@ export function EconTable({
       >
         <thead>
           <tr className={TABLE_HEAD_ROW}>
-            <th className={TABLE_HEAD_CELL}>Time</th>
-            <th className={TABLE_HEAD_CELL}>Cur</th>
-            <th className={TABLE_HEAD_CELL}>Impact</th>
-            <th className={TABLE_HEAD_CELL}>Event</th>
-            <th className={`${TABLE_HEAD_CELL} text-right`}>Forecast</th>
-            <th className={`${TABLE_HEAD_CELL} text-right`}>Previous</th>
+            <th className={TABLE_HEAD_CELL}>{t("time")}</th>
+            <th className={TABLE_HEAD_CELL}>{t("currency")}</th>
+            <th className={TABLE_HEAD_CELL}>{t("impact")}</th>
+            <th className={TABLE_HEAD_CELL}>{t("event")}</th>
+            <th className={`${TABLE_HEAD_CELL} text-right`}>{t("forecast")}</th>
+            <th className={`${TABLE_HEAD_CELL} text-right`}>{t("previous")}</th>
             <OpenColumnHead />
           </tr>
         </thead>
@@ -65,7 +73,7 @@ export function EconTable({
                 colSpan={7}
                 className="px-4 py-1.5 text-left font-medium text-muted-foreground text-xs"
               >
-                {formatEventDayLabel(day.date)}
+                {formatEventDayLabel(day.date, language)}
               </th>
             </tr>
             {day.events.map((event) => {
@@ -92,7 +100,7 @@ export function EconTable({
                       onClick={() => onOpen(event.id)}
                       className={`${ROW_OPENER} ${past ? "line-through" : ""}`}
                     >
-                      {past && <span className="sr-only">Past: </span>}
+                      {past && <span className="sr-only">{t("past")}</span>}
                       {event.title}
                     </button>
                   </td>
@@ -122,9 +130,10 @@ const FOLDER_TONE: Record<string, string> = {
 /**
  * Impact as a filled folder in its own tokens — the red is not the loss red,
  * the orange not the practice amber — and never on its own: the word stands
- * beside it.
+ * beside it. A level the feed adds later is shown as it writes it.
  */
 export function ImpactTag({ impact }: { impact: string }) {
+  const t = useTranslations("econ.impacts");
   const folder = FOLDER_TONE[impact] ?? "text-muted-foreground";
   return (
     <span className="inline-flex items-center gap-1.5">
@@ -137,7 +146,7 @@ export function ImpactTag({ impact }: { impact: string }) {
           isHighImpact(impact) ? "font-medium" : "text-muted-foreground"
         }
       >
-        {impact}
+        {isEconImpact(impact) ? t(impact) : impact}
       </span>
     </span>
   );

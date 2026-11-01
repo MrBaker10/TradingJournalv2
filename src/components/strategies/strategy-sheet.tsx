@@ -1,7 +1,7 @@
 "use client";
 
 import { Archive, ArchiveRestore, ChevronRight, Pencil } from "lucide-react";
-import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { setStrategyArchived } from "@/actions/strategies";
 import { DrawnCheck } from "@/components/trades/form-blocks";
@@ -14,7 +14,9 @@ import {
 } from "@/components/ui/sheet";
 import { runWithToast } from "@/components/ui/toast";
 import type { Strategy, StrategyTradeRow } from "@/db/queries/strategies";
+import { useMessage } from "@/hooks/use-message";
 import { useRetainedTarget } from "@/hooks/use-retained-target";
+import { Link } from "@/lib/i18n/navigation";
 import { formatDateWithYear } from "@/lib/time";
 import { STRATEGY_ARCHIVE_FAILED } from "@/schemas/strategies";
 import { StrategyForm } from "./strategy-form";
@@ -75,6 +77,8 @@ function StrategySheetBody({
   const [mode, setMode] = useState<Mode>(
     strategy ? { kind: "detail" } : { kind: "form" },
   );
+  const t = useTranslations("strategies.sheet");
+  const tCommon = useTranslations("common");
 
   if (mode.kind === "saved") {
     return (
@@ -82,9 +86,9 @@ function StrategySheetBody({
         role="status"
         className="flex flex-col items-center gap-4 py-16 text-center"
       >
-        <SheetTitle className="sr-only">Strategy saved</SheetTitle>
+        <SheetTitle className="sr-only">{t("saved")}</SheetTitle>
         <DrawnCheck />
-        <p className="font-semibold text-xl tracking-tight">Strategy saved</p>
+        <p className="font-semibold text-xl tracking-tight">{t("saved")}</p>
         <p className="text-muted-foreground text-sm">{mode.name}</p>
         <div className="mt-2 flex flex-wrap justify-center gap-2">
           {mode.edited && (
@@ -93,7 +97,7 @@ function StrategySheetBody({
               className="h-10 px-4"
               onClick={() => setMode({ kind: "detail" })}
             >
-              Back to strategy
+              {t("backTo")}
             </Button>
           )}
           <Button
@@ -102,7 +106,7 @@ function StrategySheetBody({
             className="h-10 px-4"
             onClick={onClose}
           >
-            Close
+            {tCommon("close")}
           </Button>
         </div>
       </div>
@@ -151,6 +155,10 @@ function StrategyDetail({
   onEdit: () => void;
 }) {
   const [isPending, startTransition] = useTransition();
+  const language = useLocale();
+  const message = useMessage();
+  const t = useTranslations("strategies.sheet");
+  const tCommon = useTranslations("common");
   const archived = strategy.archivedAt !== null;
   const total = trades[0]?.total ?? 0;
 
@@ -160,9 +168,10 @@ function StrategyDetail({
         () =>
           setStrategyArchived({ strategyId: strategy.id, archived: !archived }),
         {
-          success: archived ? "Strategy reactivated" : "Strategy archived",
+          success: archived ? t("reactivated") : t("archived"),
           failed: STRATEGY_ARCHIVE_FAILED,
         },
+        message,
       );
     });
   }
@@ -174,9 +183,7 @@ function StrategyDetail({
           {strategy.name}
         </SheetTitle>
         <SheetDescription>
-          {archived
-            ? "Archived — trades that hold it keep it; new trades cannot pick it."
-            : "Active — new trades can be assigned its current rules."}
+          {archived ? t("archivedHint") : t("activeHint")}
         </SheetDescription>
       </div>
 
@@ -189,7 +196,7 @@ function StrategyDetail({
           onClick={onEdit}
         >
           <Pencil aria-hidden="true" />
-          Edit
+          {tCommon("edit")}
         </Button>
         <Button
           size="lg"
@@ -203,28 +210,26 @@ function StrategyDetail({
           ) : (
             <Archive aria-hidden="true" />
           )}
-          {archived ? "Reactivate" : "Archive"}
+          {archived ? t("reactivate") : t("archive")}
         </Button>
       </div>
 
       <section className="flex flex-col gap-3 border-t pt-4">
-        <SectionTitle>Rules</SectionTitle>
+        <SectionTitle>{t("rules")}</SectionTitle>
         <StrategyRules strategy={strategy} />
       </section>
 
       <section className="flex flex-col gap-3 border-t pt-4">
         <SectionTitle>
-          Assigned trades
+          {t("assigned")}
           {total > trades.length && (
             <span className="ml-2 font-mono normal-case tracking-normal tabular-nums">
-              latest {trades.length} of {total}
+              {t("latest", { shown: trades.length, total })}
             </span>
           )}
         </SectionTitle>
         {trades.length === 0 ? (
-          <p className="text-muted-foreground text-sm">
-            No trade holds this strategy yet. Pick it in a trade's Why step.
-          </p>
+          <p className="text-muted-foreground text-sm">{t("noTrades")}</p>
         ) : (
           <ul className="flex flex-col">
             {trades.map((trade) => (
@@ -234,19 +239,19 @@ function StrategyDetail({
                   className="group flex items-baseline gap-3 rounded-md border-b border-dashed px-1 py-2.5 text-sm lg:py-1.5 transition-colors duration-150 hover:bg-accent focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   <span className="shrink-0 font-mono text-muted-foreground tabular-nums">
-                    {formatDateWithYear(trade.tradeDate)}
+                    {formatDateWithYear(trade.tradeDate, language)}
                   </span>
                   <span className="min-w-0 truncate font-mono">
                     {trade.instrumentSymbol}
                   </span>
                   {!trade.taken && (
                     <span className="text-muted-foreground text-xs">
-                      Missed
+                      {t("missed")}
                     </span>
                   )}
                   {!trade.onCurrentRules && (
                     <span className="text-muted-foreground text-xs">
-                      Earlier rules
+                      {t("earlierRules")}
                     </span>
                   )}
                   <ChevronRight

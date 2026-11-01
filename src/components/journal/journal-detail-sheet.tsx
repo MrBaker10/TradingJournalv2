@@ -1,7 +1,7 @@
 "use client";
 
 import { Maximize2, Pencil } from "lucide-react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import {
   createContext,
   type ReactNode,
@@ -14,6 +14,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import type { JournalTradeRow } from "@/db/queries/trades";
 import { useRetainedTarget } from "@/hooks/use-retained-target";
+import { Link } from "@/lib/i18n/navigation";
 import type { DisplayCurrency } from "@/lib/money";
 import { TradeDetailBody } from "./trade-detail-body";
 
@@ -48,6 +49,7 @@ export function JournalDetailSheet({
   // The open trade; null closes the sheet.
   const [target, setTarget] = useState<JournalTradeRow | null>(null);
   const trade = useRetainedTarget(target, (row) => row.id);
+  const t = useTranslations();
   const opener = useRef<HTMLElement | null>(null);
 
   const openEntry = useCallback<OpenEntry>((next, from) => {
@@ -68,14 +70,14 @@ export function JournalDetailSheet({
               <div className="flex flex-wrap gap-2 pr-12">
                 <Link href={`/journal/${trade.id}`} className={ACTION_CLASS}>
                   <Maximize2 aria-hidden="true" />
-                  Open page
+                  {t("journal.sheet.openPage")}
                 </Link>
                 <Link
                   href={`/journal/${trade.id}/edit`}
                   className={ACTION_CLASS}
                 >
                   <Pencil aria-hidden="true" />
-                  Edit
+                  {t("common.edit")}
                 </Link>
               </div>
               <TradeDetailBody

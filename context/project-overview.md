@@ -193,9 +193,10 @@ design, not caveats:
 ### J) Settings
 
 Profile, immutable username, Discord handle, account management (create, rename,
-reorder, archive, practice toggle, set default for new trades), password change,
-TOTP two-factor, timezone, CSV export, account deletion. The theme is not a
-setting here: it is picked per device from the sidebar (Decisions → Light mode).
+reorder, archive, practice toggle, set default for new trades), password change, TOTP
+two-factor, timezone, interface language (Decisions → Interface language), CSV export,
+account deletion. The theme is not a setting here: it is picked per device from the
+sidebar (Decisions → Light mode).
 
 ---
 
@@ -826,6 +827,17 @@ by picking a different answer while coding.
   the theme for all (`docs/adr/0007`). It applies to every page, signed-out ones too.
   The switch sits in the sidebar footer and the command palette, not in Settings.
   Light is palette "Warm paper" from the prototype; both themes meet WCAG 2.2 AA.
+- **Interface language** (2026-11-01, interface-language) — the app speaks English and
+  German. Every page lives under a language prefix (`/en/…`, `/de/…`); the choice is
+  stored on the user (`users.language`), set only in Settings, and decides where an
+  unprefixed path and the redirect after sign-in lead. Signed out, a cookie, then the
+  browser's `Accept-Language`, then English decide. The shared demo user's row is never
+  written; its visitors switch through the URL and cookie, and without a cookie follow
+  the browser's language. Numbers, money and dates follow the language; CSV import and
+  export do not. Number inputs accept a comma or a dot as decimal separator in either
+  language and no thousands separator. User-entered text, econ event titles, prop firm,
+  program and instrument names and the prop firm data stay as written; the terms in
+  `GLOSSARY.md` → German interface stay English (`docs/adr/0008`).
 
 
 ---

@@ -1,27 +1,25 @@
 import { Check, ChevronRight } from "lucide-react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import {
   nextSetupGuideState,
   type SetupGuideView,
   type SetupStep,
   type SetupStepKey,
 } from "@/domain/setup-guide";
+import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { SetupGuideCompletion } from "./setup-guide-completion";
 import { SetupGuideHide } from "./setup-guide-hide";
 import { SetupGuideQuestion } from "./setup-guide-question";
 
 // Where each step is done. Step order and required/optional come from the
-// domain rules; only wording and destination live here.
-const STEP_LINKS: Record<SetupStepKey, { label: string; href: string }> = {
-  account: { label: "Add an account", href: "/settings#accounts" },
-  propFirm: { label: "Link a prop firm", href: "/prop-firms" },
-  strategy: { label: "Create a trading strategy", href: "/strategies" },
-  checklist: {
-    label: "Set up a checklist template",
-    href: "/settings#checklist",
-  },
-  entry: { label: "Log a first trade or missed setup", href: "/journal/new" },
+// domain rules; the wording is dashboard.setupGuide.steps.<key>.
+const STEP_HREFS: Record<SetupStepKey, string> = {
+  account: "/settings#accounts",
+  propFirm: "/prop-firms",
+  strategy: "/strategies",
+  checklist: "/settings#checklist",
+  entry: "/journal/new",
 };
 
 /**
@@ -34,6 +32,7 @@ export function SetupGuideCard({
 }: {
   view: Exclude<SetupGuideView, { kind: "hidden" }>;
 }) {
+  const t = useTranslations("dashboard.setupGuide");
   const card = (
     <section
       aria-labelledby="setup-guide-heading"
@@ -44,13 +43,13 @@ export function SetupGuideCard({
           id="setup-guide-heading"
           className="text-[11px] text-muted-foreground uppercase tracking-wider"
         >
-          Setup guide
+          {t("heading")}
         </h2>
         {nextSetupGuideState(view, "hide") !== null && <SetupGuideHide />}
       </div>
       {view.kind === "question" ? (
         <>
-          <p className="font-medium">Want a short setup guide?</p>
+          <p className="font-medium">{t("question")}</p>
           <SetupGuideQuestion />
         </>
       ) : (
@@ -72,11 +71,11 @@ export function SetupGuideCard({
 }
 
 function SetupStepRow({ step }: { step: SetupStep }) {
-  const { label, href } = STEP_LINKS[step.key];
+  const t = useTranslations("dashboard.setupGuide");
   return (
     <li>
       <Link
-        href={href}
+        href={STEP_HREFS[step.key]}
         className="group flex min-h-10 items-center gap-2.5 rounded-md px-1.5 py-1 text-sm outline-none transition-colors duration-150 hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50 lg:min-h-8"
       >
         <span
@@ -90,10 +89,12 @@ function SetupStepRow({ step }: { step: SetupStep }) {
         >
           {step.done && <Check className="size-3" strokeWidth={3} />}
         </span>
-        <span>{label}</span>
-        <span className="sr-only">{step.done ? ", done," : ", open,"}</span>{" "}
+        <span>{t(`steps.${step.key}`)}</span>
+        <span className="sr-only">
+          {step.done ? t("stepDone") : t("stepOpen")}
+        </span>{" "}
         <span className="ml-auto text-muted-foreground text-xs">
-          {step.required ? "Required" : "Optional"}
+          {step.required ? t("required") : t("optional")}
         </span>
         <ChevronRight
           aria-hidden="true"

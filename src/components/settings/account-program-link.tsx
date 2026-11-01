@@ -1,11 +1,18 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { FieldError, FieldLabel } from "@/components/trades/form-blocks";
 import { Input } from "@/components/ui/input";
 import type { AccountRulesRow } from "@/db/queries/account-rules";
 import type { ProgramOption } from "@/db/queries/prop-firms";
 import { DRAWDOWN_TYPES, type DrawdownType } from "@/domain/account-rules";
+import type { Language } from "@/lib/i18n/languages";
 import { formatCentsPlain } from "@/lib/money";
+import {
+  formatDecimalString,
+  formatFixed,
+  parseDecimalInput,
+} from "@/lib/numbers";
 import { HELP_TEXT, PART_HEADING, SELECT_CLASS } from "./fields";
 
 /** The link as the editor holds it; `programId` "" means not linked. */
@@ -21,27 +28,18 @@ export interface ProgramLinkDraft {
   minTradingDays: string;
 }
 
-const DRAWDOWN_LABELS: Record<DrawdownType, string> = {
-  static: "Static",
-  eod_trailing: "EOD trailing",
-  intraday_trailing: "Intraday trailing",
-};
-
-const DRAWDOWN_HELP: Record<DrawdownType, string> = {
-  static: "The floor stays at starting balance minus the drawdown.",
-  eod_trailing: "The floor follows your highest end-of-day balance.",
-  intraday_trailing:
-    "Shown as not checkable — the journal has no intraday balance.",
-};
-
-const cents = (value: number | null) =>
-  value === null ? "" : formatCentsPlain(value);
 const count = (value: number | null) => (value === null ? "" : String(value));
 
+/** The link as the editor starts it; amounts with the language's separator. */
 export function initialLinkDraft(
   rules: AccountRulesRow | null | undefined,
   today: string,
+  language: Language,
 ): ProgramLinkDraft {
+  const cents = (value: number | null) =>
+    value === null
+      ? ""
+      : formatDecimalString(formatCentsPlain(value), language);
   return {
     programId: rules ? String(rules.programId) : "",
     evaluationStart: rules?.evaluationStart ?? today,
@@ -55,12 +53,9 @@ export function initialLinkDraft(
   };
 }
 
-/** An empty required field is `undefined`, so the schema names it. */
-function required(value: string): number | undefined {
-  return value.trim() === "" ? undefined : Number(value);
-}
+/** An empty optional field is `null`: the program has no such rule. */
 function optional(value: string): number | null {
-  return value.trim() === "" ? null : Number(value);
+  return parseDecimalInput(value) ?? null;
 }
 
 /**
@@ -72,8 +67,8 @@ export function linkInput(link: ProgramLinkDraft) {
   return {
     programId: Number(link.programId),
     evaluationStart: link.evaluationStart,
-    profitTarget: required(link.profitTarget),
-    drawdownAmount: required(link.drawdownAmount),
+    profitTarget: parseDecimalInput(link.profitTarget),
+    drawdownAmount: parseDecimalInput(link.drawdownAmount),
     drawdownType: link.drawdownType,
     lockLevel:
       link.drawdownType === "eod_trailing" ? optional(link.lockLevel) : null,
@@ -102,6 +97,8 @@ function RuleField({
   reference?: string | null;
   type?: "amount" | "count" | "date";
 }) {
+  const t = useTranslations("settings.program");
+  const language = useLocale();
   const inputId = `account-rules-${id}`;
   const described = [
     `${inputId}-error`,
@@ -126,7 +123,9 @@ function RuleField({
         autoComplete="off"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        placeholder={type === "amount" ? "0.00" : undefined}
+        placeholder={
+          type === "amount" ? formatFixed(0, 2, language) : undefined
+        }
         className={`h-10 ${type === "date" ? "" : "font-mono tabular-nums"}`}
         aria-invalid={error ? true : undefined}
         aria-describedby={described}
@@ -139,7 +138,7 @@ function RuleField({
       )}
       {reference && (
         <p id={`${inputId}-reference`} className={HELP_TEXT}>
-          Program: {reference}
+          {t("reference", { value: reference })}
         </p>
       )}
     </div>
@@ -159,6 +158,7 @@ export function AccountProgramLink({
   onChange: (link: ProgramLinkDraft) => void;
   errors: Record<string, string>;
 }) {
+  const t = useTranslations("settings.program");
   const program = programs.find(
     (option) => String(option.id) === link.programId,
   );
@@ -174,15 +174,12 @@ export function AccountProgramLink({
     >
       <div className="flex flex-col gap-1">
         <h3 id="account-rules-heading" className={PART_HEADING}>
-          Prop firm program
+          {t("heading")}
         </h3>
-        <p className={HELP_TEXT}>
-          Link the program you bought and enter its rules as your firm states
-          them for this account.
-        </p>
+        <p className={HELP_TEXT}>{t("hint")}</p>
       </div>
       <div className="flex flex-col gap-1.5">
-        <FieldLabel htmlFor="account-rules-program">Program</FieldLabel>
+        <FieldLabel htmlFor="account-rules-program">{t("program")}</FieldLabel>
         <select
           id="account-rules-program"
           value={link.programId}
@@ -192,7 +189,7 @@ export function AccountProgramLink({
           aria-invalid={error("programId") ? true : undefined}
           aria-describedby="account-rules-program-error account-rules-program-help"
         >
-          <option value="">Not linked</option>
+          <option value="">{t("notLinked")}</option>
           {firms.map((firm) => (
             <optgroup key={firm} label={firm}>
               {programs
@@ -200,7 +197,7 @@ export function AccountProgramLink({
                 .map((option) => (
                   <option key={option.id} value={option.id}>
                     {option.discontinued
-                      ? `${option.name} — no longer sold`
+                      ? t("noLongerSold", { name: option.name })
                       : option.name}
                   </option>
                 ))}
@@ -213,29 +210,27 @@ export function AccountProgramLink({
         />
         <p id="account-rules-program-help" className={HELP_TEXT}>
           {isPractice
-            ? "Practice accounts can't be linked."
+            ? t("practiceHint")
             : program?.reference.accountSize
-              ? `Program: account size ${program.reference.accountSize}. The account's starting balance is the attempt's starting balance.`
-              : "The account's starting balance is the attempt's starting balance."}
-          {!isPractice &&
-            program?.discontinued &&
-            " No longer sold: the program text is as last updated."}
+              ? t("sizeHint", { size: program.reference.accountSize })
+              : t("balanceHint")}
+          {!isPractice && program?.discontinued && ` ${t("discontinued")}`}
         </p>
       </div>
       {program && !isPractice && (
         <div className="grid gap-4 sm:grid-cols-2">
           <RuleField
             id="evaluationStart"
-            label="Evaluation start"
+            label={t("evaluationStart")}
             type="date"
             value={link.evaluationStart}
             onChange={set("evaluationStart")}
             error={error("evaluationStart")}
-            help="Trades before this day don't count."
+            help={t("evaluationStartHint")}
           />
           <RuleField
             id="profitTarget"
-            label="Profit target (USD)"
+            label={t("profitTarget")}
             value={link.profitTarget}
             onChange={set("profitTarget")}
             error={error("profitTarget")}
@@ -243,7 +238,7 @@ export function AccountProgramLink({
           />
           <RuleField
             id="drawdownAmount"
-            label="Max drawdown (USD)"
+            label={t("maxDrawdown")}
             value={link.drawdownAmount}
             onChange={set("drawdownAmount")}
             error={error("drawdownAmount")}
@@ -251,7 +246,7 @@ export function AccountProgramLink({
           />
           <div className="flex flex-col gap-1.5">
             <FieldLabel htmlFor="account-rules-drawdownType">
-              Drawdown type
+              {t("drawdownType")}
             </FieldLabel>
             <select
               id="account-rules-drawdownType"
@@ -267,51 +262,51 @@ export function AccountProgramLink({
             >
               {DRAWDOWN_TYPES.map((type) => (
                 <option key={type} value={type}>
-                  {DRAWDOWN_LABELS[type]}
+                  {t(`drawdownTypes.${type}`)}
                 </option>
               ))}
             </select>
             <p id="account-rules-drawdownType-help" className={HELP_TEXT}>
-              {DRAWDOWN_HELP[link.drawdownType]}
+              {t(`drawdownHelp.${link.drawdownType}`)}
             </p>
           </div>
           {link.drawdownType === "eod_trailing" && (
             <RuleField
               id="lockLevel"
-              label="Lock level (USD)"
+              label={t("lockLevel")}
               value={link.lockLevel}
               onChange={set("lockLevel")}
               error={error("lockLevel")}
-              help="Optional. The floor stops trailing at this balance."
+              help={t("lockLevelHint")}
             />
           )}
           <RuleField
             id="dailyLossLimit"
-            label="Daily loss limit (USD)"
+            label={t("dailyLossLimit")}
             value={link.dailyLossLimit}
             onChange={set("dailyLossLimit")}
             error={error("dailyLossLimit")}
-            help="Optional."
+            help={t("optional")}
             reference={program.reference.dailyLossLimit}
           />
           <RuleField
             id="consistencyPercent"
-            label="Consistency (%)"
+            label={t("consistency")}
             type="count"
             value={link.consistencyPercent}
             onChange={set("consistencyPercent")}
             error={error("consistencyPercent")}
-            help="Optional. The largest share of total profit one day may hold."
+            help={t("consistencyHint")}
             reference={program.reference.consistencyRule}
           />
           <RuleField
             id="minTradingDays"
-            label="Minimum trading days"
+            label={t("minTradingDays")}
             type="count"
             value={link.minTradingDays}
             onChange={set("minTradingDays")}
             error={error("minTradingDays")}
-            help="Optional."
+            help={t("optional")}
             reference={program.reference.minTradingDays}
           />
         </div>

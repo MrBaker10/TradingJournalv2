@@ -1,13 +1,14 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useMemo, useState, useTransition } from "react";
 import { SELECT_CLASS } from "@/components/settings/fields";
 import { FieldError, FieldLabel } from "@/components/trades/form-blocks";
 import { notifyError } from "@/components/ui/toast";
+import { useMessage } from "@/hooks/use-message";
 import { authClient } from "@/lib/auth/auth-client";
 import { placeholderEmail } from "@/lib/auth/placeholder-email";
+import { Link, useRouter } from "@/lib/i18n/navigation";
 import { signUpSchema } from "@/schemas/auth";
 import { AUTH_LINK } from "./auth-card";
 import { AuthSubmit } from "./auth-submit";
@@ -18,6 +19,8 @@ type FieldErrors = Partial<
 >;
 
 export function RegisterForm() {
+  const t = useTranslations("auth");
+  const locale = useLocale();
   const router = useRouter();
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -25,6 +28,7 @@ export function RegisterForm() {
   const [timezone, setTimezone] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [isPending, startTransition] = useTransition();
+  const message = useMessage();
   const timezoneId = useId();
 
   // The server cannot know the browser's zone, so the default is filled in
@@ -46,7 +50,7 @@ export function RegisterForm() {
       const next: FieldErrors = {};
       for (const issue of parsed.error.issues) {
         const field = issue.path[0] as keyof FieldErrors;
-        next[field] ??= issue.message;
+        next[field] ??= message(issue.message);
       }
       setErrors(next);
       return;
@@ -58,16 +62,18 @@ export function RegisterForm() {
         name: parsed.data.displayName,
         password: parsed.data.password,
         timezone: parsed.data.timezone,
+        // The account starts in this page's language (docs/adr/0008).
+        language: locale,
         // Better Auth requires an email; the server replaces whatever is sent
         // with this same placeholder (src/lib/auth/auth.ts).
         email: placeholderEmail(parsed.data.username),
       });
       if (error) {
         if (error.code === "USERNAME_IS_ALREADY_TAKEN") {
-          setErrors({ username: "That username is taken. Pick another." });
+          setErrors({ username: t("usernameTaken") });
         } else {
           // The form keeps its input; only the attempt failed (Design.md §3.11).
-          notifyError("Couldn't create the account. Try again.");
+          notifyError(t("createFailed"));
         }
         return;
       }
@@ -83,7 +89,7 @@ export function RegisterForm() {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
       <AuthTextField
-        label="Username"
+        label={t("username")}
         name="username"
         autoComplete="username"
         autoFocus
@@ -93,11 +99,11 @@ export function RegisterForm() {
           clearError("username");
         }}
         error={errors.username}
-        hint="This is how you sign in. It can't be changed."
+        hint={t("usernameHint")}
         disabled={isPending}
       />
       <AuthTextField
-        label="Display name"
+        label={t("displayName")}
         name="displayName"
         autoComplete="nickname"
         value={displayName}
@@ -109,7 +115,7 @@ export function RegisterForm() {
         disabled={isPending}
       />
       <AuthTextField
-        label="Password"
+        label={t("password")}
         name="password"
         type="password"
         autoComplete="new-password"
@@ -122,7 +128,7 @@ export function RegisterForm() {
         disabled={isPending}
       />
       <div className="flex min-w-0 flex-col gap-1.5">
-        <FieldLabel htmlFor={timezoneId}>Timezone</FieldLabel>
+        <FieldLabel htmlFor={timezoneId}>{t("timezone")}</FieldLabel>
         <select
           id={timezoneId}
           name="timezone"
@@ -136,7 +142,9 @@ export function RegisterForm() {
           aria-describedby={`${timezoneId}-${errors.timezone ? "error" : "hint"}`}
           className={SELECT_CLASS}
         >
-          {timezone === "" && <option value="">Detecting…</option>}
+          {timezone === "" && (
+            <option value="">{t("detectingTimezone")}</option>
+          )}
           {(zones.includes(timezone) || timezone === ""
             ? zones
             : [timezone, ...zones]
@@ -151,18 +159,18 @@ export function RegisterForm() {
             id={`${timezoneId}-hint`}
             className="text-muted-foreground text-xs"
           >
-            The clock you sit in front of while trading.
+            {t("timezoneHint")}
           </p>
         )}
         <FieldError id={`${timezoneId}-error`} message={errors.timezone} />
       </div>
-      <AuthSubmit pending={isPending} pendingLabel="Creating…">
-        Create account
+      <AuthSubmit pending={isPending} pendingLabel={t("creating")}>
+        {t("createAccount")}
       </AuthSubmit>
       <p className="text-muted-foreground text-xs">
-        Already have an account?{" "}
+        {t("haveAccount")}{" "}
         <Link href="/login" className={AUTH_LINK}>
-          Sign in
+          {t("signIn")}
         </Link>
       </p>
     </form>

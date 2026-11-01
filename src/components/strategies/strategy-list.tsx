@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Strategy, StrategyTradeRow } from "@/db/queries/strategies";
@@ -23,6 +24,7 @@ export function StrategyList({
   /** The latest trades of every strategy (`listStrategyTrades`). */
   trades: StrategyTradeRow[];
 }) {
+  const t = useTranslations("strategies");
   const [open, setOpen] = useState<number | "new" | null>(null);
   const openStrategy =
     typeof open === "number"
@@ -50,14 +52,12 @@ export function StrategyList({
         {header}
         <Button size="lg" className="h-10 px-4" onClick={() => setOpen("new")}>
           <Plus aria-hidden="true" />
-          Add strategy
+          {t("add")}
         </Button>
       </div>
       {strategies.length === 0 ? (
         <p className="mx-auto max-w-md py-10 text-center text-muted-foreground text-sm">
-          No strategy yet. A strategy is a set of rules you write yourself —
-          prerequisites, entry, stop, exit, exclusions — and a trade can be
-          assigned one in its Why step. Start with a name.
+          {t("empty")}
         </p>
       ) : (
         <StrategyTable

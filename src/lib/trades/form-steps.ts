@@ -1,5 +1,8 @@
 import type { JournalTradeRow } from "@/db/queries/trades";
 import type { TradeDirection } from "@/domain/pnl";
+// Relative: a runtime import, and this file is within Vitest's reach.
+import type { Language } from "../i18n/languages.ts";
+import { formatDecimalString, parseDecimalInput } from "../numbers.ts";
 
 /**
  * The trade form as its inputs hold it: every field a controlled string, so
@@ -78,10 +81,15 @@ export const EMPTY_TRADE_FORM: TradeFormState = {
 // Every field is a controlled string, so a stored value has to come back as
 // the string the input would have held. `null` means "not filled in" and maps
 // to "", the same empty the create path starts from, which is what lets both
-// modes share `tradePayload` unchanged.
-export function formStateFromTrade(trade: JournalTradeRow): TradeFormState {
+// modes share `tradePayload` unchanged. Decimals come back with the
+// language's separator, as the user would type them; `parseDecimalInput`
+// reads either.
+export function formStateFromTrade(
+  trade: JournalTradeRow,
+  language: Language,
+): TradeFormState {
   const numberField = (value: number | null) =>
-    value !== null ? String(value) : "";
+    value !== null ? formatDecimalString(value, language) : "";
 
   return {
     taken: trade.taken,
@@ -90,7 +98,7 @@ export function formStateFromTrade(trade: JournalTradeRow): TradeFormState {
     direction: trade.direction,
     entryTime: trade.entryTime,
     exitTime: trade.exitTime ?? "",
-    entryPrice: String(trade.entryPrice),
+    entryPrice: formatDecimalString(trade.entryPrice, language),
     exitPrice: numberField(trade.exitPrice),
     stopPrice: numberField(trade.stopPrice),
     contracts: numberField(trade.contracts),
@@ -131,8 +139,8 @@ export function tradePayload(
       state.instrumentId === "" ? undefined : Number(state.instrumentId),
     direction: state.direction === "" ? undefined : state.direction,
     entryTime: state.entryTime,
-    entryPrice: parseNumber(state.entryPrice),
-    stopPrice: parseNumber(state.stopPrice),
+    entryPrice: parseDecimalInput(state.entryPrice),
+    stopPrice: parseDecimalInput(state.stopPrice),
     session: state.session === "" ? undefined : state.session,
     strategyId: state.strategyId === "" ? null : Number(state.strategyId),
     adoptCurrentStrategyRules: state.adoptCurrentStrategyRules,
@@ -140,8 +148,8 @@ export function tradePayload(
     entryModel: state.entryModel === "" ? undefined : state.entryModel,
     confluenceTagIds: state.confluenceTagIds,
     mistakeTagIds: state.mistakeTagIds,
-    mfeR: parseNumber(state.mfeR),
-    maeR: parseNumber(state.maeR),
+    mfeR: parseDecimalInput(state.mfeR),
+    maeR: parseDecimalInput(state.maeR),
     notes: state.notes.trim() === "" ? undefined : state.notes,
     felt: state.felt === "" ? undefined : state.felt,
     grade: state.grade === "" ? undefined : state.grade,
@@ -156,18 +164,18 @@ export function tradePayload(
     ...shared,
     taken: true as const,
     exitTime: state.exitTime,
-    exitPrice: parseNumber(state.exitPrice),
-    contracts: parseNumber(state.contracts),
-    pnlOverride: parseNumber(state.pnlOverride),
+    exitPrice: parseDecimalInput(state.exitPrice),
+    contracts: parseDecimalInput(state.contracts),
+    pnlOverride: parseDecimalInput(state.pnlOverride),
     result: state.result === "" ? undefined : state.result,
     byTheBook: state.byTheBook,
-    postExitMfeR: parseNumber(state.postExitMfeR),
+    postExitMfeR: parseDecimalInput(state.postExitMfeR),
     accountIds: state.accountIds,
     // Only the fields typed into, and only for accounts still selected.
     commissions: state.accountIds.flatMap((accountId) => {
       const typed = state.commissions[accountId];
       if (typed === undefined || typed.trim() === "") return [];
-      return [{ accountId, amount: parseNumber(typed) }];
+      return [{ accountId, amount: parseDecimalInput(typed) }];
     }),
   };
 }
@@ -179,40 +187,107 @@ export const LOG_NOW_FROM_STEP = 2;
 /** Evidence, where ⌘V attaches a screenshot. */
 export const EVIDENCE_STEP = 4;
 
+/**
+ * A typed number for what the form works out while typing (live P&L, the
+ * price band): undefined until the field holds a readable decimal. The
+ * payload reads with `parseDecimalInput` instead, so an unreadable value
+ * reaches the schema and is refused there.
+ */
 export function parseNumber(value: string): number | undefined {
-  if (value.trim() === "") return undefined;
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : undefined;
+  const parsed = parseDecimalInput(value);
+  return parsed !== undefined && Number.isFinite(parsed) ? parsed : undefined;
+}
+
+const REQUIRED_FIELDS = [
+  "tradeDate",
+  "instrumentId",
+  "direction",
+  "accountIds",
+  "entryTime",
+  "exitTime",
+  "entryPrice",
+  "exitPrice",
+  "contracts",
+] as const;
+
+/** A required field of the form, named like its payload field. */
+export type RequiredField = (typeof REQUIRED_FIELDS)[number];
+
+export function isRequiredField(field: string): field is RequiredField {
+  return (REQUIRED_FIELDS as readonly string[]).includes(field);
 }
 
 /**
- * The required fields of one step that are still empty, by the names the
- * form shows. Only steps one and two hold required fields; whether a filled
- * value is valid stays the schema's job.
+ * The required fields of one step that are still empty, as field keys; the
+ * form shows them by name (tradeForm.fields.<key>). Only steps one and two
+ * hold required fields; whether a filled value is valid stays the schema's
+ * job.
  */
-export function missingInStep(state: TradeFormState, step: number): string[] {
-  const missing: string[] = [];
+export function missingInStep(
+  state: TradeFormState,
+  step: number,
+): RequiredField[] {
+  const missing: RequiredField[] = [];
   if (step === 0) {
-    if (state.tradeDate === "") missing.push("Date");
-    if (state.instrumentId === "") missing.push("Instrument");
-    if (state.direction === "") missing.push("Direction");
-    if (state.taken && state.accountIds.length === 0) missing.push("Accounts");
+    if (state.tradeDate === "") missing.push("tradeDate");
+    if (state.instrumentId === "") missing.push("instrumentId");
+    if (state.direction === "") missing.push("direction");
+    if (state.taken && state.accountIds.length === 0)
+      missing.push("accountIds");
   }
   if (step === 1) {
-    if (state.entryTime === "") missing.push("Entry time");
-    if (state.taken && state.exitTime === "") missing.push("Exit time");
-    if (parseNumber(state.entryPrice) === undefined)
-      missing.push("Entry price");
+    if (state.entryTime === "") missing.push("entryTime");
+    if (state.taken && state.exitTime === "") missing.push("exitTime");
+    // Empty only: a typed value the schema cannot read is refused there,
+    // with the field's own message, not reported as missing.
+    if (state.entryPrice.trim() === "") missing.push("entryPrice");
     if (state.taken) {
-      if (parseNumber(state.exitPrice) === undefined) {
-        missing.push("Exit price");
-      }
-      if (parseNumber(state.contracts) === undefined) {
-        missing.push("Contracts");
-      }
+      if (state.exitPrice.trim() === "") missing.push("exitPrice");
+      if (state.contracts.trim() === "") missing.push("contracts");
     }
   }
   return missing;
+}
+
+/** Typed but no decimal: what `parseDecimalInput` refuses. */
+function unreadable(value: string): boolean {
+  return Number.isNaN(parseDecimalInput(value));
+}
+
+/**
+ * The payload fields of one step that hold text the schema will refuse as no
+ * number, such as `1.234,5`: Next stops on them like on a missing field, and
+ * the schema names the format. Empty fields are `missingInStep`'s. Only the
+ * fields the payload sends count — a missed setup sends no exit.
+ */
+export function unreadableInStep(
+  state: TradeFormState,
+  step: number,
+): string[] {
+  if (step !== 1) return [];
+  const fields: [string, string][] = [
+    ["entryPrice", state.entryPrice],
+    ["stopPrice", state.stopPrice],
+    ["mfeR", state.mfeR],
+    ["maeR", state.maeR],
+  ];
+  if (state.taken) {
+    fields.push(
+      ["exitPrice", state.exitPrice],
+      ["contracts", state.contracts],
+      ["pnlOverride", state.pnlOverride],
+      ["postExitMfeR", state.postExitMfeR],
+    );
+  }
+  const found = fields
+    .filter(([, value]) => unreadable(value))
+    .map(([field]) => field);
+  const commissions =
+    state.taken &&
+    state.accountIds.some((accountId) =>
+      unreadable(state.commissions[accountId] ?? ""),
+    );
+  return commissions ? [...found, "commissions"] : found;
 }
 
 // Which step holds each payload field, so an error from the schema or the
@@ -265,9 +340,39 @@ export interface Attached {
   links: number;
 }
 
-function count(n: number, noun: string): string | null {
-  if (n === 0) return null;
-  return `${n} ${noun}${n === 1 ? "" : "s"}`;
+/**
+ * The words the echo writes, from the interface language's dictionary
+ * (tradeForm.echo). Stored choices such as session or felt are passed
+ * through `value`. English is the default, so a check that only asks whether
+ * a step holds answers needs none.
+ */
+export interface EchoWords {
+  long: string;
+  short: string;
+  missed: string;
+  grade: (grade: string) => string;
+  count: (
+    kind: "confluences" | "mistakes" | "screenshots" | "links",
+    n: number,
+  ) => string;
+  value: (field: "setupType" | "felt", value: string) => string;
+}
+
+const ENGLISH_ECHO: EchoWords = {
+  long: "Long",
+  short: "Short",
+  missed: "Missed",
+  grade: (grade) => `Grade ${grade}`,
+  count: (kind, n) => `${n} ${n === 1 ? kind.slice(0, -1) : kind}`,
+  value: (_field, value) => value,
+};
+
+function count(
+  words: EchoWords,
+  kind: Parameters<EchoWords["count"]>[0],
+  n: number,
+): string | null {
+  return n === 0 ? null : words.count(kind, n);
 }
 
 function join(parts: (string | null | false)[]): string {
@@ -279,7 +384,11 @@ function join(parts: (string | null | false)[]): string {
  * Answers only: the rail never shows P&L or R (Design.md §1, money is shown,
  * never rewarded).
  */
-export function stepEcho(state: TradeFormState, attached: Attached): string[] {
+export function stepEcho(
+  state: TradeFormState,
+  attached: Attached,
+  words: EchoWords = ENGLISH_ECHO,
+): string[] {
   const price =
     state.entryPrice !== "" &&
     (state.taken && state.exitPrice !== ""
@@ -288,23 +397,24 @@ export function stepEcho(state: TradeFormState, attached: Attached): string[] {
   return [
     join([
       attached.instrumentSymbol ?? null,
-      state.direction !== "" && (state.direction === "long" ? "Long" : "Short"),
-      !state.taken && "Missed",
+      state.direction !== "" &&
+        (state.direction === "long" ? words.long : words.short),
+      !state.taken && words.missed,
     ]),
     join([state.entryTime, price]),
     join([
       state.session,
-      state.setupType,
-      count(state.confluenceTagIds.length, "confluence"),
+      state.setupType !== "" && words.value("setupType", state.setupType),
+      count(words, "confluences", state.confluenceTagIds.length),
     ]),
     join([
-      state.grade !== "" && `Grade ${state.grade}`,
-      state.felt,
-      count(state.mistakeTagIds.length, "mistake"),
+      state.grade !== "" && words.grade(state.grade),
+      state.felt !== "" && words.value("felt", state.felt),
+      count(words, "mistakes", state.mistakeTagIds.length),
     ]),
     join([
-      count(attached.screenshots, "screenshot"),
-      count(attached.links, "link"),
+      count(words, "screenshots", attached.screenshots),
+      count(words, "links", attached.links),
     ]),
   ];
 }
@@ -317,6 +427,7 @@ export function isStepDone(
 ): boolean {
   return (
     stepEcho(state, attached)[step] !== "" &&
-    missingInStep(state, step).length === 0
+    missingInStep(state, step).length === 0 &&
+    unreadableInStep(state, step).length === 0
   );
 }

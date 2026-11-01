@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { PropFirmRow } from "@/db/queries/prop-firms";
 import {
@@ -23,14 +24,14 @@ export function PropFirmCatalogue({
   links: ProgramLinkName[];
   state: PropFirmsState;
 }) {
+  const t = useTranslations("propFirms");
   const [openId, setOpenId] = useState<number | null>(null);
 
   return (
     <>
       {cards.length === 0 ? (
         <p className="py-10 text-center text-muted-foreground text-sm">
-          No program matches. Size, search and tags narrow together; pick Any
-          size or fewer tags to see more.
+          {t("empty")}
         </p>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">

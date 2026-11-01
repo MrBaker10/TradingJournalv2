@@ -1,10 +1,12 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { SELECT_CLASS } from "@/components/settings/fields";
 import { FieldLabel } from "@/components/trades/form-blocks";
 import { Input } from "@/components/ui/input";
 import type { LedgerAccount } from "@/db/queries/ledger";
+import { useRouter } from "@/lib/i18n/navigation";
 import { buildHref, type SearchParamMap } from "@/lib/search-params";
 
 interface LedgerFilterBarProps {
@@ -19,6 +21,7 @@ interface LedgerFilterBarProps {
 // `key` remounts them when the URL changes without them — back, forward, a
 // link — so they never claim a filter the list does not show.
 export function LedgerFilterBar({ accounts }: LedgerFilterBarProps) {
+  const t = useTranslations("ledger.filter");
   const router = useRouter();
   const searchParams = useSearchParams();
   const current: SearchParamMap = Object.fromEntries(searchParams.entries());
@@ -30,7 +33,7 @@ export function LedgerFilterBar({ accounts }: LedgerFilterBarProps) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
       <div className="flex flex-col gap-1 sm:w-48">
-        <FieldLabel htmlFor="ledger-filter-account">Account</FieldLabel>
+        <FieldLabel htmlFor="ledger-filter-account">{t("account")}</FieldLabel>
         <select
           id="ledger-filter-account"
           key={current.account ?? ""}
@@ -40,7 +43,7 @@ export function LedgerFilterBar({ accounts }: LedgerFilterBarProps) {
           }
           className={SELECT_CLASS}
         >
-          <option value="">All accounts</option>
+          <option value="">{t("allAccounts")}</option>
           {accounts.map((account) => (
             <option key={account.id} value={account.id}>
               {account.name}
@@ -50,7 +53,7 @@ export function LedgerFilterBar({ accounts }: LedgerFilterBarProps) {
       </div>
 
       <div className="flex flex-col gap-1 sm:w-48">
-        <FieldLabel htmlFor="ledger-filter-from">From</FieldLabel>
+        <FieldLabel htmlFor="ledger-filter-from">{t("from")}</FieldLabel>
         <Input
           id="ledger-filter-from"
           key={current.from ?? ""}
@@ -64,7 +67,7 @@ export function LedgerFilterBar({ accounts }: LedgerFilterBarProps) {
       </div>
 
       <div className="flex flex-col gap-1 sm:w-48">
-        <FieldLabel htmlFor="ledger-filter-to">To</FieldLabel>
+        <FieldLabel htmlFor="ledger-filter-to">{t("to")}</FieldLabel>
         <Input
           id="ledger-filter-to"
           key={current.to ?? ""}

@@ -1,4 +1,6 @@
 import * as z from "zod";
+import { STOP_NOTICES } from "../domain/import/types.ts";
+import { messageKey } from "../lib/i18n/message-keys.ts";
 import { directionEnum, quantityField } from "./trades.ts";
 
 // What the import actions accept.
@@ -16,6 +18,12 @@ import { directionEnum, quantityField } from "./trades.ts";
 /** Max rows per file (current-feature.md, §Grenzen und Validierung). */
 export const MAX_IMPORT_ROWS = 2000;
 
+/**
+ * The filename a batch of pasted rows is stored under. Fixed, not in the
+ * interface language: `useFilenameLabel` words it (`import.file.pastedName`).
+ */
+export const PASTED_ROWS_FILENAME = "Pasted rows";
+
 /** Max file size in bytes. Enforced in the browser, before anything is read. */
 export const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 
@@ -26,8 +34,12 @@ export const importShapeEnum = z.enum([
   "ftmo",
 ]);
 
-const dateField = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date");
-const timeField = z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/, "Invalid time");
+const dateField = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, messageKey("validation.invalidDate"));
+const timeField = z
+  .string()
+  .regex(/^\d{2}:\d{2}(:\d{2})?$/, messageKey("validation.invalidTime"));
 const priceField = z.number().positive();
 
 /**
@@ -49,13 +61,13 @@ export const normalizedTradeSchema = z.object({
   // commission (commissions).
   fileCommissionCents: z.number().int().nonnegative().nullable(),
   stopPrice: priceField.nullable(),
-  stopNotice: z.string().max(200).nullable(),
+  stopNotice: z.enum(STOP_NOTICES).nullable(),
   sourceRow: z.number().int().nonnegative(),
 });
 
 const rowsField = z
   .array(normalizedTradeSchema)
-  .max(MAX_IMPORT_ROWS, `A file may hold at most ${MAX_IMPORT_ROWS} rows`);
+  .max(MAX_IMPORT_ROWS, messageKey("validation.importTooManyRows"));
 
 export const previewImportSchema = z.object({
   accountId: z.number().int().positive(),
@@ -70,7 +82,7 @@ export const commitImportSchema = z.object({
   // Shown in the batch list so an undo can be recognised later.
   filename: z.string().trim().min(1).max(255),
   detectedShape: importShapeEnum,
-  rows: rowsField.min(1, "There is nothing to import"),
+  rows: rowsField.min(1, messageKey("validation.importNothing")),
 });
 
 export const undoImportSchema = z.object({

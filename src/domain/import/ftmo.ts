@@ -16,7 +16,7 @@
 import type { TradeDirection } from "../pnl.ts";
 import type { FtmoColumns } from "./detect.ts";
 import { fromWallClock } from "./normalize.ts";
-import type { InvalidRow, RawTrade } from "./types.ts";
+import type { InvalidRow, RawTrade, StopNotice } from "./types.ts";
 
 /** The zone FTMO's server clock — and so every timestamp in the file — runs on. */
 export const FTMO_SERVER_ZONE = "Europe/Berlin";
@@ -110,9 +110,9 @@ function readStop(
   raw: string,
   direction: TradeDirection,
   entryPrice: number,
-): { stopPrice: number | null; stopNotice: string | null } | null {
+): { stopPrice: number | null; stopNotice: StopNotice | null } | null {
   if (raw === "") {
-    return { stopPrice: null, stopNotice: "no SL in the file — not imported" };
+    return { stopPrice: null, stopNotice: "noSl" };
   }
   const stop = readPrice(raw);
   if (stop === null) return null;
@@ -121,7 +121,7 @@ function readStop(
     direction === "long" ? stop < entryPrice : stop > entryPrice;
   return onLossSide
     ? { stopPrice: stop, stopNotice: null }
-    : { stopPrice: null, stopNotice: "SL at or past entry — not imported" };
+    : { stopPrice: null, stopNotice: "slPastEntry" };
 }
 
 function readRow(
@@ -131,33 +131,33 @@ function readRow(
   sourceRow: number,
 ): RawTrade | InvalidRow {
   const ticket = fieldAt(row, columns.ticket);
-  if (ticket === "") return { sourceRow, reason: "no ticket" };
+  if (ticket === "") return { sourceRow, reason: "noTicket" };
 
   const symbol = fieldAt(row, columns.symbol).toUpperCase();
-  if (symbol === "") return { sourceRow, reason: "no symbol" };
+  if (symbol === "") return { sourceRow, reason: "noSymbol" };
 
   const rawType = fieldAt(row, columns.type);
   const direction = readDirection(rawType);
   if (direction === null) {
-    return { sourceRow, reason: `cannot read buy or sell: "${rawType}"` };
+    return { sourceRow, reason: "unreadableDirection", value: rawType };
   }
 
   const rawLots = fieldAt(row, columns.lots);
   const contracts = readLots(rawLots);
   if (contracts === null) {
-    return { sourceRow, reason: `cannot read lots: "${rawLots}"` };
+    return { sourceRow, reason: "unreadableLots", value: rawLots };
   }
 
   const rawEntry = fieldAt(row, columns.entryPrice);
   const entryPrice = readPrice(rawEntry);
   if (entryPrice === null) {
-    return { sourceRow, reason: `cannot read open price: "${rawEntry}"` };
+    return { sourceRow, reason: "unreadableOpenPrice", value: rawEntry };
   }
 
   const rawOpen = fieldAt(row, columns.openTime);
   const open = fromWallClock(rawOpen, FTMO_SERVER_ZONE, timeZone);
   if (open === null) {
-    return { sourceRow, reason: `cannot read open time: "${rawOpen}"` };
+    return { sourceRow, reason: "unreadableOpenTime", value: rawOpen };
   }
 
   // A history row is closed; an empty close is read as a position still open,
@@ -169,11 +169,11 @@ function readRow(
   if (rawClose !== "" || rawExit !== "") {
     const close = fromWallClock(rawClose, FTMO_SERVER_ZONE, timeZone);
     if (close === null) {
-      return { sourceRow, reason: `cannot read close time: "${rawClose}"` };
+      return { sourceRow, reason: "unreadableCloseTime", value: rawClose };
     }
     exitPrice = readPrice(rawExit);
     if (exitPrice === null) {
-      return { sourceRow, reason: `cannot read close price: "${rawExit}"` };
+      return { sourceRow, reason: "unreadableClosePrice", value: rawExit };
     }
     exitTime = close.time;
   }
@@ -181,7 +181,7 @@ function readRow(
   const rawStop = fieldAt(row, columns.stopLoss);
   const stop = readStop(rawStop, direction, entryPrice);
   if (stop === null) {
-    return { sourceRow, reason: `cannot read SL: "${rawStop}"` };
+    return { sourceRow, reason: "unreadableSl", value: rawStop };
   }
 
   // Profit, commission and swap together are what the account was credited.
@@ -193,7 +193,7 @@ function readRow(
   );
   const unreadable = amounts.find((amount) => amount.value === null);
   if (unreadable !== undefined) {
-    return { sourceRow, reason: `cannot read amount: "${unreadable.raw}"` };
+    return { sourceRow, reason: "unreadableAmount", value: unreadable.raw };
   }
   const total = amounts.reduce(
     (sum, amount) => sum + (amount.value ?? ZERO),

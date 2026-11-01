@@ -1,3 +1,4 @@
+import { useLocale, useTranslations } from "next-intl";
 import type { HeatmapCell, HeatmapState } from "@/domain/progress";
 import { formatDayLabel } from "@/lib/time";
 
@@ -14,16 +15,14 @@ export const DAY_CELL_CLASS: Record<HeatmapState, string> = {
 export const TODAY_RING =
   "ring-1 ring-foreground/60 ring-offset-1 ring-offset-background";
 
-const STATE_LABEL: Record<HeatmapState, string> = {
-  logged: "logged",
-  grace: "grace day",
-  open: "not logged",
-  future: "still to come",
-};
-
 /** What a cell says to a screen reader and on hover (Design.md §5). */
-export function dayCellLabel(cell: HeatmapCell): string {
-  return `${formatDayLabel(cell.date)}, ${STATE_LABEL[cell.state]}${
-    cell.isToday ? ", today" : ""
-  }`;
+export function useDayCellLabel(): (cell: HeatmapCell) => string {
+  const language = useLocale();
+  const t = useTranslations("progress.heatmap");
+  return (cell) =>
+    t("cell", {
+      date: formatDayLabel(cell.date, language),
+      state: t(`states.${cell.state satisfies HeatmapState}`),
+      today: String(cell.isToday),
+    });
 }

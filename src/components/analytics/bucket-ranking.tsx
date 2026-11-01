@@ -1,11 +1,9 @@
 "use client";
 
-import {
-  DIMENSION_TITLES,
-  MIN_RANKED_R_TRADES,
-  type RankedBucket,
-} from "@/domain/analytics";
-import { dimensionName, formatR } from "@/lib/analytics/format";
+import { useLocale, useTranslations } from "next-intl";
+import { MIN_RANKED_R_TRADES, type RankedBucket } from "@/domain/analytics";
+import { useBucketLabel } from "@/hooks/use-bucket-label";
+import { formatR } from "@/lib/analytics/format";
 import { moneyTone } from "@/lib/dashboard/sign-tone";
 import { type DisplayCurrency, formatCents } from "@/lib/money";
 import { useOpenDimension } from "./dimension-sheet";
@@ -19,6 +17,9 @@ function RankingRow({
   currency: DisplayCurrency;
 }) {
   const openDimension = useOpenDimension();
+  const language = useLocale();
+  const t = useTranslations("analytics");
+  const bucketLabel = useBucketLabel();
   const { dimension, row } = bucket;
   return (
     <li>
@@ -31,12 +32,12 @@ function RankingRow({
             width a half-page column leaves. */}
         <span className="flex min-w-0 flex-col">
           <span className="truncate text-muted-foreground text-xs">
-            {dimensionName(DIMENSION_TITLES[dimension])}
+            {t(`dimensions.${dimension}.name`)}
           </span>
-          <span className="truncate">{row.label}</span>
+          <span className="truncate">{bucketLabel(dimension, row)}</span>
         </span>
         <span className="text-right font-mono tabular-nums">
-          {formatR(row.avgR)}
+          {formatR(row.avgR, language)}
         </span>
         <span className="text-right font-mono text-xs tabular-nums">
           n={row.rCount}
@@ -44,7 +45,7 @@ function RankingRow({
         <span
           className={`text-right font-mono tabular-nums ${moneyTone(row.netPnlCents)}`}
         >
-          {formatCents(row.netPnlCents, { signed: true, currency })}
+          {formatCents(row.netPnlCents, { signed: true, currency, language })}
         </span>
       </button>
     </li>
@@ -66,16 +67,18 @@ export function BucketRanking({
   dragging: RankedBucket[];
   currency: DisplayCurrency;
 }) {
+  const t = useTranslations("analytics.ranking");
+  const minTrades = MIN_RANKED_R_TRADES;
   const sides = [
     {
-      label: "Holding up",
+      label: t("holdingUp"),
       buckets: holdingUp,
-      empty: `No bucket with ${MIN_RANKED_R_TRADES} or more trades with an R is above zero yet.`,
+      empty: t("emptyUp", { minTrades }),
     },
     {
-      label: "Dragging",
+      label: t("dragging"),
       buckets: dragging,
-      empty: `No bucket with ${MIN_RANKED_R_TRADES} or more trades with an R is below zero.`,
+      empty: t("emptyDown", { minTrades }),
     },
   ];
   return (

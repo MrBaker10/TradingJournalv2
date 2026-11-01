@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { encode } from "uqr";
 
@@ -14,6 +15,7 @@ interface TotpQrProps {
 // Drawn as one React <path> from uqr's module matrix rather than injected as
 // an SVG string: no innerHTML, and the colour comes from a theme token.
 export function TotpQr({ uri }: TotpQrProps) {
+  const t = useTranslations("settings.security.twoFactor");
   const { size, path } = useMemo(() => {
     const qr = encode(uri);
     let d = "";
@@ -31,7 +33,7 @@ export function TotpQr({ uri }: TotpQrProps) {
         viewBox={`0 0 ${size} ${size}`}
         className="h-44 w-44"
         role="img"
-        aria-label="QR code for your authenticator app"
+        aria-label={t("qr")}
         shapeRendering="crispEdges"
       >
         <path d={path} className="fill-black" />

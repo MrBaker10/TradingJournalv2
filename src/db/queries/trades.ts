@@ -93,14 +93,17 @@ export interface JournalTradeLink {
   sortOrder: number;
 }
 
+/** `key` picks the dictionary text; `label` is the stored English reference. */
 export interface JournalTradeConfluence {
   id: number;
+  key: string;
   group: string;
   label: string;
 }
 
 export interface JournalTradeMistake {
   id: number;
+  key: string;
   label: string;
 }
 
@@ -249,6 +252,7 @@ const confluencesJson = sql<JournalTradeConfluence[]>`(
     jsonb_agg(
       jsonb_build_object(
         'id', ${confluenceTags.id},
+        'key', ${confluenceTags.key},
         'group', ${confluenceTags.group},
         'label', ${confluenceTags.label}
       )
@@ -266,6 +270,7 @@ const mistakesJson = sql<JournalTradeMistake[]>`(
     jsonb_agg(
       jsonb_build_object(
         'id', ${mistakeTags.id},
+        'key', ${mistakeTags.key},
         'label', ${mistakeTags.label}
       )
       order by ${mistakeTags.id}
@@ -824,7 +829,7 @@ export async function listMistakeTags() {
 
 export interface ConfluenceTagGroup {
   group: string;
-  tags: { id: number; label: string }[];
+  tags: { id: number; key: string; label: string }[];
 }
 
 // The tag picker wants the six groups, not 58 flat rows. Both the new-trade
@@ -833,10 +838,10 @@ export interface ConfluenceTagGroup {
 export async function listConfluenceGroups(): Promise<ConfluenceTagGroup[]> {
   const tags = await listConfluenceTags();
 
-  const grouped = new Map<string, { id: number; label: string }[]>();
+  const grouped = new Map<string, ConfluenceTagGroup["tags"]>();
   for (const tag of tags) {
     const existing = grouped.get(tag.group) ?? [];
-    existing.push({ id: tag.id, label: tag.label });
+    existing.push({ id: tag.id, key: tag.key, label: tag.label });
     grouped.set(tag.group, existing);
   }
 

@@ -1,10 +1,12 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { AuthSubmit } from "@/components/auth/auth-submit";
 import { AuthTextField } from "@/components/auth/auth-text-field";
 import { Button } from "@/components/ui/button";
 import { notifyError } from "@/components/ui/toast";
+import { useMessage } from "@/hooks/use-message";
 import { authClient } from "@/lib/auth/auth-client";
 import { changePasswordSchema } from "@/schemas/auth";
 import { ROW_ACTION, SettingsRow } from "./settings-row";
@@ -28,6 +30,9 @@ export function PasswordCard({
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [success, setSuccess] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const message = useMessage();
+  const t = useTranslations("settings.security.password");
+  const tCommon = useTranslations("common");
 
   function update(field: Field, value: string) {
     setValues({ ...values, [field]: value });
@@ -40,7 +45,7 @@ export function PasswordCard({
     if (!parsed.success) {
       const next: Partial<Record<Field, string>> = {};
       for (const issue of parsed.error.issues) {
-        next[issue.path[0] as Field] ??= issue.message;
+        next[issue.path[0] as Field] ??= message(issue.message);
       }
       setErrors(next);
       return;
@@ -56,10 +61,10 @@ export function PasswordCard({
       });
       if (error) {
         if (error.code === "INVALID_PASSWORD") {
-          setErrors({ currentPassword: "That isn't your current password." });
+          setErrors({ currentPassword: t("notCurrent") });
         } else {
           // The fields keep their input; only the attempt failed (Design.md §3.11).
-          notifyError("Couldn't change the password. Try again.");
+          notifyError(t("failed"));
         }
         return;
       }
@@ -78,8 +83,8 @@ export function PasswordCard({
 
   return (
     <SettingsRow
-      title="Password"
-      hint="Changing it signs out every other device."
+      title={t("title")}
+      hint={t("hint")}
       action={
         !open &&
         !locked && (
@@ -90,7 +95,7 @@ export function PasswordCard({
             onClick={() => setOpen(true)}
             className={ROW_ACTION}
           >
-            Change password
+            {t("change")}
           </Button>
         )
       }
@@ -102,7 +107,7 @@ export function PasswordCard({
           noValidate
         >
           <AuthTextField
-            label="Current password"
+            label={t("current")}
             name="currentPassword"
             type="password"
             autoComplete="current-password"
@@ -112,7 +117,7 @@ export function PasswordCard({
             disabled={isPending || success}
           />
           <AuthTextField
-            label="New password"
+            label={t("new")}
             name="newPassword"
             type="password"
             autoComplete="new-password"
@@ -122,7 +127,7 @@ export function PasswordCard({
             disabled={isPending || success}
           />
           <AuthTextField
-            label="Repeat new password"
+            label={t("repeat")}
             name="confirmPassword"
             type="password"
             autoComplete="new-password"
@@ -134,11 +139,11 @@ export function PasswordCard({
           <div className="flex items-center gap-3">
             <AuthSubmit
               pending={isPending}
-              success={success ? "Changed" : null}
-              pendingLabel="Saving…"
+              success={success ? t("changed") : null}
+              pendingLabel={tCommon("saving")}
               fullWidth={false}
             >
-              Change password
+              {t("change")}
             </AuthSubmit>
             <button
               type="button"
@@ -149,7 +154,7 @@ export function PasswordCard({
               disabled={isPending || success}
               className="text-muted-foreground text-sm hover:text-foreground"
             >
-              Cancel
+              {tCommon("cancel")}
             </button>
           </div>
         </form>

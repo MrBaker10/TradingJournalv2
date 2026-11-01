@@ -1,11 +1,9 @@
 "use client";
 
 import { Maximize2 } from "lucide-react";
-import {
-  DIMENSION_TITLES,
-  type DimensionId,
-  type DimensionRow,
-} from "@/domain/analytics";
+import { useLocale, useTranslations } from "next-intl";
+import type { DimensionId, DimensionRow } from "@/domain/analytics";
+import { useBucketLabel } from "@/hooks/use-bucket-label";
 import { toPercent } from "@/lib/analytics/columns";
 import { formatR } from "@/lib/analytics/format";
 import { moneyTone } from "@/lib/dashboard/sign-tone";
@@ -34,6 +32,9 @@ export function DimensionCard({
   currency: DisplayCurrency;
 }) {
   const openDimension = useOpenDimension();
+  const language = useLocale();
+  const t = useTranslations("analytics");
+  const bucketLabel = useBucketLabel();
   const shown = rows.slice(0, CARD_ROW_COUNT);
 
   return (
@@ -44,7 +45,7 @@ export function DimensionCard({
     >
       <span className="flex items-center justify-between gap-2">
         <span className="font-medium text-sm">
-          {DIMENSION_TITLES[dimension]}
+          {t(`dimensions.${dimension}.title`)}
         </span>
         <Maximize2
           aria-hidden="true"
@@ -58,15 +59,19 @@ export function DimensionCard({
               <span
                 className={`truncate ${row.isNotSet ? "text-muted-foreground italic" : ""}`}
               >
-                {row.label}
+                {bucketLabel(dimension, row)}
               </span>
               <span
                 className={`font-mono tabular-nums ${moneyTone(row.netPnlCents)}`}
               >
-                {formatCents(row.netPnlCents, { signed: true, currency })}
+                {formatCents(row.netPnlCents, {
+                  signed: true,
+                  currency,
+                  language,
+                })}
               </span>
               <span className="text-right font-mono tabular-nums">
-                {formatR(row.avgR)}
+                {formatR(row.avgR, language)}
               </span>
             </span>
             {row.barRatio !== null && (
@@ -84,7 +89,7 @@ export function DimensionCard({
       </span>
       {rows.length > shown.length && (
         <span className="text-muted-foreground text-xs">
-          +{rows.length - shown.length} more
+          {t("more", { count: rows.length - shown.length })}
         </span>
       )}
     </button>

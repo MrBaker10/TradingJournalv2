@@ -1,10 +1,12 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Choice, NoAccounts } from "@/components/trades/form-blocks";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PendingIndicator } from "@/components/ui/pending-indicator";
+import { useFilenameLabel } from "@/hooks/use-filename-label";
 import type { ImportAccount, ParsedFile } from "./import-wizard";
 import { StepError } from "./step-error";
 
@@ -48,14 +50,20 @@ export function AccountStep({
     if (error !== null) setPicked("");
   }, [error]);
   const hasPractice = accounts.some((account) => account.isPractice);
+  const t = useTranslations("import.account");
+  const tc = useTranslations("common");
+  const filenameLabel = useFilenameLabel();
 
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 className="font-semibold text-lg">Import into</h2>
+        <h2 className="font-semibold text-lg">{t("heading")}</h2>
         <p className="font-mono text-muted-foreground text-xs tabular-nums">
-          {parsed.rows.length} round trips from {parsed.sourceRows} rows in{" "}
-          {parsed.filename}
+          {t("summary", {
+            trips: parsed.rows.length,
+            rows: parsed.sourceRows,
+            filename: filenameLabel(parsed.filename),
+          })}
         </p>
       </div>
 
@@ -63,7 +71,7 @@ export function AccountStep({
         <NoAccounts />
       ) : (
         <Choice
-          label="Account"
+          label={t("label")}
           options={[...byId.keys()]}
           value={picked}
           clearable={false}
@@ -83,7 +91,7 @@ export function AccountStep({
                   className="h-4 w-0.5 rounded-full bg-practice"
                 />
                 {account.name}
-                <Badge variant="outline">Practice</Badge>
+                <Badge variant="outline">{tc("practice")}</Badge>
               </>
             ) : (
               account.name
@@ -92,9 +100,7 @@ export function AccountStep({
         />
       )}
       {hasPractice && (
-        <p className="text-muted-foreground text-xs">
-          Trades on a practice account are left out of every combined figure.
-        </p>
+        <p className="text-muted-foreground text-xs">{t("practiceNote")}</p>
       )}
 
       <div className="flex items-center gap-3">
@@ -106,11 +112,11 @@ export function AccountStep({
           onClick={onBack}
           disabled={pending}
         >
-          Back
+          {tc("back")}
         </Button>
         {pending && (
           <span className="text-muted-foreground text-sm">
-            <PendingIndicator label="Checking…" />
+            <PendingIndicator label={t("checking")} />
           </span>
         )}
       </div>

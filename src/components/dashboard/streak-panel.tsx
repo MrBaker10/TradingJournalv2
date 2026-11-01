@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import {
   markDashboardSeen,
@@ -34,6 +35,7 @@ export function StreakPanel({
   milestone,
 }: StreakPanelProps) {
   const spent = useRef(false);
+  const t = useTranslations("dashboard.streak");
 
   useEffect(() => {
     if (spent.current) return;
@@ -52,7 +54,7 @@ export function StreakPanel({
       {/* The orb's own label sits under the pointer, so the streak's info
           icon goes beside the line under it. */}
       <div className="mt-2 flex items-center gap-1.5 text-muted-foreground text-xs">
-        Longest {longestStreak} {longestStreak === 1 ? "day" : "days"}
+        {t("longest", { count: longestStreak })}
         <TermInfo term="streak" />
       </div>
       {milestone !== null && (
@@ -61,11 +63,10 @@ export function StreakPanel({
           className="mt-3 flex flex-col gap-0.5 text-center"
         >
           <span className="text-process text-sm">
-            {milestone}-day logging streak
+            {t("milestone", { count: milestone })}
           </span>
           <span className="text-muted-foreground text-xs">
-            You have shown up {milestone} trading days in a row. That is the
-            habit, not the profit.
+            {t("milestoneNote", { count: milestone })}
           </span>
         </p>
       )}

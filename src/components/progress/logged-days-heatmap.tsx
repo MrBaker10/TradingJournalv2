@@ -1,16 +1,24 @@
 "use client";
 
 import { motion } from "motion/react";
+import { useTranslations } from "next-intl";
 import { TermInfo } from "@/components/terms/term-info";
 import { HEATMAP_WEEK_COUNT, type HeatmapCell } from "@/domain/progress";
 import { useProcessMoment } from "@/hooks/use-process-moment";
-import { DAY_CELL_CLASS, dayCellLabel, TODAY_RING } from "./day-cell";
+import { DAY_CELL_CLASS, TODAY_RING, useDayCellLabel } from "./day-cell";
 
-function Cell({ cell, pulse }: { cell: HeatmapCell; pulse: boolean }) {
+function Cell({
+  cell,
+  label,
+  pulse,
+}: {
+  cell: HeatmapCell;
+  label: string;
+  pulse: boolean;
+}) {
   const className = `relative aspect-square w-full max-w-5 rounded-[3px] ${DAY_CELL_CLASS[cell.state]} ${
     cell.isToday ? TODAY_RING : ""
   }`;
-  const label = dayCellLabel(cell);
   if (!pulse) {
     return (
       <div role="img" aria-label={label} title={label} className={className} />
@@ -53,6 +61,8 @@ export function LoggedDaysHeatmap({
   moment: boolean;
 }) {
   const play = useProcessMoment(moment);
+  const t = useTranslations("progress.heatmap");
+  const dayCellLabel = useDayCellLabel();
   const newest = weeks.flat().findLast((cell) => cell.state === "logged")?.date;
   const pulseDate = play ? newest : undefined;
 
@@ -60,10 +70,10 @@ export function LoggedDaysHeatmap({
     <section aria-labelledby="heatmap-heading" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 id="heatmap-heading" className="font-semibold text-sm">
-          Logged trading days
+          {t("heading")}
         </h2>
         <span className="text-muted-foreground text-xs">
-          Last {HEATMAP_WEEK_COUNT} weeks · a missed setup counts the same
+          {t("range", { weeks: HEATMAP_WEEK_COUNT })}
         </span>
       </div>
       {/* 26 = HEATMAP_WEEK_COUNT; Tailwind only emits a class it can read. */}
@@ -74,6 +84,7 @@ export function LoggedDaysHeatmap({
               <Cell
                 key={cell.date}
                 cell={cell}
+                label={dayCellLabel(cell)}
                 pulse={cell.date === pulseDate}
               />
             ))}
@@ -86,14 +97,14 @@ export function LoggedDaysHeatmap({
             aria-hidden="true"
             className="h-2.5 w-2.5 rounded-[2px] bg-process/80"
           />
-          Logged
+          {t("logged")}
         </li>
         <li className="flex items-center gap-1.5">
           <span
             aria-hidden="true"
             className="h-2.5 w-2.5 rounded-[2px] border border-dashed border-process/60"
           />
-          Grace day (one per month)
+          {t("grace")}
           <TermInfo term="graceDay" />
         </li>
         <li className="flex items-center gap-1.5">
@@ -101,7 +112,7 @@ export function LoggedDaysHeatmap({
             aria-hidden="true"
             className="h-2.5 w-2.5 rounded-[2px] bg-muted"
           />
-          Not logged
+          {t("notLogged")}
         </li>
       </ul>
     </section>

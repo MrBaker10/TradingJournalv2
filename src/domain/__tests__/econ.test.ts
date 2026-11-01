@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   feedWeekStart,
   groupByDay,
+  isEconImpact,
   isHighImpact,
   isPast,
   tabRange,
@@ -154,6 +155,17 @@ describe("isHighImpact", () => {
     expect(isHighImpact("High")).toBe(true);
     for (const impact of ["Medium", "Low", "Holiday", "high"]) {
       expect(isHighImpact(impact)).toBe(false);
+    }
+  });
+});
+
+describe("isEconImpact", () => {
+  it("knows the four levels the feed writes, as it writes them", () => {
+    for (const impact of ["High", "Medium", "Low", "Holiday"]) {
+      expect(isEconImpact(impact)).toBe(true);
+    }
+    for (const impact of ["high", "Non-Economic", ""]) {
+      expect(isEconImpact(impact)).toBe(false);
     }
   });
 });

@@ -117,12 +117,12 @@ describe("readFtmoRows", () => {
   it("leaves out an SL moved to or past the entry, and says why", () => {
     expect(readOne(STOP_PAST_ENTRY)).toMatchObject({
       stopPrice: null,
-      stopNotice: "SL at or past entry — not imported",
+      stopNotice: "slPastEntry",
     });
     // A buy with SL above the entry.
     expect(readOne(FRACTIONAL_BUY)).toMatchObject({
       stopPrice: null,
-      stopNotice: "SL at or past entry — not imported",
+      stopNotice: "slPastEntry",
     });
     const onEntry = withField(US100_SELL, 6, "30191,72000000");
     expect(readOne(onEntry).stopPrice).toBeNull();
@@ -131,7 +131,7 @@ describe("readFtmoRows", () => {
   it("says so when the file has no SL", () => {
     expect(readOne(US30_NO_SL)).toMatchObject({
       stopPrice: null,
-      stopNotice: "no SL in the file — not imported",
+      stopNotice: "noSl",
     });
   });
 
@@ -147,22 +147,30 @@ describe("readFtmoRows", () => {
 
 describe("readFtmoRows — rows it cannot read", () => {
   it.each([
-    [0, "", "no ticket"],
-    [4, "", "no symbol"],
-    [2, "balance", 'cannot read buy or sell: "balance"'],
-    [3, "0,00000000", 'cannot read lots: "0,00000000"'],
-    [3, "1,000005", 'cannot read lots: "1,000005"'],
-    [3, "1.5", 'cannot read lots: "1.5"'],
-    [5, "abc", 'cannot read open price: "abc"'],
-    [1, "24.09.2026 11:20", 'cannot read open time: "24.09.2026 11:20"'],
-    [1, "2026-02-31 11:20:09", 'cannot read open time: "2026-02-31 11:20:09"'],
-    [9, "", 'cannot read close price: ""'],
-    [6, "x", 'cannot read SL: "x"'],
-    [12, "56.76", 'cannot read amount: "56.76"'],
-  ])("column %i = %j → %s", (index, value, reason) => {
+    [0, "", { reason: "noTicket" }],
+    [4, "", { reason: "noSymbol" }],
+    [2, "balance", { reason: "unreadableDirection", value: "balance" }],
+    [3, "0,00000000", { reason: "unreadableLots", value: "0,00000000" }],
+    [3, "1,000005", { reason: "unreadableLots", value: "1,000005" }],
+    [3, "1.5", { reason: "unreadableLots", value: "1.5" }],
+    [5, "abc", { reason: "unreadableOpenPrice", value: "abc" }],
+    [
+      1,
+      "24.09.2026 11:20",
+      { reason: "unreadableOpenTime", value: "24.09.2026 11:20" },
+    ],
+    [
+      1,
+      "2026-02-31 11:20:09",
+      { reason: "unreadableOpenTime", value: "2026-02-31 11:20:09" },
+    ],
+    [9, "", { reason: "unreadableClosePrice", value: "" }],
+    [6, "x", { reason: "unreadableSl", value: "x" }],
+    [12, "56.76", { reason: "unreadableAmount", value: "56.76" }],
+  ])("column %i = %j → %o", (index, value, problem) => {
     const { trades, invalid } = read(withField(US100_SELL, index, value));
     expect(trades).toEqual([]);
-    expect(invalid).toEqual([{ sourceRow: 2, reason }]);
+    expect(invalid).toEqual([{ sourceRow: 2, ...problem }]);
   });
 
   it("goes on with the rest of the file", () => {
@@ -172,6 +180,6 @@ describe("readFtmoRows — rows it cannot read", () => {
       BERLIN,
     );
     expect(trades).toHaveLength(1);
-    expect(invalid).toEqual([{ sourceRow: 2, reason: "no ticket" }]);
+    expect(invalid).toEqual([{ sourceRow: 2, reason: "noTicket" }]);
   });
 });

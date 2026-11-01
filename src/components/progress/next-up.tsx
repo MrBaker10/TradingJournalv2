@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { BadgeProgressBar, type ProgressBadge } from "./badge-list";
 
 /**
@@ -5,11 +6,12 @@ import { BadgeProgressBar, type ProgressBadge } from "./badge-list";
  * three is `nextUpBadges`' rule; this only draws them.
  */
 export function NextUp({ badges }: { badges: ProgressBadge[] }) {
+  const t = useTranslations("progress");
   if (badges.length === 0) return null;
   return (
     <section aria-labelledby="next-up-heading" className="flex flex-col gap-2">
       <h2 id="next-up-heading" className="text-muted-foreground text-xs">
-        Next up
+        {t("nextUp")}
       </h2>
       <ul className="grid gap-2 sm:grid-cols-3">
         {badges.map((badge) => (

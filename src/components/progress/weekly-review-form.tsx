@@ -1,6 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
 import { saveWeeklyReview } from "@/actions/weekly-reviews";
 import { FieldLabel } from "@/components/trades/form-blocks";
@@ -9,6 +10,7 @@ import { PendingIndicator } from "@/components/ui/pending-indicator";
 import { Textarea } from "@/components/ui/textarea";
 import { runWithToast } from "@/components/ui/toast";
 import type { WeeklyReview } from "@/db/queries/weekly-reviews";
+import { useMessage } from "@/hooks/use-message";
 import { cn } from "@/lib/utils";
 import {
   MAX_REVIEW_FIELD_LENGTH,
@@ -23,26 +25,11 @@ interface WeeklyReviewFormProps {
 /** How long the button shows "Saved" before it returns (Design.md §3.11). */
 const SAVED_HOLD_MS = 1500;
 
+// Label and placeholder are weeklyReview.form.<key> and <key>Placeholder.
 const FIELDS = [
-  {
-    key: "whatWorked",
-    id: "weekly-what-worked",
-    label: "What worked",
-    placeholder: "The setups, habits and calls you want to keep.",
-  },
-  {
-    key: "whatDidNotWork",
-    id: "weekly-what-did-not-work",
-    label: "What did not work",
-    placeholder:
-      "The mistake that kept coming back, the session that went wrong.",
-  },
-  {
-    key: "focusNextWeek",
-    id: "weekly-focus-next-week",
-    label: "Focus next week",
-    placeholder: "One intention you can check yourself against on Friday.",
-  },
+  { key: "whatWorked", id: "weekly-what-worked" },
+  { key: "whatDidNotWork", id: "weekly-what-did-not-work" },
+  { key: "focusNextWeek", id: "weekly-focus-next-week" },
 ] as const;
 
 type FieldKey = (typeof FIELDS)[number]["key"];
@@ -61,6 +48,9 @@ export function WeeklyReviewForm({ weekStart, review }: WeeklyReviewFormProps) {
   });
   const [saved, setSaved] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const message = useMessage();
+  const t = useTranslations("weeklyReview.form");
+  const common = useTranslations("common");
 
   useEffect(() => {
     if (!saved) return;
@@ -73,7 +63,8 @@ export function WeeklyReviewForm({ weekStart, review }: WeeklyReviewFormProps) {
     startTransition(async () => {
       const ok = await runWithToast(
         () => saveWeeklyReview({ weekStart, ...values }),
-        { success: "Review saved", failed: WEEKLY_REVIEW_SAVE_FAILED },
+        { success: t("savedToast"), failed: WEEKLY_REVIEW_SAVE_FAILED },
+        message,
       );
       if (ok) setSaved(true);
     });
@@ -85,18 +76,18 @@ export function WeeklyReviewForm({ weekStart, review }: WeeklyReviewFormProps) {
         event.preventDefault();
         save();
       }}
-      aria-label="Your review"
+      aria-label={t("label")}
       className="flex flex-col gap-4"
     >
       {FIELDS.map((field) => (
         <div key={field.key} className="flex flex-col gap-1">
-          <FieldLabel htmlFor={field.id}>{field.label}</FieldLabel>
+          <FieldLabel htmlFor={field.id}>{t(field.key)}</FieldLabel>
           <Textarea
             id={field.id}
             rows={4}
             maxLength={MAX_REVIEW_FIELD_LENGTH}
             value={values[field.key]}
-            placeholder={field.placeholder}
+            placeholder={t(`${field.key}Placeholder`)}
             disabled={isPending}
             onChange={(event) => {
               setValues((current) => ({
@@ -121,14 +112,14 @@ export function WeeklyReviewForm({ weekStart, review }: WeeklyReviewFormProps) {
         )}
       >
         {isPending ? (
-          <PendingIndicator label="Saving…" />
+          <PendingIndicator label={common("saving")} />
         ) : saved ? (
           <>
             <Check aria-hidden="true" />
-            Saved
+            {common("saved")}
           </>
         ) : (
-          "Save review"
+          t("save")
         )}
       </Button>
     </form>

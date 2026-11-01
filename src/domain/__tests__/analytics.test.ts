@@ -11,6 +11,7 @@ import {
   formatBucketLabel,
   groupByDimension,
   groupMissedByDimension,
+  isNotedDimension,
   MISSED_DIMENSION_IDS,
   type MissedAggregateRow,
   NOT_SET_LABEL,
@@ -429,6 +430,19 @@ describe("splitRecordedDimensions", () => {
   });
 });
 
+describe("isNotedDimension", () => {
+  it("marks the dimensions that come from a join table", () => {
+    expect(isNotedDimension("account")).toBe(true);
+    expect(isNotedDimension("confluence")).toBe(true);
+    expect(isNotedDimension("mistake")).toBe(true);
+  });
+
+  it("leaves a dimension with one value per trade unmarked", () => {
+    expect(isNotedDimension("setupType")).toBe(false);
+    expect(isNotedDimension("weekday")).toBe(false);
+  });
+});
+
 describe("shouldExplainMissingAvgR", () => {
   const grouped = groupByDimension;
 
@@ -610,13 +624,13 @@ describe("ANALYTICS_QUESTIONS", () => {
   });
 
   it("asks the six questions in the order the page reads them", () => {
-    expect(ANALYTICS_QUESTIONS.map((question) => question.title)).toEqual([
-      "What holds my results up, what drags them down?",
-      "When do I trade well?",
-      "What am I trading, and how?",
-      "How do I execute?",
-      "What gets in my way?",
-      "Where do I hesitate?",
+    expect(ANALYTICS_QUESTIONS.map((question) => question.id)).toEqual([
+      "results",
+      "when",
+      "what",
+      "execution",
+      "way",
+      "hesitate",
     ]);
   });
 });

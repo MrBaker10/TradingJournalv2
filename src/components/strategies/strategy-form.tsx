@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, useRef, useState, useTransition } from "react";
 import { addStrategy, editStrategy } from "@/actions/strategies";
 import {
@@ -13,6 +14,7 @@ import { SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import { runWithToast } from "@/components/ui/toast";
 import type { Strategy } from "@/db/queries/strategies";
+import { useMessage } from "@/hooks/use-message";
 import {
   MAX_STRATEGY_CHAPTER_LENGTH,
   MAX_STRATEGY_NAME_LENGTH,
@@ -55,6 +57,9 @@ export function StrategyForm({
   const [draft, setDraft] = useState<Draft>(() => draftOf(strategy));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isPending, startTransition] = useTransition();
+  const message = useMessage();
+  const t = useTranslations("strategies");
+  const tCommon = useTranslations("common");
 
   function change(values: Partial<Draft>) {
     setDraft((current) => ({ ...current, ...values }));
@@ -67,7 +72,7 @@ export function StrategyForm({
     if (!parsed.success) {
       const next: Record<string, string> = {};
       for (const issue of parsed.error.issues)
-        next[issue.path.join(".")] ??= issue.message;
+        next[issue.path.join(".")] ??= message(issue.message);
       setErrors(next);
       requestAnimationFrame(() =>
         formRef.current
@@ -83,6 +88,7 @@ export function StrategyForm({
             ? editStrategy({ ...draft, strategyId: strategy.id })
             : addStrategy(draft),
         { failed: STRATEGY_SAVE_FAILED },
+        message,
       );
       if (saved) onSaved(parsed.data.name);
     });
@@ -100,23 +106,21 @@ export function StrategyForm({
     >
       <div className="flex min-h-10 flex-col gap-1 pr-10">
         <SheetTitle className="font-semibold text-lg">
-          {strategy ? "Edit strategy" : "New strategy"}
+          {strategy ? t("form.editTitle") : t("form.newTitle")}
         </SheetTitle>
         <SheetDescription>
-          {strategy
-            ? "Trades already assigned keep the rules they were assigned."
-            : "Start with a name; write the rules down when you are ready."}
+          {strategy ? t("form.editHint") : t("form.newHint")}
         </SheetDescription>
       </div>
 
       <div className="flex flex-col gap-4">
         <TextField
           id={`${id}-name`}
-          label="Name"
+          label={t("form.name")}
           required
           value={draft.name}
           onChange={(name) => change({ name })}
-          placeholder="e.g. Opening range break"
+          placeholder={t("form.namePlaceholder")}
           maxLength={MAX_STRATEGY_NAME_LENGTH}
           error={errors.name}
           disabled={isPending}
@@ -124,14 +128,16 @@ export function StrategyForm({
         {STRATEGY_CHAPTERS.map((chapter) => (
           <div key={chapter.key} className="flex flex-col gap-1">
             <FieldLabel htmlFor={`${id}-${chapter.key}`}>
-              {chapter.label} (optional)
+              {tCommon("optional", {
+                label: t(`chapters.${chapter.key}`),
+              })}
             </FieldLabel>
             <Textarea
               id={`${id}-${chapter.key}`}
               rows={3}
               maxLength={MAX_STRATEGY_CHAPTER_LENGTH}
               value={draft[chapter.key]}
-              placeholder={chapter.placeholder}
+              placeholder={t(`placeholders.${chapter.key}`)}
               disabled={isPending}
               aria-invalid={errors[chapter.key] ? true : undefined}
               aria-describedby={
@@ -158,11 +164,11 @@ export function StrategyForm({
           disabled={isPending}
         >
           {isPending ? (
-            <PendingIndicator label="Saving…" />
+            <PendingIndicator label={tCommon("saving")} />
           ) : strategy ? (
-            "Save strategy"
+            t("form.save")
           ) : (
-            "Add strategy"
+            t("add")
           )}
         </Button>
         <Button
@@ -173,7 +179,7 @@ export function StrategyForm({
           disabled={isPending}
           onClick={onCancel}
         >
-          Cancel
+          {tCommon("cancel")}
         </Button>
       </div>
     </form>

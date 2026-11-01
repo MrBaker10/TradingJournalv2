@@ -1,9 +1,10 @@
 "use client";
 
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import type { ImportResult } from "@/actions/import";
 import { DrawnCheck } from "@/components/trades/form-blocks";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 interface ResultStepProps {
@@ -22,24 +23,27 @@ interface ResultStepProps {
  */
 export function ResultStep({ result, onAnother }: ResultStepProps) {
   const written = result.new + result.update;
+  const t = useTranslations("import.result");
   return (
     <div className="mx-auto flex max-w-xl flex-col items-center gap-4 py-12 text-center">
       <DrawnCheck />
       {/* Only the confirmation is announced, not the buttons below it. */}
       <div role="status">
         <h2 className="font-semibold text-xl tracking-tight">
-          Imported {written} {written === 1 ? "trade" : "trades"}
+          {t("heading", { count: written })}
         </h2>
       </div>
       <p className="font-mono text-muted-foreground text-sm tabular-nums">
-        {result.new} new · {result.update} updated · {result.skip} skipped
+        {t("summary", {
+          new: result.new,
+          update: result.update,
+          skip: result.skip,
+        })}
       </p>
-      <p className="text-muted-foreground text-xs">
-        Skipped rows were already in your journal.
-      </p>
+      <p className="text-muted-foreground text-xs">{t("skippedNote")}</p>
       <div className="mt-2 flex flex-wrap justify-center gap-2">
         <Button size="lg" className="h-10 px-4" onClick={onAnother}>
-          Import another file
+          {t("another")}
         </Button>
         <Link
           href="/journal"
@@ -48,7 +52,7 @@ export function ResultStep({ result, onAnother }: ResultStepProps) {
             "h-10 px-4",
           )}
         >
-          View in journal
+          {t("viewJournal")}
         </Link>
       </div>
     </div>

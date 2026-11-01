@@ -1,12 +1,13 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { AuthTextField } from "@/components/auth/auth-text-field";
 import { Button } from "@/components/ui/button";
 import { PendingIndicator } from "@/components/ui/pending-indicator";
 import { notifyError } from "@/components/ui/toast";
 import { authClient } from "@/lib/auth/auth-client";
+import { useRouter } from "@/lib/i18n/navigation";
 import { ROW_ACTION, SettingsRow } from "./settings-row";
 
 // The danger zone of Design.md §3.8, set apart in `negative`: the first click
@@ -19,6 +20,8 @@ export function DeleteAccountCard({
   locked?: boolean;
 }) {
   const router = useRouter();
+  const t = useTranslations("settings.security");
+  const tCommon = useTranslations("common");
   const [armed, setArmed] = useState(false);
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -27,7 +30,7 @@ export function DeleteAccountCard({
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (!password) {
-      setError("Enter your password to delete your account.");
+      setError(t("delete.enterPassword"));
       return;
     }
 
@@ -37,11 +40,9 @@ export function DeleteAccountCard({
         // A wrong password belongs to the field; any other failure is a toast
         // and the field keeps its input (Design.md §3.11).
         if (deleteError.code === "INVALID_PASSWORD") {
-          setError("That password is wrong.");
+          setError(t("wrongPassword"));
         } else {
-          notifyError(
-            "Couldn't delete the account. Nothing was removed — try again.",
-          );
+          notifyError(t("delete.failed"));
         }
         return;
       }
@@ -53,8 +54,8 @@ export function DeleteAccountCard({
   return (
     <SettingsRow
       className="rounded-xl border border-negative/40 px-4"
-      title="Delete account"
-      hint="Removes your account, every trade and missed setup, your accounts, ledger, notes, badges and screenshots. This cannot be undone — export your journal first if you want to keep it."
+      title={t("delete.title")}
+      hint={t("delete.hint")}
       action={
         !armed &&
         !locked && (
@@ -65,7 +66,7 @@ export function DeleteAccountCard({
             onClick={() => setArmed(true)}
             className={`${ROW_ACTION} border-negative/50 text-negative hover:bg-negative/10 hover:text-negative`}
           >
-            Delete account…
+            {t("delete.open")}
           </Button>
         )
       }
@@ -77,7 +78,7 @@ export function DeleteAccountCard({
           noValidate
         >
           <AuthTextField
-            label="Your password"
+            label={t("delete.password")}
             name="password"
             type="password"
             autoComplete="current-password"
@@ -99,11 +100,11 @@ export function DeleteAccountCard({
               className={`${ROW_ACTION} relative border-negative/60 text-negative hover:bg-negative/10 hover:text-negative`}
             >
               <span className={isPending ? "opacity-0" : "opacity-100"}>
-                Delete account and all data
+                {t("delete.submit")}
               </span>
               {isPending && (
                 <span className="absolute inset-0 flex items-center justify-center">
-                  <PendingIndicator label="Deleting…" />
+                  <PendingIndicator label={t("delete.deleting")} />
                 </span>
               )}
             </Button>
@@ -117,7 +118,7 @@ export function DeleteAccountCard({
               disabled={isPending}
               className="text-muted-foreground text-sm hover:text-foreground"
             >
-              Cancel
+              {tCommon("cancel")}
             </button>
           </div>
         </form>

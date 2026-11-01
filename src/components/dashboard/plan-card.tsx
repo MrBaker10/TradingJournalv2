@@ -2,6 +2,7 @@
 
 import { Check, ChevronDown } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { saveDailyNote } from "@/actions/daily-notes";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ import {
 import { PendingIndicator } from "@/components/ui/pending-indicator";
 import { Textarea } from "@/components/ui/textarea";
 import { notifyProcess } from "@/components/ui/toast";
+import { useMessage } from "@/hooks/use-message";
 import { PLAN_HINT_LENGTH } from "@/schemas/daily-notes";
 
 interface PlanCardProps {
@@ -23,27 +25,19 @@ const SUCCESS_HOLD_MS = 1400;
 /** Room for the review field as it grows with its text; it scrolls beyond. */
 const REVIEW_MAX_HEIGHT = 480;
 
-const EMPTY_PLAN_MESSAGE =
-  "Write your levels first — this is what plan adherence checks against.";
-
 // Live feedback while typing, with an intermediate
 // step. Too short is a neutral hint, not an error — it still saves.
 function planFeedback(
   plan: string,
   error: string | null,
+  hints: { short: string; good: string },
 ): { message: string | null; tone: InlineMessageTone } {
   if (error) return { message: error, tone: "error" };
   if (plan.trim().length === 0) return { message: null, tone: "hint" };
   if (plan.trim().length < PLAN_HINT_LENGTH) {
-    return {
-      message: "A bit more — levels and bias, not just a word.",
-      tone: "hint",
-    };
+    return { message: hints.short, tone: "hint" };
   }
-  return {
-    message: "Reads like a plan you can be held to",
-    tone: "success",
-  };
+  return { message: hints.good, tone: "success" };
 }
 
 // The plan card in the dashboard's right column (Design.md §3.2). The review
@@ -55,6 +49,9 @@ export function PlanCard({ premarketPlan, eodReview }: PlanCardProps) {
   const [reviewOpen, setReviewOpen] = useState((eodReview ?? "") !== "");
   const [planError, setPlanError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  const message = useMessage();
+  const t = useTranslations("dashboard.plan");
+  const common = useTranslations("common");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const planRef = useRef<HTMLTextAreaElement>(null);
@@ -64,7 +61,7 @@ export function PlanCard({ premarketPlan, eodReview }: PlanCardProps) {
     if (loading || success) return;
 
     if (plan.trim().length === 0) {
-      setPlanError(EMPTY_PLAN_MESSAGE);
+      setPlanError(message("validation.planRequired"));
       planRef.current?.focus();
       return;
     }
@@ -79,7 +76,7 @@ export function PlanCard({ premarketPlan, eodReview }: PlanCardProps) {
     setLoading(false);
 
     if (!result.success) {
-      setFormError(result.error);
+      setFormError(message(result.error));
       return;
     }
     setSuccess(true);
@@ -88,28 +85,24 @@ export function PlanCard({ premarketPlan, eodReview }: PlanCardProps) {
     // "Plan saved" and "day reviewed" are two triggers; this card writes both
     // in one go, so it raises one toast that says which of
     // them happened. The text names the process consequence, never money.
-    notifyProcess(
-      review.trim().length > 0
-        ? "Plan and review saved · both count towards consistency"
-        : "Plan saved · counts towards plan adherence",
-    );
+    notifyProcess(review.trim().length > 0 ? t("savedBoth") : t("savedPlan"));
   }
 
-  const feedback = planFeedback(plan, planError);
+  const feedback = planFeedback(plan, planError, {
+    short: t("hintShort"),
+    good: t("hintGood"),
+  });
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
       <h2 className="text-[11px] text-muted-foreground uppercase tracking-wider">
-        Plan today&apos;s session
+        {t("heading")}
       </h2>
-      <p className="text-muted-foreground text-xs">
-        Write the plan before the session, review it after. Both count towards
-        this month&apos;s consistency score — never towards P&amp;L.
-      </p>
+      <p className="text-muted-foreground text-xs">{t("intro")}</p>
 
       <div className="flex flex-col gap-1">
         <label htmlFor="premarket-plan" className="text-sm">
-          Pre-market plan
+          {t("premarketPlan")}
         </label>
         <Textarea
           id="premarket-plan"
@@ -122,7 +115,7 @@ export function PlanCard({ premarketPlan, eodReview }: PlanCardProps) {
           }}
           disabled={loading || success}
           aria-invalid={planError !== null}
-          placeholder="Levels, bias, what you'll take and what you'll leave alone."
+          placeholder={t("planPlaceholder")}
           className="resize-none"
         />
         <InlineMessage message={feedback.message} tone={feedback.tone} />
@@ -142,7 +135,7 @@ export function PlanCard({ premarketPlan, eodReview }: PlanCardProps) {
             }`}
             aria-hidden="true"
           />
-          Add end-of-day review
+          {t("addReview")}
         </button>
 
         <AnimatePresence initial={false}>
@@ -160,7 +153,7 @@ export function PlanCard({ premarketPlan, eodReview }: PlanCardProps) {
             >
               <div className="flex flex-col gap-1 pt-1">
                 <label htmlFor="eod-review" className="text-sm">
-                  End-of-day review
+                  {t("eodReview")}
                 </label>
                 <Textarea
                   id="eod-review"
@@ -168,7 +161,7 @@ export function PlanCard({ premarketPlan, eodReview }: PlanCardProps) {
                   value={review}
                   onChange={(event) => setReview(event.target.value)}
                   disabled={loading || success}
-                  placeholder="What you followed, what you broke, what you'd repeat."
+                  placeholder={t("reviewPlaceholder")}
                   className="resize-none"
                 />
               </div>
@@ -186,14 +179,14 @@ export function PlanCard({ premarketPlan, eodReview }: PlanCardProps) {
           className="w-full disabled:opacity-100"
         >
           {loading ? (
-            <PendingIndicator label="Saving…" />
+            <PendingIndicator label={common("saving")} />
           ) : success ? (
             <>
               <Check aria-hidden="true" />
-              Saved
+              {common("saved")}
             </>
           ) : (
-            "Save plan"
+            t("save")
           )}
         </Button>
         <InlineMessage message={formError} />

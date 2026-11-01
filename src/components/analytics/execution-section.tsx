@@ -1,17 +1,20 @@
+import { useLocale, useTranslations } from "next-intl";
 import { TermInfo } from "@/components/terms/term-info";
 import type { ExecutionSummaryRow } from "@/db/queries/analytics";
 import { zeroLineLayout } from "@/domain/analytics";
 import {
+  bucketsFor,
   buildExcursionRows,
   type ExcursionCount,
   type ExcursionKind,
   formatHoldTime,
-  OUTCOME_LABELS,
   OUTCOMES,
   type Outcome,
 } from "@/domain/execution";
 import { columnRect, toPercent } from "@/lib/analytics/columns";
-import { formatShare } from "@/lib/analytics/format";
+import { formatExcursionBucket, formatShare } from "@/lib/analytics/format";
+import type { Language } from "@/lib/i18n/languages";
+import { formatFixed } from "@/lib/numbers";
 import { CARD_SURFACE } from "./surface";
 import { ThinBar } from "./thin-bar";
 
@@ -29,17 +32,14 @@ const OUTCOME_DOT: Record<Outcome, string> = {
   loser: "bg-foreground/25",
 };
 
-const KIND_TITLES: Record<ExcursionKind, string> = {
-  mae: "Adverse excursion (MAE)",
-  mfe: "Favourable excursion (MFE)",
-};
-
 /**
  * An R without a sign: excursions are magnitudes, and the R left after the
  * exit was never realised, so a "+" would read like a gain.
  */
-function plainR(value: number | null | undefined): string {
-  return value === null || value === undefined ? "—" : `${value.toFixed(2)}R`;
+function plainR(value: number | null | undefined, language: Language): string {
+  return value === null || value === undefined
+    ? "—"
+    : `${formatFixed(value, 2, language)}R`;
 }
 
 function rowOf(summary: ExecutionSummaryRow[], outcome: Outcome) {
@@ -47,6 +47,7 @@ function rowOf(summary: ExecutionSummaryRow[], outcome: Outcome) {
 }
 
 function Legend() {
+  const t = useTranslations("analytics.execution");
   return (
     <ul className="flex gap-4 text-muted-foreground text-xs">
       {OUTCOMES.map((outcome) => (
@@ -55,7 +56,7 @@ function Legend() {
             aria-hidden="true"
             className={`h-2 w-2 rounded-sm ${OUTCOME_DOT[outcome]}`}
           />
-          {OUTCOME_LABELS[outcome]}
+          {t(`outcomes.${outcome}`)}
         </li>
       ))}
     </ul>
@@ -84,11 +85,13 @@ function Figure({
 }
 
 function HoldTime({ summary }: { summary: ExecutionSummaryRow[] }) {
+  const language = useLocale();
+  const t = useTranslations("analytics.execution");
   const layout = zeroLineLayout(
     OUTCOMES.map((outcome) => rowOf(summary, outcome)?.holdMinutes ?? null),
   );
   return (
-    <Figure title="Hold time">
+    <Figure title={t("holdTime")}>
       <dl className="flex flex-col gap-3 text-xs">
         {OUTCOMES.map((outcome, index) => {
           const row = rowOf(summary, outcome);
@@ -96,7 +99,7 @@ function HoldTime({ summary }: { summary: ExecutionSummaryRow[] }) {
             <div key={outcome} className="flex flex-col gap-1">
               <div className="flex justify-between gap-2">
                 <dt className="text-muted-foreground">
-                  {OUTCOME_LABELS[outcome]}
+                  {t(`outcomes.${outcome}`)}
                 </dt>
                 <dd className="font-mono tabular-nums">
                   {formatHoldTime(row?.holdMinutes ?? null)}
@@ -116,25 +119,25 @@ function HoldTime({ summary }: { summary: ExecutionSummaryRow[] }) {
       </dl>
       <dl className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-4 gap-y-1 border-t pt-3 text-xs">
         <span />
-        <dt className="text-right text-muted-foreground">Avg MAE</dt>
-        <dt className="text-right text-muted-foreground">Avg MFE</dt>
+        <dt className="text-right text-muted-foreground">{t("avgMae")}</dt>
+        <dt className="text-right text-muted-foreground">{t("avgMfe")}</dt>
         {OUTCOMES.map((outcome) => {
           const row = rowOf(summary, outcome);
           return [
             <dt key={`${outcome}-label`} className="text-muted-foreground">
-              {OUTCOME_LABELS[outcome]}
+              {t(`outcomes.${outcome}`)}
             </dt>,
             <dd
               key={`${outcome}-mae`}
               className="text-right font-mono tabular-nums"
             >
-              {plainR(row?.avgMaeR)}
+              {plainR(row?.avgMaeR, language)}
             </dd>,
             <dd
               key={`${outcome}-mfe`}
               className="text-right font-mono tabular-nums"
             >
-              {plainR(row?.avgMfeR)}
+              {plainR(row?.avgMfeR, language)}
             </dd>,
           ];
         })}
@@ -157,22 +160,25 @@ function Excursions({
   excursions: ExcursionCount[];
   info?: React.ReactNode;
 }) {
+  const language = useLocale();
+  const t = useTranslations("analytics.execution");
+  const title = t(`kinds.${kind}`);
   const series = OUTCOMES.map((outcome) => ({
     outcome,
     rows: buildExcursionRows(kind, outcome, excursions),
   }));
   if (series.every(({ rows }) => rows.length === 0)) {
     return (
-      <Figure title={KIND_TITLES[kind]} info={info}>
+      <Figure title={title} info={info}>
         <p className="text-muted-foreground text-xs">
-          No {kind.toUpperCase()} recorded in this range. It is a manual field
-          on trades with a stop price.
+          {t("noneRecorded", { kind: kind.toUpperCase() })}
         </p>
       </Figure>
     );
   }
-  const labels = (series.find(({ rows }) => rows.length > 0)?.rows ?? []).map(
-    (row) => row.label,
+  // Every non-empty series holds every bucket, in bucket order.
+  const labels = bucketsFor(kind).map((bucket) =>
+    formatExcursionBucket(bucket, language, (r) => t("over", { r })),
   );
   const shares = labels.flatMap((_, index) =>
     series.map(({ rows }) => rows[index]?.share ?? 0),
@@ -180,7 +186,7 @@ function Excursions({
   const layout = zeroLineLayout(shares);
 
   return (
-    <Figure title={KIND_TITLES[kind]} info={info}>
+    <Figure title={title} info={info}>
       <svg className="block h-28 w-full" aria-hidden="true">
         {labels.map((label, bucket) =>
           series.map(({ outcome }, side) => {
@@ -204,7 +210,7 @@ function Excursions({
                 className={OUTCOME_FILL[outcome]}
               >
                 <title>
-                  {`${OUTCOME_LABELS[outcome]} · ${label}: ${formatShare(shares[bucket * series.length + side])}`}
+                  {`${t(`outcomes.${outcome}`)} · ${label}: ${formatShare(shares[bucket * series.length + side], language)}`}
                 </title>
               </rect>
             );
@@ -221,24 +227,26 @@ function Excursions({
           </span>
         ))}
       </div>
-      <p className="text-muted-foreground text-xs">
-        Share of each outcome&apos;s trades with a value.
-      </p>
+      <p className="text-muted-foreground text-xs">{t("shareNote")}</p>
     </Figure>
   );
 }
 
 function ExitEfficiency({ summary }: { summary: ExecutionSummaryRow[] }) {
+  const language = useLocale();
+  const t = useTranslations("analytics.execution");
   const winners = rowOf(summary, "winner");
   const share = winners?.capturedShare ?? null;
   return (
-    <Figure title="Exit efficiency">
+    <Figure title={t("exitEfficiency")}>
       <div className="flex items-baseline gap-2">
         <span className="font-mono font-semibold text-2xl tabular-nums">
-          {formatShare(share)}
+          {formatShare(share, language)}
         </span>
         <span className="text-muted-foreground text-xs">
-          of the move kept by winners · n={winners?.capturedTrades ?? 0}
+          {t("keptByWinners", {
+            count: winners?.capturedTrades ?? 0,
+          })}
         </span>
       </div>
       <ThinBar
@@ -247,20 +255,15 @@ function ExitEfficiency({ summary }: { summary: ExecutionSummaryRow[] }) {
         className="h-1.5"
       />
       <dl className="flex justify-between gap-2 text-xs">
-        <dt className="text-muted-foreground">
-          Left after the exit (hypothetical)
-        </dt>
+        <dt className="text-muted-foreground">{t("leftAfterExit")}</dt>
         <dd className="font-mono tabular-nums">
-          {plainR(winners?.avgLeftOnTableR)}
+          {plainR(winners?.avgLeftOnTableR, language)}
           <span className="ml-1.5 text-muted-foreground">
             n={winners?.leftOnTableTrades ?? 0}
           </span>
         </dd>
       </dl>
-      <p className="text-muted-foreground text-xs">
-        Post-exit moves are hypothetical: never realised, never a gain. Winners
-        only, where a post-exit MFE was recorded.
-      </p>
+      <p className="text-muted-foreground text-xs">{t("postExitNote")}</p>
     </Figure>
   );
 }

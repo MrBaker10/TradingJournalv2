@@ -239,6 +239,20 @@
       "when": 1793268141786,
       "tag": "0033_even_banshee",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1793276315092,
+      "tag": "0034_late_blue_marvel",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1793312456587,
+      "tag": "0035_charming_terrax",
+      "breakpoints": true
     }
   ]
 }
