@@ -1,4 +1,5 @@
 import { Download } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ROW_ACTION, SettingsRow } from "./settings-row";
@@ -7,10 +8,11 @@ import { ROW_ACTION, SettingsRow } from "./settings-row";
 // anchor to the route handler, so no client bundle and no JavaScript are
 // needed to get the file.
 export function ExportCard() {
+  const t = useTranslations("settings.data");
   return (
     <SettingsRow
-      title="Export journal"
-      hint="Every trade and missed setup as CSV, including practice accounts — not the current view."
+      title={t("exportTitle")}
+      hint={t("exportHint")}
       action={
         <a
           href="/api/export/trades"
@@ -21,7 +23,7 @@ export function ExportCard() {
           )}
         >
           <Download aria-hidden="true" />
-          Download CSV
+          {t("download")}
         </a>
       }
     />

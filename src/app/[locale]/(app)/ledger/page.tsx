@@ -1,4 +1,5 @@
 import { isValid, parseISO } from "date-fns";
+import { getTranslations } from "next-intl/server";
 import { LedgerEntries } from "@/components/ledger/ledger-entries";
 import { LedgerFilterBar } from "@/components/ledger/ledger-filter-bar";
 import { LedgerTotals } from "@/components/ledger/ledger-totals";
@@ -52,6 +53,7 @@ function parseAccount(
 export default async function LedgerPage({ searchParams }: LedgerPageProps) {
   const rawParams = await searchParams;
   const user = await getCurrentUser();
+  const t = await getTranslations("ledger");
   const [filterAccounts, formAccounts, { currency }] = await Promise.all([
     listLedgerFilterAccounts(user.id),
     listLedgerAccounts(user.id),
@@ -74,11 +76,8 @@ export default async function LedgerPage({ searchParams }: LedgerPageProps) {
       <LedgerEntries
         header={
           <header className="flex flex-col gap-1">
-            <h1 className="page-title">Ledger</h1>
-            <p className="text-muted-foreground text-xs">
-              Real money around your prop trading — kept apart from your trading
-              P&L.
-            </p>
+            <h1 className="page-title">{t("title")}</h1>
+            <p className="text-muted-foreground text-xs">{t("intro")}</p>
           </header>
         }
         filters={<LedgerFilterBar accounts={filterAccounts} />}

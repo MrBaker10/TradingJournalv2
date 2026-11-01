@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { PropFirmCatalogue } from "@/components/prop-firms/prop-firm-catalogue";
 import { PropFirmCompare } from "@/components/prop-firms/prop-firm-compare";
 import { PropFirmFilters } from "@/components/prop-firms/prop-firm-filters";
@@ -22,6 +23,7 @@ export default async function PropFirmsPage({
   searchParams,
 }: PropFirmsPageProps) {
   const user = await getCurrentUser();
+  const t = await getTranslations("propFirms");
   const state = parsePropFirmsState(await searchParams);
   const links = await listProgramLinks(user.id);
   const sizes = effectiveSizes(
@@ -52,11 +54,8 @@ export default async function PropFirmsPage({
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
       <header className="flex flex-col gap-1">
-        <h1 className="page-title">Prop Firm Rules</h1>
-        <p className="text-muted-foreground text-xs">
-          Recorded by hand in context/PropFirmsData.md. Where a firm's own pages
-          contradict each other, both readings are carried through as written.
-        </p>
+        <h1 className="page-title">{t("title")}</h1>
+        <p className="text-muted-foreground text-xs">{t("intro")}</p>
       </header>
 
       <PropFirmFilters

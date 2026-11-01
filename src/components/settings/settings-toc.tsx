@@ -29,6 +29,7 @@ export function SettingsToc({
   onOpen: (target: Exclude<AccountTarget, null>) => void;
 }) {
   const t = useTranslations("settings.sections");
+  const tAccounts = useTranslations("settings.accounts");
   const current = useActiveSection(SECTION_IDS);
 
   return (
@@ -76,7 +77,9 @@ export function SettingsToc({
                     <span className="min-w-0 flex-1 truncate">
                       {account.name}
                       {account.isPractice && (
-                        <span className="sr-only"> (practice)</span>
+                        <span className="sr-only">
+                          {tAccounts("practiceSuffix")}
+                        </span>
                       )}
                     </span>
                     {account.rules && <RuleDot state={account.ruleState} />}
@@ -88,7 +91,7 @@ export function SettingsToc({
                   className="flex items-center gap-1.5 rounded-md px-2 py-1 text-left text-muted-foreground text-xs transition-colors duration-150 hover:bg-accent hover:text-foreground"
                 >
                   <Plus aria-hidden="true" className="size-3" />
-                  Add account
+                  {tAccounts("add")}
                 </button>
               </div>
             )}

@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { STRATEGY_CHAPTERS } from "../../../components/strategies/strategy-chapters.ts";
 import {
   CONFLUENCE_GROUPS,
   MISTAKES,
 } from "../../../db/trade-tag-definitions.ts";
+import { DRAWDOWN_TYPES } from "../../../domain/account-rules.ts";
 import {
   ANALYTICS_METRICS,
   ANALYTICS_QUESTIONS,
@@ -10,9 +12,13 @@ import {
   NOTED_DIMENSIONS,
 } from "../../../domain/analytics.ts";
 import { BADGE_DEFINITIONS } from "../../../domain/badges.ts";
+import { ECON_IMPACTS, ECON_TABS } from "../../../domain/econ.ts";
 import { EXCURSION_KINDS, OUTCOMES } from "../../../domain/execution.ts";
 import { BROKER_OWNED_FIELDS } from "../../../domain/import/outcome.ts";
 import { INVALID_REASONS, STOP_NOTICES } from "../../../domain/import/types.ts";
+import { EXPENSE_CATEGORIES, LEDGER_KINDS } from "../../../domain/ledger.ts";
+import { PROGRAM_FIELD_LABELS } from "../../../lib/prop-firms/parse.ts";
+import { CHECKLIST_PHASES } from "../../../schemas/checklist.ts";
 import { importShapeEnum } from "../../../schemas/import.ts";
 import { feltEnum, resultEnum } from "../../../schemas/trades.ts";
 import de from "../messages/de.json";
@@ -173,4 +179,41 @@ describe("import and analytics codes, spec → Dictionaries", () => {
       }
     },
   );
+});
+
+describe("remaining pages' codes, spec → Dictionaries", () => {
+  // Strategies, ledger, prop firms, econ calendar and settings word these
+  // codes by the dictionary; the program fields keep their file labels in
+  // parse.ts and read as interface text on the page.
+  const coded = {
+    "strategies.chapters": STRATEGY_CHAPTERS.map(({ key }) => key),
+    "strategies.placeholders": STRATEGY_CHAPTERS.map(({ key }) => key),
+    "ledger.kinds": LEDGER_KINDS,
+    "ledger.categories": EXPENSE_CATEGORIES,
+    "econ.tabs": ECON_TABS,
+    "econ.impacts": ECON_IMPACTS,
+    "propFirms.fields": PROGRAM_FIELD_LABELS.map(([key]) => key),
+    "settings.program.drawdownTypes": DRAWDOWN_TYPES,
+    "settings.program.drawdownHelp": DRAWDOWN_TYPES,
+    "checklist.phases": CHECKLIST_PHASES,
+    "settings.checklist.newStep": CHECKLIST_PHASES,
+  } as const;
+
+  it.each(Object.entries({ en, de }))(
+    "%s words every code",
+    (_language, messages) => {
+      const text = leaves(messages);
+      for (const [prefix, codes] of Object.entries(coded)) {
+        for (const code of codes) {
+          expect(text.has(`${prefix}.${code}`), `${prefix}.${code}`).toBe(true);
+        }
+      }
+    },
+  );
+
+  it("English names the program fields as the data file labels them", () => {
+    for (const [key, label] of PROGRAM_FIELD_LABELS) {
+      expect(en.propFirms.fields).toHaveProperty([key], label);
+    }
+  });
 });

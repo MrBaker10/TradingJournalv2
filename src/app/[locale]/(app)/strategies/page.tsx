@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { StrategyList } from "@/components/strategies/strategy-list";
 import { listStrategies, listStrategyTrades } from "@/db/queries/strategies";
 import { getCurrentUser } from "@/lib/auth/get-current-user";
@@ -6,6 +7,7 @@ import { getCurrentUser } from "@/lib/auth/get-current-user";
 // a strategy belongs to the user, not to an account.
 export default async function StrategiesPage() {
   const user = await getCurrentUser();
+  const t = await getTranslations("strategies");
   const [strategies, trades] = await Promise.all([
     listStrategies(user.id),
     listStrategyTrades(user.id),
@@ -16,10 +18,8 @@ export default async function StrategiesPage() {
       <StrategyList
         header={
           <header className="flex flex-col gap-1">
-            <h1 className="page-title">Strategies</h1>
-            <p className="text-muted-foreground text-xs">
-              Your own rules for when and how you trade. Private to you.
-            </p>
+            <h1 className="page-title">{t("title")}</h1>
+            <p className="text-muted-foreground text-xs">{t("intro")}</p>
           </header>
         }
         strategies={strategies}

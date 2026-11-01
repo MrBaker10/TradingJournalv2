@@ -108,6 +108,208 @@
       "data": "Daten",
       "language": "Sprache",
       "security": "Sicherheit"
+    },
+    "title": "Einstellungen",
+    "accounts": {
+      "hint": "Practice-Konten zählen in keiner gemeinsamen Zahl mit. Klick auf eine Zeile, um sie zu bearbeiten.",
+      "empty": "Keine aktiven Konten. Jeder Trade gehört zu einem Konto – leg eines an, um loszulegen.",
+      "add": "Konto hinzufügen",
+      "discard": "Änderungen verwerfen? Deine Kontoänderungen sind nicht gespeichert.",
+      "archived": "Archiviert",
+      "archivedOn": "Archiviert am {date}",
+      "practiceSuffix": " (Practice)",
+      "default": "Standard",
+      "noLongerSold": "Nicht mehr im Verkauf",
+      "table": {
+        "name": "Name",
+        "currency": "Währung",
+        "startingBalance": "Startguthaben",
+        "propFirm": "Prop Firm"
+      },
+      "ruleDot": {
+        "ok": "Regeln in Ordnung",
+        "close": "Knapp an einem Limit",
+        "breached": "Regel verletzt",
+        "unknown": "Nicht prüfbar"
+      }
+    },
+    "sheet": {
+      "newTitle": "Neues Konto",
+      "previous": "Vorheriges Konto",
+      "next": "Nächstes Konto",
+      "newHint": "Leg ein Handelskonto an, bevor du Trades erfasst.",
+      "archivedHint": "Archiviert. Seine Trades bleiben erhalten; in der Kontoauswahl fehlt es.",
+      "activeHint": "Details, Kommissionen und Prop-Firm-Verknüpfung werden zusammen gespeichert."
+    },
+    "actions": {
+      "heading": "Konto",
+      "failed": "Das Konto konnte nicht geändert werden. Versuch es noch einmal.",
+      "defaultTitle": "Standard für neue Trades",
+      "defaultHintOn": "Neue Trades starten mit diesem Konto.",
+      "defaultHintOff": "Neue Trades starten mit einem anderen Konto.",
+      "isDefault": "Standard",
+      "makeDefault": "Als Standard setzen",
+      "defaultSet": "Standardkonto gesetzt",
+      "orderTitle": "Reihenfolge",
+      "orderHint": "Die Reihenfolge der Kontoauswahl und aller Kontolisten.",
+      "moveUp": "Konto nach oben",
+      "moveDown": "Konto nach unten",
+      "moved": "Konto verschoben",
+      "archiveTitle": "Archivieren",
+      "archiveHint": "Nicht mehr für neue Trades und in der Kontoauswahl. Seine Trades bleiben erhalten.",
+      "confirmArchive": "Archivieren bestätigen",
+      "archive": "Konto archivieren",
+      "archived": "Konto archiviert",
+      "restoreTitle": "Wiederherstellen",
+      "restoreHint": "Wieder in der Kontoauswahl und der Kontotabelle.",
+      "restore": "Konto wiederherstellen",
+      "restored": "Konto wiederhergestellt",
+      "deleteTitle": "Endgültig löschen",
+      "deleteHintInUse": "Hat Trades oder Ledger-Einträge und bleibt deshalb archiviert.",
+      "deleteHint": "Entfernt das Konto und seine Einstellungen. Lässt sich nicht rückgängig machen.",
+      "deleted": "Konto gelöscht"
+    },
+    "form": {
+      "details": "Details",
+      "name": "Kontoname",
+      "namePlaceholder": "z. B. Live, Evaluation, Backtesting",
+      "currency": "Währung",
+      "currencyLocked": "Gesperrt – dieses Konto hat Trades",
+      "currencyHint": "Die Kontowährung deines Brokers. Fest, sobald Trades zugeordnet sind.",
+      "startingBalance": "Startguthaben ({currency})",
+      "startingBalanceHint": "Optional. Hier beginnt deine Equity-Kurve.",
+      "practice": "Practice-Konto",
+      "practiceHint": "Zählt nicht in gemeinsamen Zahlen und im Fortschritt. Seine Zahlen siehst du, wenn du dieses Konto auswählst.",
+      "lockedLedger": "Gesperrt – dieses Konto hat Ledger-Einträge",
+      "lockedLinked": "Gesperrt – mit einem Prop-Firm-Programm verknüpft",
+      "saved": "Konto gespeichert",
+      "created": "Konto angelegt",
+      "confirmFailed": "Das Speichern ließ sich nicht bestätigen. Deine Änderungen sind noch da – prüf deine Verbindung und versuch es noch einmal.",
+      "unsaved": "Ungespeicherte Änderungen",
+      "noChanges": "Keine Änderungen",
+      "required": "* Pflichtfeld",
+      "save": "Konto speichern",
+      "create": "Konto anlegen"
+    },
+    "commissions": {
+      "heading": "Kommissionen",
+      "hint": "USD pro Kontrakt und Seite. Gilt, wenn ein Import keine Kommission enthält. Gespeicherte Trades behalten ihre Kommissionen.",
+      "empty": "Noch keine Sätze.",
+      "instrument": "Instrument",
+      "selectInstrument": "Instrument wählen",
+      "perSide": "Pro Seite (USD)",
+      "remove": "Kommissionssatz {n, number} entfernen",
+      "add": "Satz hinzufügen"
+    },
+    "program": {
+      "heading": "Prop-Firm-Programm",
+      "hint": "Verknüpfe das Programm, das du gekauft hast, und trag seine Regeln so ein, wie deine Firm sie für dieses Konto angibt.",
+      "program": "Programm",
+      "notLinked": "Nicht verknüpft",
+      "noLongerSold": "{name} – nicht mehr im Verkauf",
+      "practiceHint": "Practice-Konten lassen sich nicht verknüpfen.",
+      "sizeHint": "Programm: Kontogröße {size}. Das Startguthaben des Kontos ist das Startguthaben des Versuchs.",
+      "balanceHint": "Das Startguthaben des Kontos ist das Startguthaben des Versuchs.",
+      "discontinued": "Nicht mehr im Verkauf: Der Programmtext ist auf dem letzten Stand.",
+      "evaluationStart": "Start der Evaluation",
+      "evaluationStartHint": "Trades vor diesem Tag zählen nicht.",
+      "profitTarget": "Gewinnziel (USD)",
+      "maxDrawdown": "Max. Drawdown (USD)",
+      "drawdownType": "Drawdown-Art",
+      "drawdownTypes": {
+        "static": "Statisch",
+        "eod_trailing": "EOD Trailing",
+        "intraday_trailing": "Intraday Trailing"
+      },
+      "drawdownHelp": {
+        "static": "Die Grenze bleibt bei Startguthaben minus Drawdown.",
+        "eod_trailing": "Die Grenze folgt deinem höchsten Kontostand zum Tagesende.",
+        "intraday_trailing": "Wird als nicht prüfbar gezeigt – das Journal kennt keinen Intraday-Kontostand."
+      },
+      "lockLevel": "Lock-Level (USD)",
+      "lockLevelHint": "Optional. Ab diesem Kontostand zieht die Grenze nicht mehr nach.",
+      "dailyLossLimit": "Tagesverlustlimit (USD)",
+      "optional": "Optional.",
+      "consistency": "Konsistenz (%)",
+      "consistencyHint": "Optional. Der größte Anteil am Gesamtgewinn, den ein Tag haben darf.",
+      "minTradingDays": "Mindest-Handelstage",
+      "reference": "Programm: {value}"
+    },
+    "checklist": {
+      "hint": "Deine Routine in drei Phasen. Bis zu {maxSteps, number} Schritte pro Phase, {maxLength, number} Zeichen pro Schritt.",
+      "removed": "Schritt entfernt",
+      "deleteFailed": "Der Schritt konnte nicht gelöscht werden. Versuch es noch einmal.",
+      "confirmRemove": "Entfernen?",
+      "removing": "Wird entfernt…",
+      "rename": "{step} umbenennen",
+      "remove": "{step} entfernen",
+      "moveUp": "{step} nach oben",
+      "moveDown": "{step} nach unten",
+      "moving": "Wird verschoben…",
+      "renamed": "Schritt umbenannt",
+      "added": "Schritt hinzugefügt",
+      "newStep": {
+        "premarket": "Neuer Schritt: Vor Handelsbeginn",
+        "trading": "Neuer Schritt: Trading",
+        "review": "Neuer Schritt: Tagesrückblick"
+      },
+      "placeholder": "+ Schritt hinzufügen, Enter drücken"
+    },
+    "data": {
+      "exportTitle": "Journal exportieren",
+      "exportHint": "Jeder Trade und jedes Missed setup als CSV, inklusive Practice-Konten – nicht nur die aktuelle Ansicht.",
+      "download": "CSV herunterladen"
+    },
+    "setupGuide": {
+      "title": "Einrichtungshilfe anzeigen",
+      "hint": "Fünf Schritte auf dem Dashboard, jeder verlinkt dorthin, wo er erledigt wird."
+    },
+    "security": {
+      "username": "Benutzername",
+      "usernameHint": "Damit meldest du dich an. Er lässt sich nicht ändern.",
+      "demoNote": "Passwort, Zwei-Faktor und Konto löschen sind im Demo-Konto aus, damit jeder Besucher denselben Zugang behält.",
+      "wrongPassword": "Das Passwort ist falsch.",
+      "enterPassword": "Gib dein Passwort ein.",
+      "password": {
+        "title": "Passwort",
+        "hint": "Eine Änderung meldet jedes andere Gerät ab.",
+        "change": "Passwort ändern",
+        "current": "Aktuelles Passwort",
+        "new": "Neues Passwort",
+        "repeat": "Neues Passwort wiederholen",
+        "notCurrent": "Das ist nicht dein aktuelles Passwort.",
+        "failed": "Das Passwort konnte nicht geändert werden. Versuch es noch einmal.",
+        "changed": "Geändert"
+      },
+      "twoFactor": {
+        "title": "Zwei-Faktor-Authentifizierung",
+        "on": "An",
+        "off": "Aus",
+        "hint": "Ein sechsstelliger Code aus einer Authenticator-App nach deinem Passwort.",
+        "turnOff": "Ausschalten",
+        "setUp": "Einrichten",
+        "offIntro": "Bestätige mit deinem Passwort, um Zwei-Faktor auszuschalten.",
+        "step1": "Schritt 1 von 2: Bestätige mit deinem Passwort. Danach kommt der QR-Code für deine Authenticator-App.",
+        "confirmPassword": "Mit deinem Passwort bestätigen",
+        "turnOffSubmit": "Zwei-Faktor ausschalten",
+        "showQr": "QR-Code anzeigen",
+        "step2": "Schritt 2 von 2: Scanne den Code mit deiner Authenticator-App oder tipp den Schlüssel von Hand ein. Gib dann die sechs Ziffern ein, die sie zeigt.",
+        "key": "Schlüssel",
+        "turnOn": "Einschalten",
+        "codesIntro": "Zwei-Faktor ist an. Schreib dir diese Backup-Codes jetzt auf – jeder meldet dich einmal an, falls dein Handy weg ist, und sie werden nicht noch einmal angezeigt.",
+        "wroteDown": "Ich habe sie notiert",
+        "qr": "QR-Code für deine Authenticator-App"
+      },
+      "delete": {
+        "title": "Konto löschen",
+        "hint": "Entfernt dein Konto, jeden Trade und jedes Missed setup, deine Konten, Ledger, Notizen, Badges und Screenshots. Das lässt sich nicht rückgängig machen – exportiere vorher dein Journal, wenn du es behalten willst.",
+        "open": "Konto löschen…",
+        "enterPassword": "Gib dein Passwort ein, um dein Konto zu löschen.",
+        "failed": "Das Konto konnte nicht gelöscht werden. Es wurde nichts entfernt – versuch es noch einmal.",
+        "password": "Dein Passwort",
+        "submit": "Konto und alle Daten löschen",
+        "deleting": "Wird gelöscht…"
+      }
     }
   },
   "validation": {
@@ -410,7 +612,12 @@
       "metal": "Metalle",
       "commodity": "Rohstoffe",
       "crypto": "Krypto"
-    }
+    },
+    "cancel": "Abbrechen",
+    "open": "Öffnen",
+    "delete": "Löschen",
+    "confirmDelete": "Löschen bestätigen",
+    "optional": "{label} (optional)"
   },
   "checklist": {
     "phases": {
@@ -917,7 +1124,50 @@
       "exit": "Exit",
       "exclusions": "Ausschlusskriterien"
     },
-    "noChapters": "Noch keine Kapitel. Ergänze sie, sobald deine Regeln stehen."
+    "noChapters": "Noch keine Kapitel. Ergänze sie, sobald deine Regeln stehen.",
+    "title": "Strategien",
+    "intro": "Deine eigenen Regeln, wann und wie du tradest. Nur für dich sichtbar.",
+    "add": "Strategie hinzufügen",
+    "empty": "Noch keine Strategie. Eine Strategie sind Regeln, die du selbst aufschreibst – Voraussetzungen, Entry, Stop, Exit, Ausschlüsse –, und ein Trade bekommt sie im Schritt „Warum“ zugewiesen. Fang mit einem Namen an.",
+    "placeholders": {
+      "prerequisites": "Was gelten muss, bevor du nach diesem Setup suchst.",
+      "entry": "Der Auslöser, der dich reinbringt.",
+      "stopRisk": "Wo die Idee falsch ist und wie viel du riskierst.",
+      "exit": "Ziele und wie du den Trade managst.",
+      "exclusions": "Wann du draußen bleibst, auch wenn das Setup auftaucht."
+    },
+    "table": {
+      "strategy": "Strategie",
+      "status": "Status",
+      "chapters": "Kapitel",
+      "assigned": "Zugewiesen",
+      "active": "Aktiv"
+    },
+    "form": {
+      "editTitle": "Strategie bearbeiten",
+      "newTitle": "Neue Strategie",
+      "editHint": "Bereits zugewiesene Trades behalten die Regeln, mit denen sie zugewiesen wurden.",
+      "newHint": "Fang mit einem Namen an; schreib die Regeln auf, sobald du so weit bist.",
+      "name": "Name",
+      "namePlaceholder": "z. B. Opening Range Break",
+      "save": "Strategie speichern"
+    },
+    "sheet": {
+      "saved": "Strategie gespeichert",
+      "backTo": "Zurück zur Strategie",
+      "reactivated": "Strategie reaktiviert",
+      "archived": "Strategie archiviert",
+      "archivedHint": "Archiviert – Trades, die sie haben, behalten sie; neue Trades können sie nicht wählen.",
+      "activeHint": "Aktiv – neue Trades bekommen ihre aktuellen Regeln zugewiesen.",
+      "reactivate": "Reaktivieren",
+      "archive": "Archivieren",
+      "rules": "Regeln",
+      "assigned": "Zugewiesene Trades",
+      "latest": "neueste {shown, number} von {total, number}",
+      "noTrades": "Noch kein Trade hat diese Strategie. Wähle sie im Schritt „Warum“ eines Trades.",
+      "missed": "Missed",
+      "earlierRules": "Frühere Regeln"
+    }
   },
   "import": {
     "title": "Trades importieren",
@@ -1207,5 +1457,192 @@
       "leftAfterExit": "Nach dem Exit liegen gelassen (hypothetisch)",
       "postExitNote": "Bewegungen nach dem Exit sind hypothetisch: nie realisiert, nie ein Gewinn. Nur Gewinner, bei denen ein MFE nach Exit erfasst wurde."
     }
+  },
+  "ledger": {
+    "title": "Ledger",
+    "intro": "Echtes Geld rund um dein Prop-Trading – getrennt von deinem Trading-P&L.",
+    "add": "Eintrag hinzufügen",
+    "emptyFiltered": "Keine Einträge für diesen Filter. Erweitere den Zeitraum oder wähle Alle Konten.",
+    "emptyFresh": "Noch nichts im Ledger. Trag ein, was dich Prop-Trading kostet – Evaluations, Resets, Aktivierungen, Abos, Daten – und jeden Payout, den du bekommst.",
+    "filter": {
+      "account": "Konto",
+      "allAccounts": "Alle Konten",
+      "from": "Von",
+      "to": "Bis"
+    },
+    "table": {
+      "date": "Datum",
+      "entry": "Eintrag",
+      "account": "Konto",
+      "amount": "Betrag"
+    },
+    "noAccount": "Kein Konto",
+    "totals": {
+      "label": "Ledger-Summen",
+      "payouts": "Payouts",
+      "expenses": "Ausgaben",
+      "net": "Ledger netto"
+    },
+    "kinds": {
+      "expense": "Ausgabe",
+      "payout": "Payout"
+    },
+    "categories": {
+      "evaluation": "Evaluation",
+      "reset": "Reset",
+      "activation": "Aktivierung",
+      "subscription": "Abo",
+      "data": "Daten",
+      "other": "Sonstiges"
+    },
+    "fields": {
+      "kind": "Art",
+      "expenseHint": "Evaluation, Reset, Aktivierung, Abo, Daten",
+      "payoutHint": "Geld, das dir eine Firm ausgezahlt hat",
+      "category": "Kategorie",
+      "account": "Konto",
+      "noAccountHint": "Keine Auswahl heißt kein Konto: Kosten, die zu keinem Konto gehören, etwa ein Datenfeed.",
+      "date": "Datum",
+      "amount": "Betrag (USD)",
+      "amountHint": "0 ist in Ordnung – ein kostenloser Reset zählt trotzdem.",
+      "note": "Notiz",
+      "notePlaceholder": "z. B. 50k-Evaluation, monatlicher Datenfeed"
+    },
+    "sheet": {
+      "saved": "Eintrag gespeichert",
+      "backTo": "Zurück zum Eintrag",
+      "addAnother": "Weiteren hinzufügen",
+      "deleted": "Eintrag gelöscht",
+      "editTitle": "Eintrag bearbeiten",
+      "newTitle": "Neuer Eintrag",
+      "formHint": "Echtes Geld rund um dein Prop-Trading, getrennt vom Trading-P&L.",
+      "save": "Eintrag speichern"
+    }
+  },
+  "econ": {
+    "title": "Wirtschaftskalender",
+    "intro": "Der Wochenkalender von Forex Factory, einmal täglich abgeglichen. Zeiten in {timeZone} – <link>in den Einstellungen ändern</link>.",
+    "empty": {
+      "notSynced": "Noch keine Termine abgerufen – der Kalender füllt sich beim nächsten täglichen Abgleich.",
+      "filtered": "Kein Termin passt zu diesen Filtern. Entferne eine Währung oder „Nur hohe Wirkung“.",
+      "today": "Heute steht nichts im Kalender.",
+      "next": "Forex Factory veröffentlicht den Kalender der nächsten Woche erst im Lauf der Woche. Er erscheint hier nach dem nächsten täglichen Abgleich.",
+      "this": "Diese Woche steht nichts im Kalender."
+    },
+    "tabs": {
+      "label": "Anzeigen",
+      "today": "Heute",
+      "this": "Diese Woche",
+      "next": "Nächste Woche",
+      "both": "Beide"
+    },
+    "highOnly": "Nur hohe Wirkung",
+    "currencyFilter": "Währung",
+    "table": {
+      "time": "Zeit",
+      "currency": "Wäh.",
+      "impact": "Wirkung",
+      "event": "Termin",
+      "forecast": "Prognose",
+      "previous": "Vorher",
+      "past": "Vorbei: "
+    },
+    "impacts": {
+      "High": "Hoch",
+      "Medium": "Mittel",
+      "Low": "Niedrig",
+      "Holiday": "Feiertag"
+    },
+    "sheet": {
+      "currency": "Währung",
+      "status": "Status",
+      "released": "Veröffentlicht",
+      "upcoming": "Anstehend",
+      "source": "Aus dem Wochenkalender von Forex Factory, einmal täglich abgeglichen."
+    }
+  },
+  "propFirms": {
+    "title": "Prop-Firm-Regeln",
+    "intro": "Von Hand erfasst in context/PropFirmsData.md. Wo sich die Seiten einer Firm widersprechen, stehen beide Lesarten so da, wie sie geschrieben sind.",
+    "filters": {
+      "size": "Kontogröße",
+      "anySize": "Jede Größe",
+      "search": "Suche",
+      "searchPlaceholder": "Firm, Programm oder eine Regel",
+      "count": "{count, plural, one {# Programm} other {# Programme}}",
+      "tags": "Tags"
+    },
+    "empty": "Kein Programm passt. Größe, Suche und Tags grenzen gemeinsam ein; wähle Jede Größe oder weniger Tags, um mehr zu sehen.",
+    "compare": {
+      "toggle": "{label} vergleichen",
+      "full": "Höchstens drei gleichzeitig",
+      "inCompare": "Im Vergleich",
+      "add": "Vergleichen",
+      "heading": "Vergleich",
+      "note": "wie geschrieben, nichts gewertet · ein Punkt markiert abweichenden Wortlaut",
+      "clear": "Leeren",
+      "rule": "Regel",
+      "remove": "{label} aus dem Vergleich entfernen",
+      "differs": ", Wortlaut weicht ab"
+    },
+    "sheet": {
+      "programs": "Programme von {firm}"
+    },
+    "keyFigures": {
+      "accountSize": "Größe",
+      "profitTarget": "Ziel",
+      "maxDrawdown": "Max. Drawdown",
+      "dailyLossLimit": "Tagesverlust",
+      "minTradingDays": "Min. Tage",
+      "profitSplit": "Split"
+    },
+    "fields": {
+      "accountSize": "Kontogröße",
+      "profitTarget": "Gewinnziel",
+      "maxDrawdown": "Max. Drawdown",
+      "dailyLossLimit": "Tagesverlustlimit",
+      "minTradingDays": "Min. Handelstage",
+      "consistencyRule": "Konsistenzregel",
+      "consistencyWhenFunded": "Konsistenz im Funded-Konto",
+      "newsTrading": "News-Trading",
+      "overnight": "Über Nacht",
+      "copyTrading": "Copy-Trading",
+      "firstPayout": "Erster Payout",
+      "payoutCycle": "Payout-Zyklus",
+      "maxPayoutCycle": "Max. Payout / Zyklus",
+      "profitSplit": "Gewinnaufteilung",
+      "liveProgram": "Live-Programm",
+      "scaling": "Skalierung",
+      "endOfDayRule": "End-of-Day-Regel",
+      "notes": "Notizen"
+    },
+    "notRecorded": "Nicht erfasst",
+    "linkedTo": "Verknüpft mit {names}",
+    "linkedToPrefix": "Verknüpft mit ",
+    "website": "Website",
+    "websiteNotRecorded": "Website nicht erfasst",
+    "verified": "Geprüft <mono>{date}</mono>",
+    "neverVerified": "Nie geprüft"
+  },
+  "ruleStatus": {
+    "labels": {
+      "profitTarget": "Gewinnziel",
+      "maxDrawdown": "Max. Drawdown",
+      "dailyLoss": "Tagesverlustlimit",
+      "consistency": "Konsistenz",
+      "minTradingDays": "Mindest-Handelstage"
+    },
+    "states": {
+      "close": "Knapp",
+      "breached": "Verletzt"
+    },
+    "notSet": "Nicht festgelegt",
+    "noProfitYet": "Noch kein Gewinn",
+    "notCheckable": "Nicht prüfbar – kein Intraday-Kontostand",
+    "profitTarget": "{progress} von {target}",
+    "drawdown": "<figure>{distance}</figure> bis zur Grenze {floor}",
+    "dailyLoss": "Heute {today} · <figure>{distance}</figure> übrig von {limit}",
+    "consistency": "Bester Tag {best} · <figure>{share} %</figure> von {total} · Limit {limit} %",
+    "minTradingDays": "{done, number} von {required, plural, one {# Tag} other {# Tagen}}"
   }
 }

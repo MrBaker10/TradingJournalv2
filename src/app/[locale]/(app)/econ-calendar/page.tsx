@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { EconEvents } from "@/components/econ/econ-events";
 import { EconFilters } from "@/components/econ/econ-filters";
 import {
@@ -22,6 +23,7 @@ export default async function EconCalendarPage({
 }: EconCalendarPageProps) {
   const [user, raw] = await Promise.all([getCurrentUser(), searchParams]);
   const state = parseEconState(raw);
+  const t = await getTranslations("econ");
   // One clock for the whole render: the range and the struck-through rows
   // must agree on what "now" is.
   const now = new Date();
@@ -38,17 +40,19 @@ export default async function EconCalendarPage({
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
       <header className="flex flex-col gap-1">
-        <h1 className="page-title">Econ Calendar</h1>
+        <h1 className="page-title">{t("title")}</h1>
         <p className="text-muted-foreground text-xs">
-          Forex Factory&apos;s weekly calendar, synced once a day. Times in{" "}
-          {user.timezone} —{" "}
-          <Link
-            href="/settings"
-            className="underline underline-offset-2 hover:text-foreground"
-          >
-            change it in Settings
-          </Link>
-          .
+          {t.rich("intro", {
+            timeZone: user.timezone,
+            link: (chunks) => (
+              <Link
+                href="/settings"
+                className="underline underline-offset-2 hover:text-foreground"
+              >
+                {chunks}
+              </Link>
+            ),
+          })}
         </p>
       </header>
 
@@ -63,14 +67,14 @@ export default async function EconCalendarPage({
       ) : (
         <p className="mx-auto max-w-md py-10 text-center text-muted-foreground text-sm">
           {!synced
-            ? "No events fetched yet — the calendar fills on the next daily sync."
+            ? t("empty.notSynced")
             : currencies.length > 0
-              ? "No event matches these filters. Clear a currency or High impact only."
+              ? t("empty.filtered")
               : state.tab === "today"
-                ? "Nothing on the calendar today."
+                ? t("empty.today")
                 : state.tab === "next"
-                  ? "Forex Factory publishes next week's calendar later in the week. It shows up here after the next daily sync."
-                  : "Nothing on the calendar this week."}
+                  ? t("empty.next")
+                  : t("empty.this")}
         </p>
       )}
     </div>

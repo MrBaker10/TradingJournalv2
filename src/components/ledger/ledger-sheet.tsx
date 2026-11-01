@@ -1,7 +1,7 @@
 "use client";
 
 import { Pencil, Trash2 } from "lucide-react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import {
   addLedgerEntry,
@@ -38,7 +38,7 @@ import {
   type LedgerAccountOption,
   LedgerEntryFields,
 } from "./ledger-entry-fields";
-import { ledgerEntryLabel } from "./ledger-labels";
+import { useLedgerEntryLabel } from "./ledger-labels";
 
 /** What the sheet shows: one entry, or the empty form for a new one. */
 export type LedgerSheetTarget =
@@ -62,11 +62,13 @@ function draftOf(entry: LedgerEntryRow): LedgerDraft {
  * The active real accounts, plus the account the entry already has when it
  * is no longer one of them, tagged, or saving would silently drop it. An
  * archived real account stays pickable; a practice one shows but cannot be
- * picked, so the trader sees why saving it is refused.
+ * picked, so the trader sees why saving it is refused. `tags` words the two
+ * suffixes in the interface language.
  */
 function accountOptions(
   accounts: LedgerAccount[],
   entry: LedgerEntryRow | null,
+  tags: { practice: string; archived: string },
 ): LedgerAccountOption[] {
   if (
     entry === null ||
@@ -81,10 +83,13 @@ function accountOptions(
     entry.accountIsPractice
       ? {
           id: entry.accountId,
-          name: `${entry.accountName} · Practice`,
+          name: `${entry.accountName} · ${tags.practice}`,
           disabled: true,
         }
-      : { id: entry.accountId, name: `${entry.accountName} · Archived` },
+      : {
+          id: entry.accountId,
+          name: `${entry.accountName} · ${tags.archived}`,
+        },
   ];
 }
 
@@ -151,6 +156,8 @@ function LedgerSheetBody({
   // Each "Add another" starts a fresh form from the last one.
   const [formKey, setFormKey] = useState(0);
   const language = useLocale();
+  const t = useTranslations("ledger.sheet");
+  const tCommon = useTranslations("common");
   const [nextDraft, setNextDraft] = useState<LedgerDraft | null>(null);
 
   if (mode.kind === "saved") {
@@ -159,9 +166,9 @@ function LedgerSheetBody({
         role="status"
         className="flex flex-col items-center gap-4 py-16 text-center"
       >
-        <SheetTitle className="sr-only">Entry saved</SheetTitle>
+        <SheetTitle className="sr-only">{t("saved")}</SheetTitle>
         <DrawnCheck />
-        <p className="font-semibold text-xl tracking-tight">Entry saved</p>
+        <p className="font-semibold text-xl tracking-tight">{t("saved")}</p>
         <p className="font-mono text-muted-foreground text-sm tabular-nums">
           {formatDateWithYear(mode.draft.entryDate, language)}
         </p>
@@ -172,7 +179,7 @@ function LedgerSheetBody({
               className="h-10 px-4"
               onClick={() => setMode({ kind: "detail" })}
             >
-              Back to entry
+              {t("backTo")}
             </Button>
           ) : (
             <Button
@@ -186,7 +193,7 @@ function LedgerSheetBody({
                 setMode({ kind: "form" });
               }}
             >
-              Add another
+              {t("addAnother")}
             </Button>
           )}
           <Button
@@ -195,7 +202,7 @@ function LedgerSheetBody({
             className="h-10 px-4"
             onClick={onClose}
           >
-            Close
+            {tCommon("close")}
           </Button>
         </div>
       </div>
@@ -220,7 +227,10 @@ function LedgerSheetBody({
                 note: "",
               })
         }
-        accounts={accountOptions(accounts, entry)}
+        accounts={accountOptions(accounts, entry, {
+          practice: tCommon("practice"),
+          archived: tCommon("archived"),
+        })}
         onCancel={entry ? () => setMode({ kind: "detail" }) : onClose}
         onSaved={(draft) =>
           setMode({ kind: "saved", edited: entry !== null, draft })
@@ -253,6 +263,9 @@ function LedgerDetail({
   const message = useMessage();
   const deleteConfirm = useTwoClickConfirm();
   const language = useLocale();
+  const t = useTranslations("ledger");
+  const tCommon = useTranslations("common");
+  const ledgerEntryLabel = useLedgerEntryLabel();
   const signed = signedLedgerCents(entry);
 
   return (
@@ -267,14 +280,14 @@ function LedgerDetail({
       </div>
 
       <dl className="text-[13px]">
-        <MetricRow label="Amount" tone={moneyTone(signed)}>
+        <MetricRow label={t("table.amount")} tone={moneyTone(signed)}>
           {formatCents(signed, { signed: true, language })}
         </MetricRow>
         <div className="flex items-baseline justify-between gap-4 border-b border-dashed py-1">
-          <dt className="text-muted-foreground">Account</dt>
+          <dt className="text-muted-foreground">{t("table.account")}</dt>
           <dd className="text-right">
             {entry.accountName ?? (
-              <span className="text-muted-foreground">No account</span>
+              <span className="text-muted-foreground">{t("noAccount")}</span>
             )}
           </dd>
         </div>
@@ -282,7 +295,9 @@ function LedgerDetail({
 
       {entry.note && (
         <div className="flex flex-col gap-1">
-          <h3 className="font-medium text-muted-foreground text-xs">Note</h3>
+          <h3 className="font-medium text-muted-foreground text-xs">
+            {t("fields.note")}
+          </h3>
           <p className="whitespace-pre-wrap text-sm leading-relaxed">
             {entry.note}
           </p>
@@ -298,7 +313,7 @@ function LedgerDetail({
           onClick={onEdit}
         >
           <Pencil aria-hidden="true" />
-          Edit
+          {tCommon("edit")}
         </Button>
         <Button
           size="lg"
@@ -310,7 +325,7 @@ function LedgerDetail({
               startDelete(async () => {
                 const deleted = await runWithToast(
                   () => removeLedgerEntry({ entryId: entry.id }),
-                  { success: "Entry deleted", failed: LEDGER_DELETE_FAILED },
+                  { success: t("sheet.deleted"), failed: LEDGER_DELETE_FAILED },
                   message,
                 );
                 if (deleted) onDeleted();
@@ -319,7 +334,7 @@ function LedgerDetail({
           }
         >
           <Trash2 aria-hidden="true" />
-          {deleteConfirm.armed ? "Confirm delete" : "Delete"}
+          {deleteConfirm.armed ? tCommon("confirmDelete") : tCommon("delete")}
         </Button>
       </div>
     </div>
@@ -344,6 +359,8 @@ function LedgerForm({
   );
   const [isPending, startTransition] = useTransition();
   const message = useMessage();
+  const t = useTranslations("ledger");
+  const tCommon = useTranslations("common");
 
   function save() {
     if (isPending) return;
@@ -377,11 +394,9 @@ function LedgerForm({
     >
       <div className="flex min-h-10 flex-col gap-1 pr-10">
         <SheetTitle className="font-semibold text-lg">
-          {entry ? "Edit entry" : "New entry"}
+          {entry ? t("sheet.editTitle") : t("sheet.newTitle")}
         </SheetTitle>
-        <SheetDescription>
-          Real money around your prop trading, kept apart from trading P&L.
-        </SheetDescription>
+        <SheetDescription>{t("sheet.formHint")}</SheetDescription>
       </div>
       <LedgerEntryFields
         draft={draft}
@@ -398,11 +413,11 @@ function LedgerForm({
           disabled={isPending}
         >
           {isPending ? (
-            <PendingIndicator label="Saving…" />
+            <PendingIndicator label={tCommon("saving")} />
           ) : entry ? (
-            "Save entry"
+            t("sheet.save")
           ) : (
-            "Add entry"
+            t("add")
           )}
         </Button>
         <Button
@@ -413,7 +428,7 @@ function LedgerForm({
           disabled={isPending}
           onClick={onCancel}
         >
-          Cancel
+          {tCommon("cancel")}
         </Button>
       </div>
     </form>

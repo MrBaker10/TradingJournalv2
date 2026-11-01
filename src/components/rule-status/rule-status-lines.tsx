@@ -1,4 +1,4 @@
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { RuleState, RuleStatus } from "@/domain/rule-status";
 import { formatCents } from "@/lib/money";
 import { formatDecimalString, formatFixed } from "@/lib/numbers";
@@ -11,12 +11,6 @@ const STATE_TONE: Record<RuleState, string> = {
   ok: "text-foreground",
   close: "text-practice-foreground",
   breached: "text-negative",
-};
-
-const STATE_WORD: Record<RuleState, string | null> = {
-  ok: null,
-  close: "Close",
-  breached: "Breached",
 };
 
 function RuleLine({
@@ -39,28 +33,29 @@ function SubtleText({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * A checked rule's line: the figure the state is about in its tone, the text
- * around it in `foreground`, then the state word in the same tone.
+ * A checked rule's line: the figure the state is about in its tone (the
+ * `<figure>` tag of the message), the text around it in `foreground`, then the
+ * state word in the same tone.
  */
 function JudgedFigure({
   state,
-  before = "",
-  figure,
-  after = "",
+  line,
 }: {
   state: RuleState;
-  before?: string;
-  figure: string;
-  after?: string;
+  line: (
+    figure: (chunks: React.ReactNode) => React.ReactNode,
+  ) => React.ReactNode;
 }) {
-  const word = STATE_WORD[state];
+  const t = useTranslations("ruleStatus.states");
   return (
     <span className="text-foreground">
-      {before}
-      <span className={STATE_TONE[state]}>{figure}</span>
-      {after}
-      {word && (
-        <span className={`ml-2 font-sans ${STATE_TONE[state]}`}>{word}</span>
+      {line((chunks) => (
+        <span className={STATE_TONE[state]}>{chunks}</span>
+      ))}
+      {state !== "ok" && (
+        <span className={`ml-2 font-sans ${STATE_TONE[state]}`}>
+          {t(state)}
+        </span>
       )}
     </span>
   );
@@ -72,16 +67,22 @@ function ConsistencyFigure({
   consistency: RuleStatus["consistency"];
 }) {
   const language = useLocale();
-  if (consistency.status === "not_set") return <SubtleText>Not set</SubtleText>;
-  if (!consistency.checked) return <SubtleText>No profit yet</SubtleText>;
-  const share = formatFixed(consistency.shareTenthsPercent / 10, 1, language);
-  const limit = formatDecimalString(consistency.limitPercent, language);
+  const t = useTranslations("ruleStatus");
+  if (consistency.status === "not_set")
+    return <SubtleText>{t("notSet")}</SubtleText>;
+  if (!consistency.checked) return <SubtleText>{t("noProfitYet")}</SubtleText>;
   return (
     <JudgedFigure
       state={consistency.status}
-      before={`Best day ${formatCents(consistency.bestDayCents, { language })} · `}
-      figure={`${share} %`}
-      after={` of ${formatCents(consistency.totalProfitCents, { language })} · limit ${limit} %`}
+      line={(figure) =>
+        t.rich("consistency", {
+          best: formatCents(consistency.bestDayCents, { language }),
+          share: formatFixed(consistency.shareTenthsPercent / 10, 1, language),
+          total: formatCents(consistency.totalProfitCents, { language }),
+          limit: formatDecimalString(consistency.limitPercent, language),
+          figure,
+        })
+      }
     />
   );
 }
@@ -91,46 +92,68 @@ export function RuleStatusLines({ status }: { status: RuleStatus }) {
   const { profitTarget, drawdown, dailyLoss, consistency, minTradingDays } =
     status;
   const language = useLocale();
+  const t = useTranslations("ruleStatus");
   return (
     <dl className="flex flex-col gap-1.5">
-      <RuleLine label="Profit target">
+      <RuleLine label={t("labels.profitTarget")}>
         <span className="text-foreground">
-          {formatCents(profitTarget.progressCents, { signed: true, language })}{" "}
-          of {formatCents(profitTarget.targetCents, { language })}
+          {t("profitTarget", {
+            progress: formatCents(profitTarget.progressCents, {
+              signed: true,
+              language,
+            }),
+            target: formatCents(profitTarget.targetCents, { language }),
+          })}
         </span>
       </RuleLine>
-      <RuleLine label="Max drawdown">
+      <RuleLine label={t("labels.maxDrawdown")}>
         {drawdown.status === "not_checkable" ? (
-          <SubtleText>Not checkable — no intraday balance</SubtleText>
+          <SubtleText>{t("notCheckable")}</SubtleText>
         ) : (
           <JudgedFigure
             state={drawdown.status}
-            figure={formatCents(drawdown.distanceCents, { language })}
-            after={` to floor ${formatCents(drawdown.floorCents, { language })}`}
+            line={(figure) =>
+              t.rich("drawdown", {
+                distance: formatCents(drawdown.distanceCents, { language }),
+                floor: formatCents(drawdown.floorCents, { language }),
+                figure,
+              })
+            }
           />
         )}
       </RuleLine>
-      <RuleLine label="Daily loss limit">
+      <RuleLine label={t("labels.dailyLoss")}>
         {dailyLoss.status === "not_set" ? (
-          <SubtleText>Not set</SubtleText>
+          <SubtleText>{t("notSet")}</SubtleText>
         ) : (
           <JudgedFigure
             state={dailyLoss.status}
-            before={`Today ${formatCents(dailyLoss.todayNetCents, { signed: true, language })} · `}
-            figure={formatCents(dailyLoss.distanceCents, { language })}
-            after={` left of ${formatCents(dailyLoss.limitCents, { language })}`}
+            line={(figure) =>
+              t.rich("dailyLoss", {
+                today: formatCents(dailyLoss.todayNetCents, {
+                  signed: true,
+                  language,
+                }),
+                distance: formatCents(dailyLoss.distanceCents, { language }),
+                limit: formatCents(dailyLoss.limitCents, { language }),
+                figure,
+              })
+            }
           />
         )}
       </RuleLine>
-      <RuleLine label="Consistency">
+      <RuleLine label={t("labels.consistency")}>
         <ConsistencyFigure consistency={consistency} />
       </RuleLine>
-      <RuleLine label="Minimum trading days">
+      <RuleLine label={t("labels.minTradingDays")}>
         {minTradingDays.status === "not_set" ? (
-          <SubtleText>Not set</SubtleText>
+          <SubtleText>{t("notSet")}</SubtleText>
         ) : (
           <span className="text-foreground">
-            {minTradingDays.doneDays} of {minTradingDays.requiredDays} days
+            {t("minTradingDays", {
+              done: minTradingDays.doneDays,
+              required: minTradingDays.requiredDays,
+            })}
           </span>
         )}
       </RuleLine>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   ChevronCell,
   OpenColumnHead,
@@ -16,7 +16,7 @@ import { signedLedgerCents } from "@/domain/ledger";
 import { moneyTone } from "@/lib/dashboard/sign-tone";
 import { formatCents } from "@/lib/money";
 import { formatDateWithYear } from "@/lib/time";
-import { ledgerEntryLabel } from "./ledger-labels";
+import { useLedgerEntryLabel } from "./ledger-labels";
 
 /**
  * Ledger entries as the dense table of Design.md §3.4: a row per entry, mono
@@ -34,15 +34,19 @@ export function LedgerTable({
   onOpen: (entryId: number) => void;
 }) {
   const language = useLocale();
+  const t = useTranslations("ledger");
+  const ledgerEntryLabel = useLedgerEntryLabel();
   return (
     <div className={TABLE_BOX}>
       <table className="w-full text-sm [&_th]:whitespace-nowrap">
         <thead>
           <tr className={TABLE_HEAD_ROW}>
-            <th className={TABLE_HEAD_CELL}>Date</th>
-            <th className={TABLE_HEAD_CELL}>Entry</th>
-            <th className={TABLE_HEAD_CELL}>Account</th>
-            <th className={`${TABLE_HEAD_CELL} text-right`}>Amount</th>
+            <th className={TABLE_HEAD_CELL}>{t("table.date")}</th>
+            <th className={TABLE_HEAD_CELL}>{t("table.entry")}</th>
+            <th className={TABLE_HEAD_CELL}>{t("table.account")}</th>
+            <th className={`${TABLE_HEAD_CELL} text-right`}>
+              {t("table.amount")}
+            </th>
             <OpenColumnHead />
           </tr>
         </thead>
@@ -75,7 +79,9 @@ export function LedgerTable({
                 </td>
                 <td className="whitespace-nowrap px-4 py-2.5">
                   {entry.accountName ?? (
-                    <span className="text-muted-foreground">No account</span>
+                    <span className="text-muted-foreground">
+                      {t("noAccount")}
+                    </span>
                   )}
                 </td>
                 <td

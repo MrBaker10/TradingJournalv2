@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronRight } from "lucide-react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { calendarDateOf, formatDayLabel } from "@/lib/time";
 
 export interface ArchivedAccountData {
@@ -27,11 +27,12 @@ export function ArchivedAccountsList({
   onOpen: (accountId: number) => void;
 }) {
   const language = useLocale();
+  const t = useTranslations("settings.accounts");
   if (accounts.length === 0) return null;
 
   return (
     <div className="flex flex-col gap-1">
-      <h3 className="text-muted-foreground text-xs">Archived</h3>
+      <h3 className="text-muted-foreground text-xs">{t("archived")}</h3>
       <ul className="flex flex-col">
         {accounts.map((account) => (
           <li key={account.id} className="border-b last:border-b-0">
@@ -42,11 +43,12 @@ export function ArchivedAccountsList({
             >
               <span className="min-w-0 flex-1 truncate">{account.name}</span>
               <span className="shrink-0 text-muted-foreground text-xs">
-                Archived{" "}
-                {formatDayLabel(
-                  calendarDateOf(account.archivedAt, timeZone),
-                  language,
-                )}
+                {t("archivedOn", {
+                  date: formatDayLabel(
+                    calendarDateOf(account.archivedAt, timeZone),
+                    language,
+                  ),
+                })}
               </span>
               <ChevronRight
                 aria-hidden="true"

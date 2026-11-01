@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   Sheet,
   SheetContent,
@@ -43,6 +44,7 @@ export function FirmSheet({
   /** Another program of the firm, or null to close. */
   onOpenChange: (programId: number | null) => void;
 }) {
+  const t = useTranslations("propFirms");
   const shownId = useRetainedTarget(openId, (id) => id);
 
   const shown = rows.find((row) => row.program.id === shownId);
@@ -79,7 +81,7 @@ export function FirmSheet({
 
             {programs.length > 1 && (
               <fieldset
-                aria-label={`Programs of ${shown.firm.name}`}
+                aria-label={t("sheet.programs", { firm: shown.firm.name })}
                 className="mt-4 flex flex-wrap gap-1"
               >
                 {programs.map(({ program }) => (
@@ -109,10 +111,10 @@ export function FirmSheet({
             </div>
 
             <dl className="mt-6 flex flex-col gap-4">
-              {PROGRAM_FIELD_LABELS.map(([key, label]) => (
+              {PROGRAM_FIELD_LABELS.map(([key]) => (
                 <div key={key} className="flex flex-col gap-0.5">
                   <dt className="text-[11px] text-muted-foreground uppercase tracking-wide">
-                    {label}
+                    {t(`fields.${key}`)}
                   </dt>
                   <dd
                     className={`text-[13px] leading-relaxed ${

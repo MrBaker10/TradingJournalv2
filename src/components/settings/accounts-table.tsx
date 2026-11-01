@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   ChevronCell,
   OpenColumnHead,
@@ -42,9 +42,10 @@ export interface AccountRowData {
 
 /** The practice marker: amber stripe plus the word (Design.md §5). */
 export function PracticeTag() {
+  const t = useTranslations("common");
   return (
     <span className="rounded-full border border-practice/50 px-1.5 py-0.5 text-[10px] text-practice-foreground">
-      Practice
+      {t("practice")}
     </span>
   );
 }
@@ -64,17 +65,18 @@ export function AccountsTable({
   onOpen: (accountId: number) => void;
 }) {
   const language = useLocale();
+  const t = useTranslations("settings.accounts");
   return (
     <div className={TABLE_BOX}>
       <table className="w-full text-sm [&_td:not(:first-child)]:whitespace-nowrap [&_th]:whitespace-nowrap">
         <thead>
           <tr className={TABLE_HEAD_ROW}>
-            <th className={TABLE_HEAD_CELL}>Name</th>
-            <th className={TABLE_HEAD_CELL}>Currency</th>
+            <th className={TABLE_HEAD_CELL}>{t("table.name")}</th>
+            <th className={TABLE_HEAD_CELL}>{t("table.currency")}</th>
             <th className={`${TABLE_HEAD_CELL} text-right`}>
-              Starting balance
+              {t("table.startingBalance")}
             </th>
-            <th className={TABLE_HEAD_CELL}>Prop firm</th>
+            <th className={TABLE_HEAD_CELL}>{t("table.propFirm")}</th>
             <OpenColumnHead />
           </tr>
         </thead>
@@ -105,7 +107,7 @@ export function AccountsTable({
                   {account.isPractice && <PracticeTag />}
                   {account.isDefaultForNewTrades && (
                     <span className="text-muted-foreground text-xs">
-                      Default
+                      {t("default")}
                     </span>
                   )}
                 </span>
@@ -126,7 +128,7 @@ export function AccountsTable({
                     {account.rules.firmName}
                     {account.rules.programDiscontinued && (
                       <span className="text-muted-foreground text-xs">
-                        No longer sold
+                        {t("noLongerSold")}
                       </span>
                     )}
                   </span>

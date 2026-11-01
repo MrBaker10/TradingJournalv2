@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { AuthSubmit } from "@/components/auth/auth-submit";
 import { AuthTextField } from "@/components/auth/auth-text-field";
@@ -48,6 +49,9 @@ export function TwoFactorCard({
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const message = useMessage();
+  const t = useTranslations("settings.security");
+  const tAuth = useTranslations("auth");
+  const tCommon = useTranslations("common");
 
   function reset() {
     setStep({ kind: "idle" });
@@ -60,7 +64,7 @@ export function TwoFactorCard({
     event.preventDefault();
     if (step.kind !== "password") return;
     if (!password) {
-      setError("Enter your password.");
+      setError(t("enterPassword"));
       return;
     }
 
@@ -70,7 +74,7 @@ export function TwoFactorCard({
           password,
         });
         if (disableError) {
-          setError("That password is wrong.");
+          setError(t("wrongPassword"));
           return;
         }
         reset();
@@ -85,7 +89,7 @@ export function TwoFactorCard({
         method: "totp",
       });
       if (enableError || !data || data.method !== "totp") {
-        setError("That password is wrong.");
+        setError(t("wrongPassword"));
         return;
       }
       setPassword("");
@@ -112,9 +116,7 @@ export function TwoFactorCard({
         code: parsed.data,
       });
       if (verifyError) {
-        setError(
-          "That code didn't match. Codes change every 30 seconds — try the current one.",
-        );
+        setError(tAuth("totpMismatch"));
         return;
       }
       setCode("");
@@ -127,13 +129,13 @@ export function TwoFactorCard({
     <SettingsRow
       title={
         <span className="flex items-center gap-2">
-          Two-factor authentication
+          {t("twoFactor.title")}
           <span className="rounded-full border px-1.5 py-0.5 text-[10px] text-muted-foreground">
-            {enabled ? "On" : "Off"}
+            {enabled ? t("twoFactor.on") : t("twoFactor.off")}
           </span>
         </span>
       }
-      hint="A six-digit code from an authenticator app after your password."
+      hint={t("twoFactor.hint")}
       action={
         step.kind === "idle" &&
         !locked && (
@@ -144,7 +146,7 @@ export function TwoFactorCard({
             onClick={() => setStep({ kind: "password", turningOff: enabled })}
             className={ROW_ACTION}
           >
-            {enabled ? "Turn off" : "Set up"}
+            {enabled ? t("twoFactor.turnOff") : t("twoFactor.setUp")}
           </Button>
         )
       }
@@ -158,12 +160,10 @@ export function TwoFactorCard({
           {/* Without this line the step reads as the whole setup: a lone
               password field gives no hint that the QR code comes next. */}
           <p className="text-muted-foreground text-sm">
-            {step.turningOff
-              ? "Confirm with your password to turn two-factor off."
-              : "Step 1 of 2: confirm with your password. The QR code for your authenticator app comes next."}
+            {step.turningOff ? t("twoFactor.offIntro") : t("twoFactor.step1")}
           </p>
           <AuthTextField
-            label="Confirm with your password"
+            label={t("twoFactor.confirmPassword")}
             name="password"
             type="password"
             autoComplete="current-password"
@@ -179,10 +179,12 @@ export function TwoFactorCard({
           <div className="flex items-center gap-3">
             <AuthSubmit
               pending={isPending}
-              pendingLabel="Checking…"
+              pendingLabel={tAuth("checking")}
               fullWidth={false}
             >
-              {step.turningOff ? "Turn off two-factor" : "Show QR code"}
+              {step.turningOff
+                ? t("twoFactor.turnOffSubmit")
+                : t("twoFactor.showQr")}
             </AuthSubmit>
             <button
               type="button"
@@ -190,7 +192,7 @@ export function TwoFactorCard({
               disabled={isPending}
               className="text-muted-foreground text-sm hover:text-foreground"
             >
-              Cancel
+              {tCommon("cancel")}
             </button>
           </div>
         </form>
@@ -205,17 +207,18 @@ export function TwoFactorCard({
           <TotpQr uri={step.totpURI} />
           <div className="flex max-w-sm flex-1 flex-col gap-3">
             <p className="text-muted-foreground text-sm">
-              Step 2 of 2: scan the code with your authenticator app, or type
-              the key in by hand. Then enter the six digits it shows.
+              {t("twoFactor.step2")}
             </p>
             <div className="flex flex-col gap-1">
-              <span className="text-muted-foreground text-xs">Key</span>
+              <span className="text-muted-foreground text-xs">
+                {t("twoFactor.key")}
+              </span>
               <code className="break-all font-mono text-xs tabular-nums tracking-wider">
                 {secretOf(step.totpURI)}
               </code>
             </div>
             <AuthTextField
-              label="Authentication code"
+              label={tAuth("totpLabel")}
               name="code"
               mono
               inputMode="numeric"
@@ -231,10 +234,10 @@ export function TwoFactorCard({
             <div className="flex items-center gap-3">
               <AuthSubmit
                 pending={isPending}
-                pendingLabel="Checking…"
+                pendingLabel={tAuth("checking")}
                 fullWidth={false}
               >
-                Turn on
+                {t("twoFactor.turnOn")}
               </AuthSubmit>
               <button
                 type="button"
@@ -242,7 +245,7 @@ export function TwoFactorCard({
                 disabled={isPending}
                 className="text-muted-foreground text-sm hover:text-foreground"
               >
-                Cancel
+                {tCommon("cancel")}
               </button>
             </div>
           </div>
@@ -252,8 +255,7 @@ export function TwoFactorCard({
       {step.kind === "codes" && (
         <div className="flex flex-col gap-3">
           <p className="text-muted-foreground text-sm">
-            Two-factor is on. Write these backup codes down now — each signs you
-            in once if your phone is gone, and they are not shown again.
+            {t("twoFactor.codesIntro")}
           </p>
           <ul className="grid max-w-md grid-cols-2 gap-2 rounded-lg border bg-muted/30 p-4 font-mono text-sm tabular-nums sm:grid-cols-3">
             {step.backupCodes.map((backupCode) => (
@@ -270,7 +272,7 @@ export function TwoFactorCard({
             }}
             className={`${ROW_ACTION} self-start`}
           >
-            I wrote them down
+            {t("twoFactor.wroteDown")}
           </Button>
         </div>
       )}

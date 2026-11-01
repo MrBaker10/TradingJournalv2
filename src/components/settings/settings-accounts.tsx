@@ -2,10 +2,10 @@
 
 import { Plus } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import type { ProgramOption } from "@/db/queries/prop-firms";
-import { DISCARD_ACCOUNT_CHANGES } from "@/hooks/use-unsaved-account";
 import {
   type AccountTarget,
   accountSearch,
@@ -51,6 +51,7 @@ export function SettingsAccounts({
   /** The sections after Accounts. */
   children: React.ReactNode;
 }) {
+  const t = useTranslations("settings");
   const pathname = usePathname();
   const param = useSearchParams().get("account");
   const open = useMemo(
@@ -68,7 +69,7 @@ export function SettingsAccounts({
 
   function confirmDiscard() {
     if (!dirty.current) return true;
-    if (!window.confirm(DISCARD_ACCOUNT_CHANGES)) return false;
+    if (!window.confirm(t("accounts.discard"))) return false;
     dirty.current = false;
     return true;
   }
@@ -105,15 +106,11 @@ export function SettingsAccounts({
         onOpen={go}
       />
       <div className="flex min-w-0 flex-col gap-10">
-        <h1 className="page-title">Settings</h1>
-        <SettingsSection
-          id="accounts"
-          hint="Practice accounts are kept out of every combined figure. Click a row to edit it."
-        >
+        <h1 className="page-title">{t("title")}</h1>
+        <SettingsSection id="accounts" hint={t("accounts.hint")}>
           {active.length === 0 ? (
             <p className="rounded-xl border border-dashed p-8 text-center text-muted-foreground text-sm">
-              No active accounts. Every trade belongs to an account, so add one
-              to start logging.
+              {t("accounts.empty")}
             </p>
           ) : (
             <AccountsTable
@@ -130,7 +127,7 @@ export function SettingsAccounts({
             className="h-10 w-fit"
           >
             <Plus aria-hidden="true" />
-            Add account
+            {t("accounts.add")}
           </Button>
           <ArchivedAccountsList
             accounts={archived}

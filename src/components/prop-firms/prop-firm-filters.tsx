@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Toggle } from "@/components/ui/toggle";
@@ -36,6 +36,7 @@ export function PropFirmFilters({
 }: PropFirmFiltersProps) {
   const router = useRouter();
   const language = useLocale();
+  const t = useTranslations("propFirms.filters");
   const [search, setSearch] = useState(state.search);
   const stateRef = useRef(state);
 
@@ -61,7 +62,7 @@ export function PropFirmFilters({
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
         <fieldset
-          aria-label="Account size"
+          aria-label={t("size")}
           className="flex flex-wrap rounded-lg border p-0.5"
         >
           <Toggle
@@ -69,7 +70,7 @@ export function PropFirmFilters({
             onPressedChange={() => go({ sizes: [], anySize: true })}
             className="h-10 text-muted-foreground aria-pressed:text-foreground lg:h-8"
           >
-            Any size
+            {t("anySize")}
           </Toggle>
           {sizeChips.map((chip) => (
             <Toggle
@@ -84,19 +85,19 @@ export function PropFirmFilters({
         </fieldset>
         <Input
           type="search"
-          aria-label="Search"
+          aria-label={t("search")}
           defaultValue={state.search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Firm, program or any rule"
+          placeholder={t("searchPlaceholder")}
           className="h-10 sm:w-64 lg:h-8"
         />
         <span className="ml-auto font-mono text-muted-foreground text-xs tabular-nums">
-          {count} {count === 1 ? "program" : "programs"}
+          {t("count", { count })}
         </span>
       </div>
 
       {tags.length > 0 && (
-        <fieldset aria-label="Tags" className="flex flex-wrap gap-1.5">
+        <fieldset aria-label={t("tags")} className="flex flex-wrap gap-1.5">
           {tags.map((tag) => (
             <Toggle
               key={tag}

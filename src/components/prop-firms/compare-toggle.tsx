@@ -1,6 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Toggle } from "@/components/ui/toggle";
 import { useRouter } from "@/lib/i18n/navigation";
 import {
@@ -24,6 +25,7 @@ export function CompareToggle({
   /** "Firm · Program", so the toggle names what it compares. */
   label: string;
 }) {
+  const t = useTranslations("propFirms.compare");
   const router = useRouter();
   const selected = state.compare.includes(programId);
   const full = state.compare.length >= MAX_COMPARE;
@@ -34,8 +36,8 @@ export function CompareToggle({
       size="sm"
       pressed={selected}
       disabled={full && !selected}
-      aria-label={`Compare ${label}`}
-      title={full && !selected ? "Three at a time" : undefined}
+      aria-label={t("toggle", { label })}
+      title={full && !selected ? t("full") : undefined}
       onPressedChange={() =>
         router.push(
           buildPropFirmsHref(state, {
@@ -47,7 +49,7 @@ export function CompareToggle({
       className="h-10 shrink-0 font-normal text-muted-foreground aria-pressed:text-foreground lg:h-7"
     >
       {selected && <Check aria-hidden="true" />}
-      {selected ? "In compare" : "Compare"}
+      {selected ? t("inCompare") : t("add")}
     </Toggle>
   );
 }

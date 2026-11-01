@@ -1,16 +1,16 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect } from "react";
-
-export const DISCARD_ACCOUNT_CHANGES =
-  "Discard changes? Your account changes have not been saved.";
 
 /** Protect the local account draft without persisting it outside the form. */
 export function useUnsavedAccount(dirty: boolean, pending: boolean) {
+  const t = useTranslations("settings.accounts");
+  const discard = t("discard");
   useEffect(() => {
     if (!dirty && !pending) return;
     let approvedDestination: string | null = null;
-    const canLeave = () => !pending && window.confirm(DISCARD_ACCOUNT_CHANGES);
+    const canLeave = () => !pending && window.confirm(discard);
     function beforeUnload(event: BeforeUnloadEvent) {
       if (approvedDestination) return;
       event.preventDefault();
@@ -86,5 +86,5 @@ export function useUnsavedAccount(dirty: boolean, pending: boolean) {
       navigation?.removeEventListener("navigate", navigate);
       document.removeEventListener("click", click, true);
     };
-  }, [dirty, pending]);
+  }, [dirty, pending, discard]);
 }

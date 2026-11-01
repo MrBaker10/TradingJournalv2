@@ -2,11 +2,8 @@ import * as z from "zod";
 import { messageKey } from "../lib/i18n/message-keys.ts";
 
 export const CHECKLIST_PHASES = ["premarket", "trading", "review"] as const;
-export const CHECKLIST_PHASE_LABELS = {
-  premarket: "Pre-market",
-  trading: "Trading",
-  review: "Day review",
-};
+/** Characters one step may hold. */
+export const MAX_CHECKLIST_STEP_LENGTH = 120;
 
 export const checklistItemSchema = z.object({
   phase: z.enum(CHECKLIST_PHASES),
@@ -14,7 +11,10 @@ export const checklistItemSchema = z.object({
     .string()
     .trim()
     .min(1, messageKey("validation.checklistStepRequired"))
-    .max(120, messageKey("validation.checklistStepTooLong")),
+    .max(
+      MAX_CHECKLIST_STEP_LENGTH,
+      messageKey("validation.checklistStepTooLong"),
+    ),
 });
 export type ChecklistItemInput = z.infer<typeof checklistItemSchema>;
 

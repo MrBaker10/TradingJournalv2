@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { DeleteAccountCard } from "./delete-account-card";
 import { PasswordCard } from "./password-card";
 import { SettingsRow } from "./settings-row";
@@ -18,15 +19,16 @@ export function SecuritySection({
   twoFactorEnabled,
   demo,
 }: SecuritySectionProps) {
+  const t = useTranslations("settings.security");
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col divide-y">
         <SettingsRow
-          title="Username"
+          title={t("username")}
           hint={
             <>
-              <span className="font-mono text-foreground">{username}</span> ·
-              How you sign in. It can't be changed.
+              <span className="font-mono text-foreground">{username}</span> ·{" "}
+              {t("usernameHint")}
             </>
           }
         />
@@ -37,12 +39,7 @@ export function SecuritySection({
           locked={demo}
         />
       </div>
-      {demo && (
-        <p className="text-muted-foreground text-sm">
-          Password, two-factor and deleting the account are off on the demo
-          account, so every visitor keeps the same way in.
-        </p>
-      )}
+      {demo && <p className="text-muted-foreground text-sm">{t("demoNote")}</p>}
       <DeleteAccountCard locked={demo} />
     </div>
   );

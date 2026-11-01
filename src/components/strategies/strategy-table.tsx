@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   ChevronCell,
   OpenColumnHead,
@@ -31,15 +32,17 @@ export function StrategyTable({
   openId: number | null;
   onOpen: (strategyId: number) => void;
 }) {
+  const t = useTranslations("strategies.table");
+  const tCommon = useTranslations("common");
   return (
     <div className={TABLE_BOX}>
       <table className="w-full text-sm [&_th]:whitespace-nowrap">
         <thead>
           <tr className={TABLE_HEAD_ROW}>
-            <th className={TABLE_HEAD_CELL}>Strategy</th>
-            <th className={TABLE_HEAD_CELL}>Status</th>
-            <th className={`${TABLE_HEAD_CELL} text-right`}>Chapters</th>
-            <th className={`${TABLE_HEAD_CELL} text-right`}>Assigned</th>
+            <th className={TABLE_HEAD_CELL}>{t("strategy")}</th>
+            <th className={TABLE_HEAD_CELL}>{t("status")}</th>
+            <th className={`${TABLE_HEAD_CELL} text-right`}>{t("chapters")}</th>
+            <th className={`${TABLE_HEAD_CELL} text-right`}>{t("assigned")}</th>
             <OpenColumnHead />
           </tr>
         </thead>
@@ -66,9 +69,11 @@ export function StrategyTable({
                 </td>
                 <td className="whitespace-nowrap px-4 py-2.5">
                   {strategy.archivedAt === null ? (
-                    "Active"
+                    t("active")
                   ) : (
-                    <span className="text-muted-foreground">Archived</span>
+                    <span className="text-muted-foreground">
+                      {tCommon("archived")}
+                    </span>
                   )}
                 </td>
                 <td className="whitespace-nowrap px-4 py-2.5 text-right font-mono tabular-nums">

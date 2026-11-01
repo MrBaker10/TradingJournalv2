@@ -1,4 +1,5 @@
 import { ChevronRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 // The chrome of the dense table (Design.md §3.4), shared by the ledger, econ
 // calendar, strategies and settings accounts. Each table keeps its own
@@ -29,9 +30,10 @@ export const ROW_OPENER = "text-left outline-none after:absolute after:inset-0";
 
 /** The header over the chevron column. */
 export function OpenColumnHead() {
+  const t = useTranslations("common");
   return (
     <th className="w-8">
-      <span className="sr-only">Open</span>
+      <span className="sr-only">{t("open")}</span>
     </th>
   );
 }

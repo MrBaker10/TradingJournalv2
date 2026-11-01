@@ -1,6 +1,7 @@
 "use client";
 
 import { ListChecks } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { showSetupGuide } from "@/actions/setup-guide";
 import { Switch } from "@/components/ui/switch";
@@ -15,6 +16,7 @@ import { SettingsRow } from "./settings-row";
 export function SetupGuideSwitch() {
   const [pending, startTransition] = useTransition();
   const message = useMessage();
+  const t = useTranslations("settings.setupGuide");
   return (
     // Set apart from the account rows so it is not missed; neutral surface,
     // no process colour (Design.md §3.8).
@@ -26,10 +28,10 @@ export function SetupGuideSwitch() {
           className="flex items-center gap-2 font-medium"
         >
           <ListChecks aria-hidden="true" className="size-4" />
-          Show setup guide
+          {t("title")}
         </span>
       }
-      hint="Five steps on the dashboard, each linking to where it is done."
+      hint={t("hint")}
       action={
         // Off at rest by definition: the row only exists while the guide is
         // off. It shows on while the save runs, then leaves with the

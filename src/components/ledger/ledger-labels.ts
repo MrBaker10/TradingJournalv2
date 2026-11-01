@@ -1,25 +1,12 @@
+import { useTranslations } from "next-intl";
 import type { ExpenseCategory, LedgerKind } from "@/domain/ledger";
 
-export const LEDGER_KIND_LABELS: Record<LedgerKind, string> = {
-  expense: "Expense",
-  payout: "Payout",
-};
+/** An entry's label, "Expense · Reset" or "Payout", in the interface language. */
+export function useLedgerEntryLabel() {
+  const t = useTranslations("ledger");
 
-export const EXPENSE_CATEGORY_LABELS: Record<ExpenseCategory, string> = {
-  evaluation: "Evaluation",
-  reset: "Reset",
-  activation: "Activation",
-  subscription: "Subscription",
-  data: "Data",
-  other: "Other",
-};
-
-/** "Expense · Reset" or "Payout". */
-export function ledgerEntryLabel(
-  kind: LedgerKind,
-  category: ExpenseCategory | null,
-): string {
-  return category === null
-    ? LEDGER_KIND_LABELS[kind]
-    : `${LEDGER_KIND_LABELS[kind]} · ${EXPENSE_CATEGORY_LABELS[category]}`;
+  return (kind: LedgerKind, category: ExpenseCategory | null): string =>
+    category === null
+      ? t(`kinds.${kind}`)
+      : `${t(`kinds.${kind}`)} · ${t(`categories.${category}`)}`;
 }

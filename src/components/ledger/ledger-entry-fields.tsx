@@ -1,6 +1,7 @@
 "use client";
 
 import { Banknote, Receipt } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useId } from "react";
 import {
   CardChoice,
@@ -11,31 +12,11 @@ import {
 import type { LedgerAccount } from "@/db/queries/ledger";
 import { EXPENSE_CATEGORIES, type LedgerKind } from "@/domain/ledger";
 import type { LedgerDraft, LedgerFieldErrors } from "@/hooks/use-ledger-draft";
+import { formatFixed } from "@/lib/numbers";
 import { MAX_LEDGER_NOTE_LENGTH } from "@/schemas/ledger";
-import { EXPENSE_CATEGORY_LABELS } from "./ledger-labels";
 
 /** An account the form offers; `disabled` shows it without letting it be picked. */
 export type LedgerAccountOption = LedgerAccount & { disabled?: boolean };
-
-const KIND_OPTIONS = [
-  {
-    value: "expense",
-    title: "Expense",
-    hint: "Evaluation, reset, activation, subscription, data",
-    icon: <Receipt className="size-4" aria-hidden="true" />,
-  },
-  {
-    value: "payout",
-    title: "Payout",
-    hint: "Money a firm paid out to you",
-    icon: <Banknote className="size-4" aria-hidden="true" />,
-  },
-] as const satisfies readonly {
-  value: LedgerKind;
-  title: string;
-  hint: string;
-  icon: React.ReactNode;
-}[];
 
 /**
  * The ledger entry's fields as the form blocks of Design.md §3.5, on one page:
@@ -58,6 +39,28 @@ export function LedgerEntryFields({
   disabled: boolean;
 }) {
   const id = useId();
+  const t = useTranslations("ledger");
+  const tCommon = useTranslations("common");
+  const language = useLocale();
+  const kindOptions = [
+    {
+      value: "expense",
+      title: t("kinds.expense"),
+      hint: t("fields.expenseHint"),
+      icon: <Receipt className="size-4" aria-hidden="true" />,
+    },
+    {
+      value: "payout",
+      title: t("kinds.payout"),
+      hint: t("fields.payoutHint"),
+      icon: <Banknote className="size-4" aria-hidden="true" />,
+    },
+  ] as const satisfies readonly {
+    value: LedgerKind;
+    title: string;
+    hint: string;
+    icon: React.ReactNode;
+  }[];
   const accountIds = accounts.map((account) => String(account.id));
   const accountName = (accountId: string) =>
     accounts.find((account) => String(account.id) === accountId)?.name ??
@@ -66,8 +69,8 @@ export function LedgerEntryFields({
   return (
     <div className="flex min-w-0 flex-col gap-6">
       <CardChoice
-        label="Kind"
-        options={KIND_OPTIONS}
+        label={t("fields.kind")}
+        options={kindOptions}
         value={draft.kind}
         onChange={(kind) => onChange({ kind })}
         disabled={disabled}
@@ -76,13 +79,13 @@ export function LedgerEntryFields({
       {draft.kind === "expense" && (
         <div className="flex flex-col gap-1">
           <Choice
-            label="Category"
+            label={t("fields.category")}
             options={EXPENSE_CATEGORIES}
             value={draft.category}
             onChange={(category) => onChange({ category })}
             invalid={Boolean(errors.category)}
             disabled={disabled}
-            render={(category) => EXPENSE_CATEGORY_LABELS[category]}
+            render={(category) => t(`categories.${category}`)}
           />
           <FieldError message={errors.category} />
         </div>
@@ -91,7 +94,7 @@ export function LedgerEntryFields({
       {accounts.length > 0 && (
         <div className="flex flex-col gap-1">
           <Choice
-            label="Account"
+            label={t("fields.account")}
             options={accountIds}
             value={draft.accountId}
             onChange={(accountId) => onChange({ accountId })}
@@ -111,8 +114,7 @@ export function LedgerEntryFields({
           <FieldError message={errors.accountId} />
           {!errors.accountId && (
             <p className="text-muted-foreground text-xs">
-              None picked is no account: costs no account owns, like a data
-              feed.
+              {t("fields.noAccountHint")}
             </p>
           )}
         </div>
@@ -121,7 +123,7 @@ export function LedgerEntryFields({
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField
           id={`${id}-date`}
-          label="Date"
+          label={t("fields.date")}
           type="date"
           numeric
           required
@@ -132,13 +134,13 @@ export function LedgerEntryFields({
         />
         <TextField
           id={`${id}-amount`}
-          label="Amount (USD)"
+          label={t("fields.amount")}
           numeric
           required
           value={draft.amount}
           onChange={(amount) => onChange({ amount })}
-          placeholder="0.00"
-          hint="0 is fine — a free reset still counts."
+          placeholder={formatFixed(0, 2, language)}
+          hint={t("fields.amountHint")}
           error={errors.amount}
           disabled={disabled}
         />
@@ -146,10 +148,10 @@ export function LedgerEntryFields({
 
       <TextField
         id={`${id}-note`}
-        label="Note (optional)"
+        label={tCommon("optional", { label: t("fields.note") })}
         value={draft.note}
         onChange={(note) => onChange({ note })}
-        placeholder="e.g. 50k evaluation, monthly data feed"
+        placeholder={t("fields.notePlaceholder")}
         maxLength={MAX_LEDGER_NOTE_LENGTH}
         error={errors.note}
         disabled={disabled}

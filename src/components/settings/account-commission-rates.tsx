@@ -1,9 +1,11 @@
 "use client";
 
 import { Plus, Trash2 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { FieldError, FieldLabel } from "@/components/trades/form-blocks";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { formatFixed } from "@/lib/numbers";
 import { HELP_TEXT, PART_HEADING, SELECT_CLASS } from "./fields";
 
 export interface CommissionRateData {
@@ -38,6 +40,8 @@ export function AccountCommissionRates({
   onChange: (rates: CommissionDraft[]) => void;
   errors: Record<string, string>;
 }) {
+  const t = useTranslations("settings.commissions");
+  const language = useLocale();
   function update(key: string, values: Partial<CommissionDraft>) {
     onChange(
       rates.map((rate) => (rate.key === key ? { ...rate, ...values } : rate)),
@@ -50,15 +54,12 @@ export function AccountCommissionRates({
     >
       <div className="flex flex-col gap-1">
         <h3 id="account-commissions" className={PART_HEADING}>
-          Commissions
+          {t("heading")}
         </h3>
-        <p className={HELP_TEXT}>
-          USD per contract and side. Used when an import has no commission.
-          Saved trades keep their existing commissions.
-        </p>
+        <p className={HELP_TEXT}>{t("hint")}</p>
       </div>
       {rates.length === 0 && (
-        <p className="text-muted-foreground text-sm">No rates yet.</p>
+        <p className="text-muted-foreground text-sm">{t("empty")}</p>
       )}
       {rates.map((rate, index) => {
         const instrumentError = errors[`commissionRates.${index}.instrumentId`];
@@ -70,7 +71,7 @@ export function AccountCommissionRates({
           >
             <div className="flex flex-col gap-1.5">
               <FieldLabel htmlFor={`rate-${rate.key}-instrument`}>
-                Instrument
+                {t("instrument")}
               </FieldLabel>
               <select
                 id={`rate-${rate.key}-instrument`}
@@ -86,7 +87,7 @@ export function AccountCommissionRates({
                     : undefined
                 }
               >
-                <option value="">Select instrument</option>
+                <option value="">{t("selectInstrument")}</option>
                 {instruments.map((instrument) => (
                   <option
                     key={instrument.id}
@@ -108,7 +109,7 @@ export function AccountCommissionRates({
             </div>
             <div className="flex flex-col gap-1.5">
               <FieldLabel htmlFor={`rate-${rate.key}-amount`}>
-                Per side (USD)
+                {t("perSide")}
               </FieldLabel>
               <Input
                 id={`rate-${rate.key}-amount`}
@@ -117,7 +118,7 @@ export function AccountCommissionRates({
                 onChange={(event) =>
                   update(rate.key, { perSide: event.target.value })
                 }
-                placeholder="0.50"
+                placeholder={formatFixed(0.5, 2, language)}
                 className="h-10 font-mono tabular-nums"
                 aria-invalid={amountError ? true : undefined}
                 aria-describedby={
@@ -136,7 +137,7 @@ export function AccountCommissionRates({
               onClick={() =>
                 onChange(rates.filter((other) => other.key !== rate.key))
               }
-              aria-label={`Remove commission rate ${index + 1}`}
+              aria-label={t("remove", { n: index + 1 })}
               className="mt-5 size-10 text-muted-foreground hover:text-negative"
             >
               <Trash2 aria-hidden="true" />
@@ -157,7 +158,7 @@ export function AccountCommissionRates({
         className="h-10 w-fit"
       >
         <Plus aria-hidden="true" />
-        Add rate
+        {t("add")}
       </Button>
     </section>
   );

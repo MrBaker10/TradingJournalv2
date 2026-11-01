@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { ChecklistTemplate } from "@/components/settings/checklist-template";
 import { ExportCard } from "@/components/settings/export-card";
 import { LanguageSwitch } from "@/components/settings/language-switch";
@@ -18,12 +19,17 @@ import { getCurrentUser } from "@/lib/auth/get-current-user";
 import { storedLanguageOf } from "@/lib/i18n/languages";
 import { loadRuleStatus } from "@/lib/prop-firms/rule-status";
 import { todayInTimeZone } from "@/lib/time";
+import {
+  MAX_CHECKLIST_ITEMS_PER_PHASE,
+  MAX_CHECKLIST_STEP_LENGTH,
+} from "@/schemas/checklist";
 
 // Settings on one page (Design.md §3.8). The open account sheet is the
 // client's `account` search parameter, resolved against the accounts loaded
 // here — the user's own — so a foreign id opens nothing.
 export default async function SettingsPage() {
   const user = await getCurrentUser();
+  const t = await getTranslations("settings");
   const accounts = await listAllAccountsForSettings(user.id);
   const [rates, instruments, rules, programs, checklistItems, setupGuide] =
     await Promise.all([
@@ -81,7 +87,10 @@ export default async function SettingsPage() {
     >
       <SettingsSection
         id="checklist"
-        hint="Your routine, in three phases. Up to 20 steps per phase, 120 characters per step."
+        hint={t("checklist.hint", {
+          maxSteps: MAX_CHECKLIST_ITEMS_PER_PHASE,
+          maxLength: MAX_CHECKLIST_STEP_LENGTH,
+        })}
       >
         <ChecklistTemplate items={checklistItems} />
       </SettingsSection>

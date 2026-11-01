@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown, ChevronUp } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -61,6 +62,7 @@ export function AccountSheet({
   onDirtyChange: (dirty: boolean) => void;
   confirmDiscard: () => boolean;
 }) {
+  const t = useTranslations("settings.sheet");
   const shown = useRetainedTarget(open, viewKey);
 
   function onKeyDown(event: React.KeyboardEvent) {
@@ -85,7 +87,7 @@ export function AccountSheet({
             <div className="flex min-h-10 items-center gap-3 pr-10">
               <SheetTitle className="flex min-w-0 flex-1 items-center gap-2 font-semibold text-lg">
                 <span className="truncate">
-                  {shown.kind === "new" ? "New account" : shown.account.name}
+                  {shown.kind === "new" ? t("newTitle") : shown.account.name}
                 </span>
                 {shown.kind === "active" && shown.account.isPractice && (
                   <PracticeTag />
@@ -101,7 +103,7 @@ export function AccountSheet({
                     variant="outline"
                     size="icon-lg"
                     className="size-10 lg:size-8"
-                    aria-label="Previous account"
+                    aria-label={t("previous")}
                     aria-keyshortcuts="ArrowUp"
                     onClick={() => onStep(-1)}
                   >
@@ -112,7 +114,7 @@ export function AccountSheet({
                     variant="outline"
                     size="icon-lg"
                     className="size-10 lg:size-8"
-                    aria-label="Next account"
+                    aria-label={t("next")}
                     aria-keyshortcuts="ArrowDown"
                     onClick={() => onStep(1)}
                   >
@@ -123,10 +125,10 @@ export function AccountSheet({
             </div>
             <SheetDescription className="mt-1">
               {shown.kind === "new"
-                ? "Set up a trading account before adding trades."
+                ? t("newHint")
                 : shown.kind === "archived"
-                  ? "Archived. Its trades are kept; it is out of the selector."
-                  : "Details, commissions and prop firm link save together."}
+                  ? t("archivedHint")
+                  : t("activeHint")}
             </SheetDescription>
             <div className="mt-6 flex flex-col gap-6">
               {shown.kind === "archived" ? (

@@ -1,4 +1,4 @@
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { MetricRow } from "@/components/dashboard/metric-row";
 import { TermInfo } from "@/components/terms/term-info";
 import type { LedgerTotals as LedgerTotalsData } from "@/db/queries/ledger";
@@ -21,15 +21,16 @@ export function LedgerTotals({
   currency: DisplayCurrency;
 }) {
   const language = useLocale();
+  const t = useTranslations("ledger.totals");
   const expenses = signedLedgerCents({
     kind: "expense",
     amountCents: totals.expensesCents,
   });
   return (
-    <section aria-label="Ledger totals">
+    <section aria-label={t("label")}>
       <dl className="font-mono text-[13px]">
         <MetricRow
-          label="Payouts"
+          label={t("payouts")}
           note={currency}
           tone={moneyTone(totals.payoutsCents)}
         >
@@ -39,11 +40,15 @@ export function LedgerTotals({
             language,
           })}
         </MetricRow>
-        <MetricRow label="Expenses" note={currency} tone={moneyTone(expenses)}>
+        <MetricRow
+          label={t("expenses")}
+          note={currency}
+          tone={moneyTone(expenses)}
+        >
           {formatCents(expenses, { currency, language })}
         </MetricRow>
         <MetricRow
-          label="Ledger net"
+          label={t("net")}
           info={<TermInfo term="ledgerNet" />}
           note={currency}
           tone={moneyTone(totals.netCents)}
