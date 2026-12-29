@@ -8,7 +8,7 @@ version upgrades belong in a separate commit that changes nothing else.
 | | |
 |---|---|
 | Node | 24 LTS |
-| Next.js | 16.4.2 (App Router) |
+| Next.js | 16.5.3 (App Router) |
 | React | 19.2.8 |
 | TypeScript | 7.0.2 |
 | PostgreSQL | 18.x — lokal je Rechner (macOS: DBngin 18.4, Port 5432; Windows/WSL: Docker 18.6, Port 5433), Neon 18 in aws-eu-central-1 (seit P2.2) |
