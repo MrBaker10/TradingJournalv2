@@ -1,16 +1,17 @@
 import { parseArgs } from "node:util";
 import { hashPassword } from "better-auth/crypto";
-import { and, count, eq, inArray } from "drizzle-orm";
+import { and, count, eq, inArray, sql } from "drizzle-orm";
 import { calculateConsistencyScore } from "../domain/consistency.ts";
 import { DEMO_USERNAME } from "../domain/demo.ts";
 import { reviewWeekStartOf } from "../domain/review-week.ts";
+import { calculateStreak } from "../domain/streak.ts";
 import { placeholderEmail } from "../lib/auth/placeholder-email.ts";
 import { syncUserBadges } from "../lib/badges/sync.ts";
 import { calendarDateOf, monthKeyOf, shiftMonth } from "../lib/time.ts";
 import { saveTrade } from "../lib/trades/save.ts";
 import { createTradeSchema } from "../schemas/trades.ts";
 import { db } from "./index.ts";
-import { getMonthScoreDays } from "./queries/dashboard.ts";
+import { getMonthScoreDays, getStreakEntryDays } from "./queries/dashboard.ts";
 import { upsertMonthlyScore } from "./queries/monthly-scores.ts";
 import { accountRules } from "./schema/account-rules.ts";
 import { accountCommissionRates, accounts } from "./schema/accounts.ts";
@@ -46,6 +47,9 @@ const DEMO_TIMEZONE = "Europe/Berlin";
 const MIN_PASSWORD_LENGTH = 8;
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "::1"]);
 const HISTORY_DAYS = 120;
+// Every weekday after the week off is logged, so the current streak is unbroken.
+const WEEK_OFF_START = 46;
+const WEEK_OFF_END = 40;
 
 type IsoDate = string;
 
@@ -368,16 +372,16 @@ async function createChecklist(userId: number) {
 
 /**
  * The days the demo user traded: weekdays over the history, with a week off
- * about six weeks back (so the longest streak beats the current one) and a few
- * single skipped days.
+ * about six weeks back. Single days are skipped only before it, so the current
+ * streak runs from the week off to today.
  */
 function tradingDays(today: IsoDate, random: ReturnType<typeof createRandom>) {
   const days: IsoDate[] = [];
   for (let offset = HISTORY_DAYS; offset >= 0; offset -= 1) {
     const date = shiftDate(today, -offset);
     if (!isWeekday(date)) continue;
-    if (offset >= 40 && offset <= 46) continue;
-    if (offset > 12 && random.chance(0.12)) continue;
+    if (offset >= WEEK_OFF_END && offset <= WEEK_OFF_START) continue;
+    if (offset > WEEK_OFF_START && random.chance(0.12)) continue;
     days.push(date);
   }
   return days;
@@ -537,7 +541,9 @@ async function createTrades(
 
       let accountIdsForTrade: number[];
       if (date < oldEvalEnd) accountIdsForTrade = [accountIds.oldEval];
-      else if (random.chance(0.12)) accountIdsForTrade = [accountIds.practice];
+      // Never the day's first trade: a practice-only day breaks the streak.
+      else if (index > 0 && random.chance(0.12))
+        accountIdsForTrade = [accountIds.practice];
       else if (date >= legendsStart && random.chance(0.35))
         accountIdsForTrade = [accountIds.legends];
       else accountIdsForTrade = [accountIds.apexOne, accountIds.apexTwo];
@@ -579,6 +585,19 @@ async function createTrades(
     }
   }
   return saved;
+}
+
+/**
+ * Dates every entry to the evening of its trading day. `saveTrade` stamps the
+ * time of the run, and an entry logged more than 48h late never counts for the
+ * streak (src/domain/streak.ts).
+ */
+async function backdateTrades(userId: number) {
+  const loggedAt = sql`least(now(), (${trades.tradeDate} + time '19:00') at time zone ${DEMO_TIMEZONE})`;
+  await db
+    .update(trades)
+    .set({ createdAt: loggedAt, updatedAt: loggedAt })
+    .where(eq(trades.userId, userId));
 }
 
 async function saveOrThrow(
@@ -846,6 +865,8 @@ async function seedDemo() {
     today,
   );
 
+  await backdateTrades(userId);
+
   // Archived only now: a new trade may not go onto an archived account.
   await db
     .update(accounts)
@@ -859,9 +880,14 @@ async function seedDemo() {
   await createLedger(userId, accountIds, today);
   const closedMonths = await closePastMonths(userId, today);
   const badges = await syncUserBadges(userId, DEMO_TIMEZONE);
+  const streak = calculateStreak(
+    await getStreakEntryDays(userId),
+    today,
+    DEMO_TIMEZONE,
+  );
 
   console.log(
-    `Seeded '${DEMO_USERNAME}': ${tradeCount} entries on ${days.length} days, ${closedMonths} closed month(s), ${badges.length} badge(s).`,
+    `Seeded '${DEMO_USERNAME}': ${tradeCount} entries on ${days.length} days, ${closedMonths} closed month(s), ${badges.length} badge(s), streak ${streak.current} (longest ${streak.longest}).`,
   );
   process.exit(0);
 }
